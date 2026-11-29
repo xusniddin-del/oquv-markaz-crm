@@ -94,7 +94,7 @@ function smsTarifQulf() {
 }
 
 function renderAvtoSms() {
-  if (DB.meta.demo) return boshHolat({ ic: "message", sarlavha: "Demo rejimida ishlamaydi", matn: "Avto-SMS markaz ro‘yxatdan o‘tgandan keyin ishlaydi." });
+  if (DB.meta.demo) return smsDemo();
   if (!Sinx.faol()) return boshHolat({ ic: "message", sarlavha: "Server ulanmagan", matn: "Avto-SMS uchun markaz tizimga ulangan bo‘lishi kerak." });
   if (!SMS.taymer) smsTaymer();
   if (!SMS.yuklanmoqda && Date.now() - SMS.oxirgi > 15000) smsYangila(true);   // bo‘lim ochilganda yangi holat
@@ -126,7 +126,7 @@ function renderAvtoSms() {
     const yuklash = iPhoneMi()
       ? `<div class="info-quti"><span class="matn"><b>Avto-SMS faqat Android telefon orqali ishlaydi.</b> Bu QR kodni markazning Android telefonida skanerlang.</span></div><div class="sms-qr-joy">${smsQrSvg()}</div>`
       : androidMi() && !smsKeng() ? `<a class="btn btn-primary" href="${SMS_ILOVA}" rel="noopener">${icon("download", 18)} Ilovani yuklab olish</a>`
-      : `<div class="sms-qr-qator"><div class="sms-qr-joy">${smsQrSvg()}</div><p class="muted sm" style="margin:0">Markazning Android telefonida kamera bilan QR kodni skanerlang yoki shu havolani telefonda oching:<br><a href="${SMS_ILOVA}" rel="noopener" class="link">${esc(SMS_ILOVA.replace("https://", ""))}</a></p></div>`;
+      : `<div class="sms-qr-qator"><div class="sms-qr-joy">${smsQrSvg()}</div><p class="muted sm" style="margin:0">Markazning Android telefonida kamera bilan QR kodni skanerlang yoki shu havolani telefonda oching:<br><a href="${SMS_ILOVA}" rel="noopener" class="link">${icon("download", 16)} O‘quv Markaz SMS ilovasini yuklab olish</a></p></div>`;
     const kodQoldi = SMS.kod ? Math.max(0, Math.ceil((SMS.kodMuddat - Date.now()) / 60000)) : 0;
     return h + `<section class="card forma" style="max-width:760px"><div class="card-h" style="margin:0"><h2>Telefonni ulash</h2><span class="pill warn">Ulanmagan</span></div>
       <div class="sms-qadam"><span class="sms-raqam">1</span><div class="forma" style="gap:10px"><b>Ilovani yuklab olish</b>${yuklash}</div></div>
@@ -140,6 +140,11 @@ function renderAvtoSms() {
   }
 
   // 3. Ulangan: holat, sozlamalar, tarix
+  return h + smsUlangan(j, c, q);
+}
+
+function smsUlangan(j, c, q) {
+  let h = "";
   const s = j.stat, eskiIlova = SMS.ilova && q.appCode && SMS.ilova.code > q.appCode;
   h += eskiIlova ? `<div class="info-quti sms-yangi"><span class="matn"><b>Yangi versiya chiqdi (${esc(SMS.ilova.name || "")}).</b> Telefondagi ilovada «Yangilash» tugmasini bosing. Ulanish va sozlamalar saqlanadi.</span>
       ${SMS.ilova.notes && SMS.ilova.notes.uz ? `<span class="muted sm">${esc(SMS.ilova.notes.uz)}</span>` : ""}</div>` : "";
@@ -155,6 +160,24 @@ function renderAvtoSms() {
   h += smsTarixKarta(j.tarix || []);
   h += `<div class="amal-qator"><button class="btn btn-ghost btn-qizil-matn" data-act="sms-uz">${icon("logout", 18)} Telefonni uzish</button></div>` + smsXavfsizBlok(false);
   return h;
+}
+
+// Demo: ulangan markazda Avto-SMS qanday ko‘rinishini namuna ma’lumot bilan ko‘rsatadi (tugmalar ishlamaydi)
+function smsDemo() {
+  const now = Date.now(), daq = 60000;
+  const qarzdor = DB.oquvchilar.filter(o => o.tel).slice(0, 7);
+  const holatlar = ["delivered", "delivered", "delivered", "sent", "delivered", "queued", "queued"];
+  const tarix = qarzdor.map((o, i) => ({
+    id: "d" + i, pid: o.id, phone: o.tel, source: i === 4 ? "manual" : "auto", status: holatlar[i], error: "",
+    text: i === 4 ? `${markazNomi()}: ertaga dars soat 15:00 da. Kechikmang!` : `${markazNomi()}: ${o.ism.split(" ")[0]}ning oylik to‘lovi muddati o‘tdi. Iltimos, to‘lovni amalga oshiring.`,
+    createdAt: now - (i + 1) * 17 * daq, sentAt: holatlar[i] === "queued" ? 0 : now - (i + 1) * 16 * daq, deliveredAt: 0 }));
+  const j = { cfg: { auto: true, agreed: true, limit: 50, from: "09:00", to: "21:00", kunlar: [1, 3, 7], tel: "",
+      matn: "[markaz]: [ism]ning [davr] uchun [summa] so‘m to‘lovi muddati o‘tdi. Iltimos, to‘lovni amalga oshiring. Tel: [tel]" },
+    ruxsat: true, global: {}, kunlar: [1, 3, 7, 14, 30], tarix,
+    stat: { yuborildi: 5, navbatda: 2, xato: 0, ishlatildi: 7, limit: 50 } };
+  const q = { model: "Samsung Galaxy A15", sim: "SIM 1 · Ucell", appVer: "1.0", lastPing: now - 40000, online: true };
+  return `<div class="info-quti"><span class="matn"><b>Demo — namuna ko‘rinish.</b> Telefon ulangan markazda Avto-SMS shunday ishlaydi: qarz eslatmalari va boshqa xabarlar markaz SIM kartasidan o‘zi ketadi. Ishlatish uchun markazni ro‘yxatdan o‘tkazing.</span></div>
+    <div class="sms-demo" inert>${smsUlangan(j, j.cfg, q)}</div>`;
 }
 
 function smsSozlamaKarta(c, j) {

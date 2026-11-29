@@ -106,7 +106,7 @@ function render() {
     <div class="brend"><span class="logo">${esc(markazLogo())}</span>
       <div style="min-width:0"><div class="markaz">${esc(markazNomi())}</div><h1 class="sarlavha">${b.nom}</h1></div></div>
     <div class="top-amal">
-      ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">Barcha filiallar</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
+      ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
       <button class="icon-btn" data-act="mavzu" aria-label="Yorug‘ yoki qorong‘i mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 20)}</button>
       <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${ROL_NOMI[m.rol] || ""}</span></span></button>
     </div></div>`;
