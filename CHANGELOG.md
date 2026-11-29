@@ -1,5 +1,11 @@
 # Versiyalar tarixi
 
+## 1.5.1 — 2026-11-30
+
+- Demo rejimida Avto-SMS bo‘limi namuna ko‘rinishda: ulangan telefon, bugungi statistika, sozlamalar va SMS tarixi (tugmalar ishlamaydi).
+- Avto-SMS: yuklab olish havolasi «O‘quv Markaz SMS ilovasini yuklab olish» deb yoziladi (fayl manzili ko‘rinmaydi).
+- Telefonda filial tanlovida «Barcha filiallar» o‘rniga «Hammasi» — yozuv kesilmaydi.
+
 ## 1.5.0 — 2026-11-26
 
 Avto-SMS: eslatmalar markaz telefonidagi SIM kartadan avtomatik ketadi.

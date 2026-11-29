@@ -154,7 +154,8 @@ pre.kod-blok { background: var(--surface-2); border: 1px solid var(--line); bord
 /* ---------- v3: statistika, qabulxona, diqqat ---------- */
 .nishon { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
 .menyu-k b { display: flex; align-items: center; gap: 8px; }
-.filial-sel { min-height: 40px; padding: 6px 10px; border-radius: 12px; font-size: 14px; max-width: 180px; }
+.filial-sel { min-height: 40px; padding: 6px 10px; border-radius: 12px; font-size: 14px; max-width: 180px; text-overflow: ellipsis; }
+.sms-demo { opacity: .97; }
 @media (max-width: 560px) { .filial-sel { max-width: 120px; } }
 .xulosa.x5 { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .davr-panel { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
