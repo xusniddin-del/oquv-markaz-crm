@@ -93,12 +93,6 @@ const BOLIMLAR = {
   menyu:        { nom: "Menyu", ic: "grid", render: renderMenyu },
 };
 
-function ot(b) {
-  if (!BOLIMLAR[b] || !mumkin(b)) b = "bosh";
-  Modal.yop();
-  UI.bolim = b; render(); window.scrollTo(0, 0);
-  try { history.replaceState(null, "", "#" + b); } catch (e) {}
-}
 
 function render() {
   if (Ilova.holat === "ichida" && (!men() || men().faol === false)) { Sessiya.tugat(); Ilova.holat = "kirish"; }
@@ -110,8 +104,9 @@ function render() {
   const k = UI.bolim, b = BOLIMLAR[k], m = men();
 
   bildYigish();
+  if (markazLogoUrl() && !document.querySelector(`link[rel="icon"][href^="data:image/${markazLogoUrl().slice(11, 14)}"]`)) faviconYangila();
   $("#top").innerHTML = `<div class="top-ich">
-    <div class="brend"><span class="logo">${esc(markazLogo())}</span>
+    <div class="brend">${k !== "bosh" ? `<button class="icon-btn orqaga-btn" data-act="orqaga" aria-label="Orqaga" title="Orqaga">${icon("chevL", 22)}</button>` : ""}${logoHTML()}
       <div style="min-width:0"><div class="markaz">${esc(markazNomi())}</div><h1 class="sarlavha">${b.nom}</h1></div></div>
     <div class="top-amal">
       ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
@@ -122,7 +117,7 @@ function render() {
 
   const guruhlar = [];
   Object.entries(BOLIMLAR).forEach(([key, v]) => { if (v.guruh && mumkin(key)) { let g = guruhlar.find(x => x.n === v.guruh); if (!g) guruhlar.push(g = { n: v.guruh, l: [] }); g.l.push(key); } });
-  $("#yon").innerHTML = `<div class="yon-brend"><span class="logo">${esc(markazLogo())}</span><b>${esc(markazNomi())}</b></div>`
+  $("#yon").innerHTML = `<div class="yon-brend">${logoHTML()}<b>${esc(markazNomi())}</b></div>`
     + guruhlar.map(g => `<div class="yon-sar">${g.n}</div>` + g.l.map(x => `<a href="#${x}" ${x === k ? `aria-current="page"` : ""}>${icon(BOLIMLAR[x].ic, 20)} ${BOLIMLAR[x].nom}${nishon(x)}</a>`).join("")).join("")
     + `<div class="yon-pas"><a href="#" data-act="chiqish">${icon("logout", 20)} Chiqish</a><span class="muted sm versiya">Versiya ${esc(SOZLAMALAR.versiya)}</span></div>`;
 

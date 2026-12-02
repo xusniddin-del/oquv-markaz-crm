@@ -1,5 +1,10 @@
 # Versiyalar tarixi
 
+## 1.14.0 — 2026-12-03
+- Orqaga: telefon/brauzer «orqaga» tugmasi va tepadagi ← bir qadam orqaga qaytaradi (avval oyna yopiladi, keyin oldingi bo‘lim).
+- Markaz logosi (faqat direktor): menyu, kirish ekrani, sayt belgisi va chekda.
+- Chek sozlamalari (faqat direktor): logo, yuqori/pastki matn, qatorlarni yoqish-o‘chirish, 58/80 mm yoki A4, yozuv o‘lchami, nusxalar soni, to‘lovdan keyin avtomatik chop etish, sinov chop etish.
+
 ## 1.13.1 — 2026-12-03
 - Chekni chop etish (80 mm chek printer yoki oddiy printer).
 - O‘quvchilar ro‘yxatida har qatorda 🧾 chek belgisi: o‘quvchining cheklari ochiladi.
