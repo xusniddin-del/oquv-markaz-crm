@@ -499,6 +499,7 @@ function chekOch(tid) {
     <label class="vh" for="chek-matn">Xabar matni</label>
     <textarea id="chek-matn" rows="3" style="margin-top:12px" data-xabar="chek">${esc(matn)}</textarea>
     <div class="sheet-actions">
+      <button class="btn btn-ghost" data-act="chek-chop">${icon("printer", 18)} Chop etish</button>
       <button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" id="tg-chek" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button>

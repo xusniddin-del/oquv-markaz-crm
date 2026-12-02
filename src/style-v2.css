@@ -343,3 +343,17 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .chek-tarix { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.3); display: grid; gap: 2px; }
 .bild-tab { display: flex; gap: 6px; margin: 4px 0 10px; }
 .bild-qator.oqilgan { opacity: .75; }
+
+.qb-amal { display: inline-flex; gap: 2px; justify-content: flex-end; }
+#chop-joy { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  body.chop-rejim { background: #fff !important; }
+  body.chop-rejim > *:not(#chop-joy) { display: none !important; }
+  body.chop-rejim #chop-joy { display: block !important; width: 72mm; margin: 0 auto; color: #000; font: 12px/1.4 system-ui, sans-serif; }
+  body.chop-rejim #chop-joy .chek { background: none !important; border: 1px dashed #000 !important; padding: 8px !important; }
+  body.chop-rejim #chop-joy .ch-q { display: flex; justify-content: space-between; gap: 8px; }
+  body.chop-rejim #chop-joy * { color: #000 !important; box-shadow: none !important; }
+  body.chop-rejim #chop-joy .chek-tarix { background: none !important; border: 1px solid #000 !important; margin-top: 6px; padding: 6px; }
+  body.chop-rejim .chop-oxir { text-align: center; margin-top: 8px; }
+}
