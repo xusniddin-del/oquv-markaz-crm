@@ -4,7 +4,7 @@ import pathlib, re, sys
 root = pathlib.Path(__file__).parent
 src = root / "src"
 css = (src / "style-v1.css").read_text(encoding="utf-8") + (src / "style-v2.css").read_text(encoding="utf-8")
-js = "\n".join((src / f).read_text(encoding="utf-8") for f in ["1-asos.js", "2-ui.js", "3-ilova.js", "4-bolimlar.js", "5-moliya.js", "6-hodisalar.js", "8-yangi.js", "9-server.js", "10-sinx.js", "11-avtosms.js", "7-demo.js"])
+js = "\n".join((src / f).read_text(encoding="utf-8") for f in ["1-asos.js", "2-ui.js", "3-ilova.js", "4-bolimlar.js", "5-moliya.js", "6-hodisalar.js", "8-yangi.js", "9-server.js", "10-sinx.js", "11-avtosms.js", "12-excel.js", "7-demo.js"])
 head = """<title>O‘quv Markaz CRM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#2563EB">
@@ -25,7 +25,7 @@ body = """
 <nav class="pastki" id="pastki" aria-label="Asosiy bo‘limlar"></nav>
 <div class="toast-joy" id="toast" aria-live="polite"></div>
 <input type="file" id="fayl-tikla" accept=".json,application/json" hidden>
-<input type="file" id="fayl-import" accept=".csv,.txt,text/csv" hidden>
+<input type="file" id="fayl-import" accept=".xlsx,.xlsm,.xls,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <script>
 """ + js + """
 </script>

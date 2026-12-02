@@ -265,7 +265,7 @@ function renderGuruhlar() {
         ${t ? `<span class="pill bad">To‘qnashuv: ${t.map(z => `${esc(z.bilan.nomi)} (${z.sabab.join(", ")})`).join("; ")}</span>` : ""}
         ${g.holat === "yopilgan" ? `<span class="pill">Yopilgan</span>` : ""}
         <div class="gk-pas"><a class="link" href="#oquvchilar" data-act="guruh-oquvchilari" data-id="${g.id}">${n} ta ${T.oquvchi}${guruhSigimi(g) ? ` / ${guruhSigimi(g)} o‘rin` : ""}</a>
-          <div><button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
+          <div>${direktorMi() || rol() === "admin" ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
           ${direktorMi() ? `<button class="icon-btn tekis" data-act="guruh-ochir" data-id="${g.id}" aria-label="O‘chirish">${icon("trash", 20)}</button>` : ""}</div></div>
       </article>`;
     }).join("")}</div>` : `<p class="bosh-matn">Bu holatda ${T.guruh} yo‘q.</p>`);

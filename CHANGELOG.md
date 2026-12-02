@@ -1,5 +1,15 @@
 # Versiyalar tarixi
 
+## 1.6.0 — 2026-12-02
+
+Excel’dan o‘quvchi yuklash.
+
+- Excel (.xlsx) fayl to‘g‘ridan-to‘g‘ri yuklanadi — CSV’ga saqlash shart emas. CSV ham ishlayveradi.
+- Har bir kurs kartasida «Excel’dan o‘quvchi», har bir guruh kartasida yuklash tugmasi: fayldagi hamma o‘quvchi o‘sha guruhga qo‘shiladi. Kursda guruh bo‘lmasa, shu yerning o‘zida yangi guruh ochiladi.
+- Ustunlar o‘zi topiladi: Familiya + Ism alohida yoki «F.I.O / ФИО» bitta ustunda, Telefon, Ota-ona telefoni, Tug‘ilgan sana. Sarlavhasiz ro‘yxat, sarlavhadan oldingi qatorlar, «Итого/Jami» qatori, bir nechta varaq ham to‘g‘ri o‘qiladi.
+- Telefoni yo‘q o‘quvchilar ham qo‘shiladi; raqam keyin kiritiladi. Telefonlar +998 XX XXX XX XX ko‘rinishiga keltiriladi.
+- Bazada bor o‘quvchi takror yaratilmaydi: tanlangan guruhga qo‘shiladi (telefoni bo‘sh bo‘lsa, fayldagisi yoziladi).
+
 ## 1.5.1 — 2026-11-30
 
 - Demo rejimida Avto-SMS bo‘limi namuna ko‘rinishda: ulangan telefon, bugungi statistika, sozlamalar va SMS tarixi (tugmalar ishlamaydi).
