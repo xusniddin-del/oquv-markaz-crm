@@ -484,14 +484,14 @@ function qabulJadval() {
   if (q.sahifa > sahifalar) q.sahifa = sahifalar;
   const bosh = (q.sahifa - 1) * q.hajm, kor = l.slice(bosh, bosh + q.hajm);
   const guruhlar = o => oquvchiGuruhlari(o).map(g => esc(g.nomi)).join(", ") || "—";
-  const jadval = `<div class="faqat-keng jadval-oram"><table class="keng-jadval qb-jadval"><thead><tr><th>Ism va familiya</th><th>Telefon</th><th>Holati</th>${oq ? "" : `<th>To‘lov</th><th class="o">Balans</th><th></th>`}</tr></thead><tbody>
-    ${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<tr>
+  const jadval = ommaviyPanel(l) + `<div class="faqat-keng jadval-oram"><table class="keng-jadval qb-jadval"><thead><tr>${ommaviyMumkin() ? `<th class="om-ust">${qbChkHammasi(l)}</th>` : ""}<th>Ism va familiya</th><th>Telefon</th><th>Holati</th>${oq ? "" : `<th>To‘lov</th><th class="o">Balans</th><th></th>`}</tr></thead><tbody>
+    ${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<tr${qbTan()[o.id] ? ` class="om-tanlangan"` : ""}>${ommaviyMumkin() ? `<td class="om-ust">${qbChk(o)}</td>` : ""}
       <td><button class="ism-btn" data-act="profil" data-id="${o.id}">${esc(o.ism)}</button><div class="q-sub muted">${guruhlar(o)}</div></td>
       <td>${esc(o.tel || "—")}${o.otaTel ? `<div class="q-sub muted">${katta(T.otaOna)}: ${esc(o.otaTel)}</div>` : ""}</td>
       <td>${oquvchiFaol(o) ? `<span class="pill ok">Faol</span>` : `<span class="pill">Ketgan</span>`} ${x.length ? `<span class="pill bad" title="${esc(x.join(", "))}">Xavf</span>` : ""}</td>
       ${oq ? "" : `<td>${tolovHolati(h)}</td><td class="o"><b class="${h.qarz ? "qizil" : h.ortiqcha ? "yashil" : ""}">${h.qarz ? "−" + pul(h.qarz) : pul(h.ortiqcha)}</b></td>
       <td class="o"><button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 18)}</button></td>`}</tr>`; }).join("")}</tbody></table></div>`;
-  const kartalar = `<div class="faqat-tor royxat">${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator">
+  const kartalar = `<div class="faqat-tor royxat">${ommaviyMumkin() ? `<div class="qator om-hammasi">${qbChkHammasi(l)}<span class="muted sm">Ro‘yxatdagi hammasini belgilash (${l.length})</span></div>` : ""}${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator${qbTan()[o.id] ? " om-tanlangan" : ""}">${qbChk(o)}
       <button class="qator-btn" data-act="profil" data-id="${o.id}"><span class="avatar">${esc(boshHarf(o.ism))}</span>
         <span class="q-mat"><span class="q-nom">${esc(o.ism)}${oquvchiFaol(o) ? "" : ` <span class="pill">Ketgan</span>`}${x.length ? ` <span class="pill bad">Xavf</span>` : ""}</span>
         <span class="q-sub">${guruhlar(o)}${o.tel ? ` · ${esc(o.tel)}` : ""}</span></span>
