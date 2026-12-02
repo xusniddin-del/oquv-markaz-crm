@@ -1,5 +1,26 @@
 # Versiyalar tarixi
 
+## 1.12.0 — 2026-12-03
+
+Bot hisobotlari va eslatmalari.
+
+- **Direktorga:** har kuni belgilangan soatda (standart 20:00) hisobot — tushum (usul bo‘yicha), kim qabul qildi, filiallar, ustozlar bo‘yicha to‘lovlar, bugun kelgan/kelmaganlar, davomat olinmagan darslar, bekor qilingan darslar, yangi va ketgan o‘quvchilar, yangi lidlar, xarajatlar, o‘tgan oy oyligi berilmagan ustozlar, qarzdorlar; to‘lovlar va xarajatlar Excel’da. Oyning 1-kuni — oylik hisobot PDF va Excel (to‘lovlar, qarzdorlar, xarajatlar, guruhlar).
+- **Ota-onaga:** farzandi keldi / kechikdi / kelmadi / sababli; to‘lov cheki (raqam, summa, balans); dars bekor qilinsa. SMS — sababsiz kelmasa, to‘lov va bekor qilingan dars (Avto-SMS ulangan bo‘lsa).
+- **Ustozga:** ertalab bugungi, kechqurun ertangi darslar; dars tugagach davomat olinmagan bo‘lsa eslatma; guruhidagi o‘quvchi to‘lov qilganda xabar.
+- **Oylik kartalar (rasm):** ota-onaga — davomat kalendari, keldi/kechikdi/kelmadi, baho va izoh, to‘lovlar, qarz; ustozga — guruhlar, o‘quvchilar, darslar, davomat foizi, tushum. Yangi oyda direktor CRM’ni ochganda o‘tgan oy kartalari bir marta o‘zi yuboriladi; qo‘lda ham yuborish mumkin.
+- Sozlamalar → Telegram bot → «Xabarlar va hisobotlar»: har bir xabar turini yoqish/o‘chirish, hisobot soati, «Kunlik hisobotni hozir yuborish».
+- Hodisalar navbatda: internet bo‘lmasa kutadi, keyin yuboriladi.
+
+## 1.11.0 — 2026-12-02
+
+Telegram bot (asos).
+
+- Sozlamalar → «Telegram bot»: markaz BotFather’dan olgan tokenni qo‘yadi — server botni o‘zi sozlaydi (webhook, buyruqlar). Bot nomi va havolasi tokendan olinadi.
+- Botda ro‘yxatdan o‘tish: telefon (tugma yoki yozib) → kurs (direktor tanlagan kurslar) → ism-familiya → qulay vaqt → «Tabriklaymiz, …!». Ariza «Lidlar»ga tushadi (manba: Telegram bot), direktor va adminga bot orqali, markaz telefoniga va arizachiga SMS (Avto-SMS ulangan bo‘lsa). CRM’da 🔔 ga ham tushadi.
+- Ulanish: /direktor, /admin, /ustoz, /otaona — faqat o‘z telefon raqamini tugma orqali yuborish; markaz bazasi bilan tekshiriladi. Ota-onaga farzand(lar)i, guruhi va ustozi ko‘rsatiladi. Topilmasa — «bazamizda yo‘qsiz, markazga murojaat qiling» va markaz raqami. /chiqish — uzilish.
+- Xodimga telefon maydoni qo‘shildi (botga ulanish uchun).
+- Server: «Botlar» va «BotFoydalanuvchilar» varaqlari. Telegram 302 yo‘naltirishni qabul qilmagani uchun webhookka HtmlService bilan javob beriladi; takror kelgan xabar bir marta ishlanadi.
+
 ## 1.10.0 — 2026-12-02
 
 Cheklar.

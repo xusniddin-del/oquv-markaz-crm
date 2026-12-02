@@ -124,7 +124,7 @@ function xarajatForma() {
 
 /* ---------- 9.4 Sozlamalar ---------- */
 function renderSozlamalar() {
-  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
+  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["bot", "Telegram bot"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
   let h = `<div class="chiplar" role="group" aria-label="Sozlamalar bo‘limi">${tablar.map(([k, n]) => `<button class="chip" data-act="soz-tab" data-v="${k}" aria-pressed="${UI.sozTab === k}">${n}</button>`).join("")}</div>`;
   const t = UI.sozTab, mv = Mavzu.ol();
   if (t === "markaz") return h + `<div class="ikki-ustun">
@@ -155,6 +155,7 @@ function renderSozlamalar() {
   }
 
   if (t === "lavozimlar") return h + lavozimlarKarta();
+  if (t === "bot") return h + botKarta();
   if (t === "xodimlar") return h + bolimBosh("Har bir xodim o‘z logini va 8 xonali paroli bilan kiradi. Login avtomatik tuziladi, parolni siz berasiz. Lavozimiga qarab faqat ruxsat berilgan bo‘limlarni ko‘radi.", `<button class="btn btn-primary" data-act="xodim-yangi">${icon("plus", 18)} Xodim qo‘shish</button>`) + `
     <section class="card"><div class="royxat">${DB.xodimlar.slice().sort(ismBoyicha).map(x => `<div class="qator"><button class="qator-btn" data-act="xodim-tahrir" data-id="${x.id}">
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
@@ -204,10 +205,11 @@ function xodimForma(x) {
   x = x || { ism: "", rol: "admin", oqituvchiId: "", faol: true, login: "" };
   Modal.och(`<form id="xodim-forma" class="forma" data-id="${x.id || ""}" novalidate>
     <h2 class="sheet-h">${yangi ? "Yangi xodim" : esc(x.ism)}</h2>
-    <label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
+    <div class="ikki"><label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
+      <label class="maydon"><span>Telefon (Telegram botga ulanish uchun)</span><input id="xd-tel" type="tel" inputmode="tel" value="${esc(x.tel || "")}" placeholder="+998 90 123 45 67" autocomplete="off"></label></div>
     <label class="maydon"><span>Login (avtomatik tuziladi, o‘zgartirish mumkin)</span><input id="xd-login" value="${esc(x.login || "")}" autocapitalize="none" spellcheck="false" autocomplete="off" data-qolda="${x.login ? "1" : ""}"></label>
     <label class="maydon"><span>Lavozim</span><select id="xd-rol">${[["direktor", "Direktor"], ...lavozimlar().map(l => [l.id, l.nom])].map(([k, n]) => `<option value="${esc(k)}" ${x.rol === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-    <label class="maydon" id="xd-oqit-joy" ${x.rol === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
+    <label class="maydon" id="xd-oqit-joy" ${(lavozim(x.rol) || {}).turi === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
     ${DB.filiallar.length ? `<label class="maydon"><span>Filial (bo‘sh — barcha filiallar)</span><select id="xd-filial"><option value="">Barcha filiallar</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === x.filialId ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
     ${parolMaydon("xd-pin", `Parol (8 xonali raqam)${yangi ? " *" : " — bo‘sh qoldirsangiz o‘zgarmaydi"}`, { yangi: true, yaratish: true })}
     <label class="toggle"><input type="checkbox" id="xd-faol" ${x.faol !== false ? "checked" : ""}> Kirishga ruxsat</label>
