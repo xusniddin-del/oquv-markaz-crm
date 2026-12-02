@@ -309,3 +309,12 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
   padding: 10px 14px; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--surface); border: 1.5px solid var(--p); box-shadow: 0 6px 20px rgba(15,23,42,.08); }
 .ommaviy-taklif { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 8px 12px; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--p-soft, rgba(37,99,235,.06)); }
 .om-hammasi { padding: 6px 0 10px; border-top: 0; }
+
+/* Bildirishnomalar */
+.bild-btn { position: relative; }
+.bild-son { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.bild-royxat { display: grid; gap: 8px; }
+.bild-qator { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.bild-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--p-soft, rgba(37,99,235,.08)); color: var(--p); }
+.bild-mat { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.45; }
+@media (max-width: 560px) { .bild-qator { flex-wrap: wrap; } .bild-qator > .btn { margin-left: 48px; } }

@@ -102,11 +102,13 @@ function render() {
   if (!BOLIMLAR[UI.bolim] || !mumkin(UI.bolim)) UI.bolim = "bosh";
   const k = UI.bolim, b = BOLIMLAR[k], m = men();
 
+  bildYigish();
   $("#top").innerHTML = `<div class="top-ich">
     <div class="brend"><span class="logo">${esc(markazLogo())}</span>
       <div style="min-width:0"><div class="markaz">${esc(markazNomi())}</div><h1 class="sarlavha">${b.nom}</h1></div></div>
     <div class="top-amal">
       ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
+      ${bildTugma()}
       <button class="icon-btn" data-act="mavzu" aria-label="Yorug‘ yoki qorong‘i mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 20)}</button>
       <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${ROL_NOMI[m.rol] || ""}</span></span></button>
     </div></div>`;
@@ -134,12 +136,7 @@ function render() {
 function renderBanner() {
   let h = "";
   const L = litsenziyaHolati();
-  if (DB.litsenziya.xabar && !DB.meta.demo) h += `<div class="banner" role="status">${icon("message")}<div class="b-mat"><b>Sotuvchidan xabar:</b> ${esc(DB.litsenziya.xabar)}</div></div>`;
-  const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: <b>${esc(SOZLAMALAR.sotuvchi.tel)}</b>` : "."}`;
-  if (direktorMi() && !DB.meta.demo && L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun) h += `<div class="banner" role="status">${icon("gift")}<div class="b-mat"><b>Bepul sinov: ${L.qoldi === 0 ? "bugun oxirgi kun" : `${L.qoldi} kun qoldi`}.</b> ${sanaMatn(L.tugash)} gacha. ${aloqa}</div>
-    <button class="btn btn-sm btn-soft" data-act="litsenziya-och">Tarif tanlash</button></div>`;
-  else if (direktorMi() && !DB.meta.demo && L.tur === "faol" && L.qoldi <= 7) h += `<div class="banner" role="status">${icon("alert")}<div class="b-mat"><b>Obuna ${L.qoldi === 0 ? "bugun" : `${L.qoldi} kundan keyin`} tugaydi</b> (${sanaMatn(L.tugash)}). ${aloqa}</div>
-    <button class="btn btn-sm btn-soft" data-act="litsenziya-och">Uzaytirish</button></div>`;
+  // Sotuvchidan xabar, sinov va obuna eslatmalari — 🔔 bildirishnomalarda (14-bildirish.js)
   if (Ombor.xato) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi to‘ldi — oxirgi o‘zgarishlar saqlanmayapti.</b> Sahifani yopmang: darhol zaxira oling va sotuvchiga murojaat qiling.</div>
     <button class="btn btn-sm btn-primary" data-act="zaxira">${icon("download", 18)} Zaxira olish</button></div>`;
   if (!Mahalliy.ishlaydi) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi ishlamayapti.</b> Ma’lumotlar sahifa yopilganda o‘chadi. Ishni tugatgach albatta zaxira oling.</div></div>`;

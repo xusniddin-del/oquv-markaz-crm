@@ -1,5 +1,13 @@
 # Versiyalar tarixi
 
+## 1.8.0 — 2026-12-02
+
+Bildirishnomalar.
+
+- «Sotuvchidan xabar», bepul sinov va obuna tugashi eslatmalari ekranning tepasida turmaydi — yuqoridagi 🔔 qo‘ng‘iroqchaga tushadi (qizil raqam — nechta yangi).
+- «O‘qildi» bosilsa xabar o‘chadi va qayta chiqmaydi. «Hammasi o‘qildi» tugmasi.
+- Eng ko‘pi 5 ta xabar saqlanadi: yangisi kelsa, eng eskisi chiqib ketadi. Har xodimga alohida.
+
 ## 1.7.0 — 2026-12-02
 
 Ommaviy amallar.
