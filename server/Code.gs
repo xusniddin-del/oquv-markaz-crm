@@ -24,7 +24,7 @@ const LOGIN_VARAQ = "Loginlar";
 const LOGIN_USTUNLAR = ["markazId", "login", "xesh", "faol", "xodimId", "ism", "rol"];
 // Sinxronlanadigan bo‘limlar (CRM dagi KOLLEKSIYALAR + davomat, bekor darslar, sozlamalar)
 const NOMLAR = ["xodimlar", "oqituvchilar", "xonalar", "guruhlar", "oquvchilar", "tolovlar", "lidlar", "xarajatlar",
-  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar", "davomat", "bekorlar", "_obj"];
+  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar", "cheklar", "davomat", "bekorlar", "_obj"];
 const SINOV_KUN = 14;
 const VAQT_ZONA = "Asia/Tashkent";
 
@@ -330,7 +330,7 @@ function amal(d) {
     kesh.put("sv_" + o.id, String(f.v), 21600);
     const s0 = +d.s || 0, chiq = [];
     Object.keys(f.ns).forEach(n => Object.keys(f.ns[n]).forEach(k => { const x = f.ns[n][k]; if (x.s > s0 && !qabul[n + "|" + k]) chiq.push({ n, k, v: x.v, t: x.t }); }));
-    return { ok: true, s: f.v, ozg: chiq };
+    return { ok: true, s: f.v, ozg: chiq, nomlar: NOMLAR };
   }
 
   // Istalgan qurilmadan kirish: login + parol xeshi. Markaz topilsa, uning butun ma’lumoti qaytadi

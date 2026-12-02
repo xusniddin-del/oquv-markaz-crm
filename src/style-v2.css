@@ -324,3 +324,18 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .lav-fs legend { padding: 0 6px; font-weight: 700; }
 .lav-guruh { display: grid; gap: 4px; }
 .lav-chk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 4px 14px; }
+
+/* Cheklar */
+.chek-nav { margin: 12px 0; }
+.chek-davr-nom { min-width: 150px; text-align: center; }
+.papkalar { display: grid; gap: 8px; }
+.papka { border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.papka.ochiq { border-color: var(--p); }
+.papka-bosh { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: none; border: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+.papka-bosh:hover { background: var(--p-soft, rgba(37,99,235,.05)); }
+.papka-ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: #fef3c7; color: #b45309; }
+.papka-bosh .q-mat { flex: 1; display: grid; }
+.papka-ich { padding: 0 14px 12px; }
+.chek-bekor .q-nom, .chek-bekor .q-mat + b { text-decoration: line-through; opacity: .6; }
+.chek.chek-bekor { opacity: .85; }
+.ch-bekor { text-align: center; color: #dc2626; font-weight: 800; letter-spacing: .04em; border: 2px dashed #dc2626; border-radius: 8px; padding: 6px; margin: 6px 0; }

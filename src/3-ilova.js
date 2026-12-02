@@ -83,6 +83,7 @@ const BOLIMLAR = {
   vazifalar:    { nom: "Uy vazifalari", qisqa: "Vazifa", ic: "file", guruh: "O‘quv jarayoni", tavsif: "Vazifa va bajarilishi", render: renderVazifalar },
   tolov:        { nom: "To‘lovlar", qisqa: "To‘lov", ic: "wallet", guruh: "Moliya", tavsif: "To‘lov qabul qilish", render: renderTolov },
   qarzdorlar:   { nom: "Qarzdorlar", qisqa: "Qarzlar", ic: "alert", guruh: "Moliya", tavsif: "Kim qancha qarz", render: renderQarzdorlar },
+  cheklar:      { nom: "Cheklar", ic: "receipt", guruh: "Moliya", tavsif: "Har to‘lov va xarajat cheki", render: renderCheklar },
   kassa:        { nom: "Kassa", ic: "cash", guruh: "Moliya", tavsif: "Xarajat va foyda", render: renderKassa },
   chegirmalar:  { nom: "Chegirmalar", ic: "gift", guruh: "Moliya", tavsif: "Chegirma turlari", render: renderChegirmalar },
   mavsumlar:    { nom: "Mavsumlar", ic: "calendar", guruh: "Moliya", tavsif: "O‘quv mavsumlari", render: renderMavsumlar },
