@@ -1,5 +1,13 @@
 # Versiyalar tarixi
 
+## 1.7.0 — 2026-12-02
+
+Ommaviy amallar.
+
+- Qabulxona: har bir o‘quvchi yonida belgi va «hammasini belgilash». Belgilanganlarni bir bosishda: boshqa guruhga ko‘chirish (guruh tanlanmagan bo‘lsa — guruhga qo‘shish), guruhdan chiqarish, o‘chirish.
+- Guruh tanlanganda «Oxirgi Excel’dan N ta qo‘shilgan — Ularni belgilash» taklifi: xato guruhga yuklanganlarni tez topish va ko‘chirish uchun.
+- Excel import endi har yuklashni belgilab qo‘yadi (aynan oxirgi yuklanganlar aniq topiladi).
+
 ## 1.6.1 — 2026-12-02
 
 - Bulutda saqlanayotgan markazda «Zaxira oling. Ma’lumotlar faqat shu brauzerda turibdi» degan eskirgan ogohlantirish chiqmaydi. O‘rniga faqat o‘zgarishlar uzoq vaqt serverga yuborilmay qolsa ogohlantiriladi.

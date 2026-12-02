@@ -197,7 +197,7 @@ function importOyna() {
 }
 
 Object.assign(AMALLAR, {
-  "import": () => { UI.importMaqsad = UI.bolim === "oquvchilar" && UI.oq && UI.oq.guruh ? { guruhId: UI.oq.guruh } : {}; UI.impGuruh = undefined; $("#fayl-import").click(); },
+  "import": () => { UI.importMaqsad = UI.bolim === "oquvchilar" && UI.qb && UI.qb.guruh ? { guruhId: UI.qb.guruh } : {}; UI.impGuruh = undefined; $("#fayl-import").click(); },
   "import-kurs": el => { UI.importMaqsad = { kursId: el.dataset.id }; UI.impGuruh = undefined; $("#fayl-import").click(); },
   "import-guruh": el => { UI.importMaqsad = { guruhId: el.dataset.id }; UI.impGuruh = undefined; $("#fayl-import").click(); },
   "import-tasdiq": () => {
@@ -220,10 +220,10 @@ Object.assign(AMALLAR, {
       const yg = new Map();
       l.filter(x => !x.guruhId && x.guruhNomi).forEach(x => { const nom = x.guruhNomi.trim(); if (!yg.has(nom)) yg.set(nom, yangiGuruh(nom, narx, "")); x.guruhId = yg.get(nom); });
     }
-    const g = gid && guruh(gid);
+    const g = gid && guruh(gid), importId = "imp" + Date.now();
     let yangi = 0, qoshildi = 0;
     l.forEach(x => {
-      const tg = gid || x.guruhId, azo = tg ? { guruhId: tg, qoshilgan: x.sana, chiqqan: "", chegirma: 0, chegirmaId: "" } : null;
+      const tg = gid || x.guruhId, azo = tg ? { guruhId: tg, qoshilgan: x.sana, chiqqan: "", chegirma: 0, chegirmaId: "", importId } : null;
       if (x.bor) {
         const o = { ...x.bor, azolik: [...(x.bor.azolik || []), ...(azo ? [azo] : [])] };
         if (!o.tel && x.tel) o.tel = x.tel;
