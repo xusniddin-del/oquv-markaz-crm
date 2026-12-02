@@ -139,7 +139,7 @@ const AMALLAR = {
     const t = DB.tolovlar.find(x => x.id === el.dataset.id); if (!t) return;
     const o = oquvchi(t.oquvchiId);
     if (!(await tasdiq(`${esc(o ? o.ism : "")}ning ${pulS(t.summa)} to‘lovi (${sanaMatn(t.sana)}) o‘chirilsinmi?`, { tugma: "O‘chirish", xavfli: true, sarlavha: "To‘lovni o‘chirish" }))) return;
-    Ombor.ochir("tolovlar", t.id); render(); toast("To‘lov o‘chirildi");
+    Ombor.ochir("tolovlar", t.id); Modal.yop(); render(); toast("To‘lov o‘chirildi. Cheki «Bekor qilingan» bo‘lib saqlanadi.");
   },
 
   // Qarzdorlar, xabarlar

@@ -1,5 +1,11 @@
 # Versiyalar tarixi
 
+## 1.13.0 — 2026-12-03
+- To‘lov saqlangach muzlatiladi: o‘zgartirish, o‘chirish va pul qaytarish faqat direktorda (lavozim sozlamasidan qat’i nazar).
+- Direktor to‘lovni tahrirlashi mumkin: chek raqami o‘zgarmaydi, avvalgi summa chekda «Direktor o‘zgartirgan» bo‘lib qoladi.
+- To‘lov formasida «chek avtomatik chiqadi» yozuvi, tarixda har to‘lovda chek belgisi va «Cheklar» tugmasi.
+- Bildirishnomalar: «Yangi» (eng ko‘pi 5) va «O‘qilganlar» (oxirgi 100). 6-chisi kelsa eng eskisi O‘qilganlarga o‘tadi, o‘chmaydi.
+
 ## 1.12.0 — 2026-12-03
 
 Bot hisobotlari va eslatmalari.

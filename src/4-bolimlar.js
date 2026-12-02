@@ -427,9 +427,10 @@ function renderTolov() {
         ${ruxsat("tolovOchir") ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
         <p class="xato" id="t-xato" hidden></p>
         <button type="submit" class="btn btn-primary btn-blok">${icon("check2", 20)} To‘lovni saqlash</button>
+        <p class="muted sm" style="margin:0;text-align:center">${icon("receipt", 14)} Saqlangach chek avtomatik chiqadi.${direktorMi() ? "" : " Saqlangan to‘lovni faqat direktor o‘zgartira oladi."}</p>
       </form></section>
     <section class="card"><div class="card-h"><h2>To‘lov tarixi</h2>
-      <label><span class="vh">Oy</span><select id="t-tarix-oy" style="min-height:40px;padding:6px 10px"><option value="">Barcha oylar</option>${tarixOylar.map(m => `<option value="${m}" ${m === UI.tolovOy ? "selected" : ""}>${oyNomi(m)}</option>`).join("")}</select></label></div>
+      <div class="amal-qator" style="margin:0;align-items:center">${mumkin("cheklar") ? `<button class="btn btn-ghost btn-sm" data-act="bolim-ot" data-v="cheklar">${icon("receipt", 16)} Cheklar</button>` : ""}<label><span class="vh">Oy</span><select id="t-tarix-oy" style="min-height:40px;padding:6px 10px"><option value="">Barcha oylar</option>${tarixOylar.map(m => `<option value="${m}" ${m === UI.tolovOy ? "selected" : ""}>${oyNomi(m)}</option>`).join("")}</select></label></div></div>
       <div id="t-tarix">${tolovTarixi()}</div></section></div>`;
 }
 function tolovGuruhVariant() {
@@ -470,7 +471,7 @@ function tolovTarixi() {
         <span class="q-mat"><span class="q-nom">${esc(o ? o.ism : "O‘chirilgan")}</span>
           <span class="q-sub">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}${x ? ` · ${esc(x.ism.split(" ")[0])}` : ""}${t.izoh ? ` · ${esc(t.izoh)}` : ""}</span></span>
         <span class="q-ong"><b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b><span class="pill ${t.qaytarish ? "bad" : ""}">${t.qaytarish ? "Qaytarildi" : esc(t.usul)}</span></span></button>
-        ${ruxsat("tolovOchir") ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
+        <button class="icon-btn tekis" data-act="chek" data-id="${t.id}" aria-label="Chekni ko‘rish">${icon("receipt", 18)}</button></div>`;
     }).join("")}</div>`;
 }
 function chekOch(tid) {
@@ -491,6 +492,10 @@ function chekOch(tid) {
       ${x ? `<div class="ch-q"><span>Qabul qildi</span><b>${esc(x.ism)}</b></div>` : ""}
       ${h ? `<div class="ch-q"><span>Joriy balans</span><b class="${h.qarz ? "qizil" : "yashil"}">${h.qarz ? "Qarz " + pulS(h.qarz) : pulS(h.ortiqcha)}</b></div>` : ""}
     </div>
+    ${tolovTarixBlok(t)}
+    ${direktorMi() ? `<div class="amal-qator" style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-act="t-tahrir" data-id="${t.id}">${icon("edit", 16)} Tahrirlash</button>
+      <button class="btn btn-ghost btn-sm btn-qizil-matn" data-act="t-ochir" data-id="${t.id}">${icon("trash", 16)} O‘chirish</button></div>`
+      : `<p class="muted sm" style="margin:10px 0 0">${icon("lock", 14)} To‘lov saqlangan. Xato bo‘lsa, faqat direktor o‘zgartira oladi.</p>`}
     <label class="vh" for="chek-matn">Xabar matni</label>
     <textarea id="chek-matn" rows="3" style="margin-top:12px" data-xabar="chek">${esc(matn)}</textarea>
     <div class="sheet-actions">

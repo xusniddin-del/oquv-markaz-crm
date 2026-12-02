@@ -160,7 +160,7 @@ function chekJadval(l) {
   return `<div class="royxat chek-royxat">${l.map(c => `<div class="qator ${c.bekor ? "chek-bekor" : ""}"><button class="qator-btn" data-act="chek-kor" data-id="${c.id}">
       <span class="avatar">${icon(c.tur === "tolov" ? "wallet" : c.tur === "qaytarish" ? "refresh" : c.tur === "oylik" ? "teacher" : "cash", 18)}</span>
       <span class="q-mat"><span class="q-nom">${esc(c.kimga || c.kategoriya || CHEK_TUR[c.tur])}</span>
-        <span class="q-sub">№ ${esc(c.raqam)} · ${chekSoat(c)} · ${esc(c.usul || "")}${c.xodimIsm ? ` · ${esc(c.xodimIsm)}` : ""}${c.bekor ? ` · <b class="qizil">Bekor qilingan</b>` : ""}</span></span>
+        <span class="q-sub">№ ${esc(c.raqam)} · ${chekSoat(c)} · ${esc(c.usul || "")}${c.xodimIsm ? ` · ${esc(c.xodimIsm)}` : ""}${c.bekor ? ` · <b class="qizil">Bekor qilingan</b>` : ""}${c.tarix && c.tarix.length ? ` · <b>O‘zgartirilgan</b>` : ""}</span></span>
       <b class="${c.tur === "qaytarish" ? "qizil" : ""}">${c.tur === "qaytarish" ? "−" : ""}${pulS(c.summa)}</b></button></div>`).join("")}</div>`;
 }
 const chekSoat = c => { const d = new Date(c.vaqt || 0); return c.vaqt ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : sanaNuqta(c.sana); };
@@ -184,14 +184,48 @@ function chekKorish(id) {
       ${c.xodimIsm ? `<div class="ch-q"><span>${tolov ? "Qabul qildi" : "Kiritdi"}</span><b>${esc(c.xodimIsm)}</b></div>` : ""}
       ${c.izoh ? `<div class="ch-q"><span>Izoh</span><b>${esc(c.izoh)}</b></div>` : ""}
     </div>
+    ${c.tarix && c.tarix.length ? tolovTarixBlok({ id: c.manbaId }) : ""}
     <textarea id="chek-matn2" rows="4" class="vh" readonly>${esc(matn)}</textarea>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
 }
 
+/* ---------- To‘lovni tahrirlash (faqat direktor) ----------
+   Saqlangan to‘lov muzlatiladi. Direktor o‘zgartirsa, chek raqami o‘zgarmaydi,
+   avvalgi qiymatlar chekning «tarix» ida qoladi. */
+function tolovTarixBlok(t) {
+  const c = chekMos(t.id), tr = (c && c.tarix) || [];
+  if (!tr.length) return "";
+  return `<div class="chek-tarix"><b>${icon("edit", 14)} Direktor o‘zgartirgan</b>${tr.map(x => `<div class="muted sm">${(d => `${d.getDate()}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`)(new Date(x.vaqt))} ${chekSoat({ vaqt: x.vaqt })} · ${esc(x.xodimIsm || "Direktor")}: avval ${pulS(x.summa)}${x.usul ? `, ${esc(x.usul)}` : ""}${x.tolovSana ? `, ${sanaNuqta(x.tolovSana)}` : ""}</div>`).join("")}</div>`;
+}
+function tolovTahrirForma(tid) {
+  const t = TL().find(x => x.id === tid); if (!t) return;
+  const o = oquvchi(t.oquvchiId);
+  Modal.och(`<form id="t-tahrir-forma" class="forma" data-id="${esc(t.id)}">
+    <h2 class="sheet-h">To‘lovni tahrirlash</h2>
+    <p class="muted sm" style="margin:-6px 0 0">${esc(o ? o.ism : "")} · chek № ${esc((chekMos(t.id) || {}).raqam || "—")}. Chek raqami o‘zgarmaydi, avvalgi summa chekda yozilib qoladi.</p>
+    <div class="ikki"><label class="maydon"><span>Summa, ${SOZLAMALAR.valyuta} *</span><input id="tt-summa" inputmode="numeric" data-pul value="${pul(t.summa, " ")}" autocomplete="off"></label>
+      <label class="maydon"><span>Sana</span><input id="tt-sana" type="date" value="${esc(t.sana)}"></label></div>
+    <div class="ikki"><label class="maydon"><span>Usul</span><select id="tt-usul">${SOZLAMALAR.tolovUsullari.map(u => `<option ${u === t.usul ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
+      <label class="maydon"><span>Izoh</span><input id="tt-izoh" value="${esc(t.izoh || "")}" autocomplete="off"></label></div>
+    <p class="xato" id="tt-xato" hidden></p>
+    <div class="sheet-actions"><button type="button" class="btn btn-ghost" data-act="chek" data-id="${esc(t.id)}">Bekor qilish</button><button class="btn btn-primary">Saqlash</button></div></form>`);
+}
+FORMALAR["t-tahrir-forma"] = f => {
+  if (!direktorMi()) { Modal.yop(); return toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn"); }
+  const t = TL().find(x => x.id === f.dataset.id); if (!t) return Modal.yop();
+  const summa = raqam($("#tt-summa").value), sana = $("#tt-sana").value || t.sana, usul = $("#tt-usul").value, izoh = $("#tt-izoh").value.trim();
+  if (!summa) return xatoKorsat("#tt-xato", "Summani kiriting.");
+  if (summa === +t.summa && sana === t.sana && usul === t.usul && izoh === (t.izoh || "")) { chekOch(t.id); return; }
+  const c = chekMos(t.id), x = men();
+  Ombor.yoz("tolovlar", { ...t, summa, sana, usul, izoh, tahrirlandi: Date.now() });
+  if (c) Ombor.yoz("cheklar", { ...c, summa, usul, izoh, tarix: [...(c.tarix || []), { vaqt: Date.now(), xodimIsm: x ? x.ism : "", summa: c.summa, usul: c.usul, tolovSana: t.sana }] });
+  render(); chekOch(t.id); toast("To‘lov o‘zgartirildi");
+};
+
 function chekExcel(dan, gacha, nom) {
-  const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : ""];
+  const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : c.tarix && c.tarix.length ? `O‘zgartirilgan (avval ${pul(c.tarix[0].summa, " ")})` : ""];
   const sar = ["Chek №", "Sana", "Vaqt", "Turi", "Kimga / o‘quvchi", "Guruh / kategoriya", `Summa (${SOZLAMALAR.valyuta})`, "Usul", "Kim kiritdi", "Izoh", "Holat"];
   const kenglik = [14, 12, 8, 14, 26, 22, 16, 12, 18, 24, 18];
   const tl = chekRoyxat(dan, gacha, "tolov"), xl = chekRoyxat(dan, gacha, "xarajat");
@@ -208,6 +242,8 @@ function chekExcel(dan, gacha, nom) {
 }
 
 Object.assign(AMALLAR, {
+  "t-tahrir": el => (direktorMi() ? tolovTahrirForma(el.dataset.id) : toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn")),
+  "bolim-ot": el => ot(el.dataset.v),
   "chek-tur": el => { UI.chek.tur = el.dataset.v; UI.chek.kun = ""; render(); },
   "chek-davr": el => { UI.chek.davr = el.dataset.v; UI.chek.kun = ""; render(); },
   "chek-papka": el => { UI.chek.kun = UI.chek.kun === el.dataset.v ? "" : el.dataset.v; render(); },
