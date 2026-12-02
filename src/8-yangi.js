@@ -462,10 +462,10 @@ function renderQabulxona() {
   const tablar = oq ? [] : [["hammasi", "Barchasi"], ["tolashi", "To‘lov qilishi kerak"], ["otgan", "Muddati o‘tgan to‘lovlar"], ["xavf", "Yo‘qotish ehtimoli"]];
   return `<div class="qator-orasi">
       <div class="chiplar tab-chiplar">${tablar.map(([k, n]) => `<button class="chip" data-act="qb-tab" data-v="${k}" aria-pressed="${q.tab === k}">${n} <span class="son">${sanoq(k)}</span></button>`).join("")}</div>
-      ${oq ? "" : `<div class="amal-qator"><a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>
-        <button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button>
-        <button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Eksport</button>
-        <button class="btn btn-primary btn-sm" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button></div>`}
+      ${oq ? "" : `<div class="amal-qator">${mumkin("diqqat") ? `<a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>` : ""}
+        ${ruxsat("importExcel") ? `<button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button>` : ""}
+        ${ruxsat("eksport") ? `<button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Eksport</button>` : ""}
+        ${ruxsat("oquvchiQosh") ? `<button class="btn btn-primary btn-sm" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button>` : ""}</div>`}
     </div>
     <section class="card">
       <div class="asboblar" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-bottom:12px">
@@ -515,7 +515,7 @@ function nomdanJadval(nom) {
    16. KURSLAR, MAVSUMLAR, CHEGIRMALAR, FILIALLAR
    ===================================================================== */
 function renderKurslar() {
-  const qosh = direktorMi() || rol() === "admin" ? `<button class="btn btn-primary" data-act="kurs-yangi">${icon("plus", 18)} Kurs qo‘shish</button>` : "";
+  const qosh = ruxsat("kursGuruh") ? `<button class="btn btn-primary" data-act="kurs-yangi">${icon("plus", 18)} Kurs qo‘shish</button>` : "";
   if (!DB.kurslar.length) return boshHolat({ ic: "teacher", sarlavha: "Kurslar yaratilmagan", matn: `Kurs, masalan «Ingliz tili» yoki «Kompyuter savodxonligi». Bir kursda bir nechta ${T.guruh} bo‘ladi.`, tugma: qosh });
   const dan = sanaQosh(bugun(), -29), gacha = bugun();
   const l = DB.kurslar.slice().sort((a, b) => (a.holat === "yopilgan") - (b.holat === "yopilgan") || ismBoyicha(a, b)).map(k => ({ k, s: kursStat(k, dan, gacha) }));
@@ -527,7 +527,7 @@ function renderKurslar() {
         <div class="k"><b>${s.dav.foiz ?? "—"}${s.dav.foiz === null ? "" : "%"}</b><span>Davomat</span></div><div><b>${s.qoldi ?? "—"}${s.qoldi === null ? "" : "%"}</b><span>Saqlanish</span></div></div>
       <div class="iq-top"><span class="muted">Tushum (30 kun)</span><b>${pulS(s.tushum)}</b></div>
       <div class="kunlar">${s.gs.filter(g => g.holat !== "yopilgan").map(g => `<span class="pill primary">${esc(g.nomi)}</span>`).join("")}</div>
-      ${qosh ? `<div class="gk-pas"><div class="amal-qator" style="margin:0;gap:6px"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button><button class="btn btn-ghost btn-sm" data-act="import-kurs" data-id="${k.id}">${icon("upload", 16)} Excel’dan ${T.oquvchi}</button></div><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
+      ${qosh ? `<div class="gk-pas"><div class="amal-qator" style="margin:0;gap:6px"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button>${ruxsat("importExcel") ? `<button class="btn btn-ghost btn-sm" data-act="import-kurs" data-id="${k.id}">${icon("upload", 16)} Excel’dan ${T.oquvchi}</button>` : ""}</div><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
     </article>`).join("")}</div>
     ${kurssiz.length ? `<section class="card"><div class="card-h"><h2>Kursga biriktirilmagan ${T.guruhlar}</h2></div><div class="kunlar">${kurssiz.map(g => `<button class="chip" data-act="guruh-tahrir" data-id="${g.id}">${esc(g.nomi)}</button>`).join("")}</div></section>` : ""}`;
 }

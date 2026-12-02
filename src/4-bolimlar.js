@@ -25,7 +25,7 @@ function renderBosh() {
     return `<div class="tilelar">
         ${tile("Mening " + T.guruhlarim(gs.length), gs.length, `${sum(gs, g => guruhOquvchilari(g.id).length)} ta ${T.oquvchi}`, "layers")}
         ${tile("Shu oy davomat", dav.foiz === null ? "—" : dav.foiz + "%", dav.jami ? `${dav.jami} ta belgi` : "Hali belgilanmagan", "check")}
-        ${oylik ? tile("Shu oy oyligim (taxminiy)", pulV(oylik.hisob), esc(oylik.izoh), "wallet", "", "") : ""}
+        ${oylik && ruxsat("oylikKorish") ? tile("Shu oy oyligim (taxminiy)", pulV(oylik.hisob), esc(oylik.izoh), "wallet", "", "") : ""}
       </div>${darslarKarta}
       <section class="card"><div class="card-h"><h2>Mening ${T.guruhlarim(2)}</h2></div>
         ${gs.length ? `<div class="royxat">${gs.map(g => `<div class="qator"><span class="avatar">${icon("layers", 20)}</span><div class="q-mat"><div class="q-nom">${esc(g.nomi)}</div><div class="q-sub">${(g.kunlar || []).join(", ")} · ${esc(g.boshlanish || "")}${g.tugash ? "–" + esc(g.tugash) : ""} · ${guruhOquvchilari(g.id).length} ta ${T.oquvchi}</div></div></div>`).join("")}</div>`
@@ -79,6 +79,11 @@ function renderBosh() {
 
   const dq = diqqatlar();
   const dqKarta = dq.length ? `<section class="card"><div class="card-h"><div><h2>Diqqat talab qiladi</h2><div class="muted sm">${dq.filter(x => x.daraja === "muhim").length} ta muhim</div></div><a class="link" href="#diqqat">Hammasi (${dq.length})</a></div>${dq.slice(0, 4).map(ogohHtml).join("")}</section>` : "";
+  if (!ruxsat("moliyaKorish")) {   // pul ko‘rsatkichlari yashiriladi
+    const t2 = `<div class="tilelar">${tile(`Faol ${T.oquvchilar}`, faol, `${GR().filter(g => g.holat !== "yopilgan").length} ta faol ${T.guruh}`, "users", "", mumkin("oquvchilar") ? "oquvchilar" : "")}
+      ${tile("Yangi lidlar (shu oy)", yangiLid, qongiroq.length ? `Bugun ${qongiroq.length} ta qo‘ng‘iroq` : "Bugun qo‘ng‘iroq yo‘q", "funnel", "warn", mumkin("lidlar") ? "lidlar" : "")}</div>`;
+    return `${t2}<div class="ikki-ustun">${dqKarta}${darslarKarta}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
+  }
   return `<div class="bosh-yuqori">${hero}${tiles}</div><div class="ikki-ustun">${dqKarta}${darslarKarta}${top5}${lidKarta}${tugKarta}</div>`;
 }
 T.guruhlarim = n => (n === 1 ? T.guruh + "im" : T.guruhlar + "im");
@@ -220,7 +225,7 @@ function oquvchiForma(o, oldin = {}) {
     <label class="maydon"><span>Izoh</span><textarea id="o-izoh" rows="2" style="min-height:70px">${esc(o.izoh)}</textarea></label>
     <p class="xato" id="o-xato" hidden></p>
     <div class="sheet-actions">
-      ${yangi || !direktorMi() ? "" : `<button type="button" class="btn btn-ghost btn-qizil-matn chap" data-act="oq-ochir" data-id="${o.id}">${icon("trash", 18)} O‘chirish</button>`}
+      ${yangi || !ruxsat("oquvchiOchir") ? "" : `<button type="button" class="btn btn-ghost btn-qizil-matn chap" data-act="oq-ochir" data-id="${o.id}">${icon("trash", 18)} O‘chirish</button>`}
       <button type="button" class="btn btn-ghost" data-act="modal-yop">Bekor qilish</button>
       <button type="submit" class="btn btn-primary">Saqlash</button>
     </div></form>`);
@@ -265,7 +270,7 @@ function renderGuruhlar() {
         ${t ? `<span class="pill bad">To‘qnashuv: ${t.map(z => `${esc(z.bilan.nomi)} (${z.sabab.join(", ")})`).join("; ")}</span>` : ""}
         ${g.holat === "yopilgan" ? `<span class="pill">Yopilgan</span>` : ""}
         <div class="gk-pas"><a class="link" href="#oquvchilar" data-act="guruh-oquvchilari" data-id="${g.id}">${n} ta ${T.oquvchi}${guruhSigimi(g) ? ` / ${guruhSigimi(g)} o‘rin` : ""}</a>
-          <div>${direktorMi() || rol() === "admin" ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
+          <div>${ruxsat("importExcel") ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
           ${direktorMi() ? `<button class="icon-btn tekis" data-act="guruh-ochir" data-id="${g.id}" aria-label="O‘chirish">${icon("trash", 20)}</button>` : ""}</div></div>
       </article>`;
     }).join("")}</div>` : `<p class="bosh-matn">Bu holatda ${T.guruh} yo‘q.</p>`);
@@ -419,7 +424,7 @@ function renderTolov() {
           <label class="maydon"><span>${katta(T.guruh)} uchun</span><select id="t-guruh"><option value="">Umumiy balansga</option>${tolovGuruhVariant()}</select></label>
           <label class="maydon"><span>Izoh</span><input id="t-izoh" value="${esc(f.izoh)}" placeholder="Ixtiyoriy" autocomplete="off"></label>
         </div>
-        ${direktorMi() ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
+        ${ruxsat("tolovOchir") ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
         <p class="xato" id="t-xato" hidden></p>
         <button type="submit" class="btn btn-primary btn-blok">${icon("check2", 20)} To‘lovni saqlash</button>
       </form></section>
@@ -465,7 +470,7 @@ function tolovTarixi() {
         <span class="q-mat"><span class="q-nom">${esc(o ? o.ism : "O‘chirilgan")}</span>
           <span class="q-sub">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}${x ? ` · ${esc(x.ism.split(" ")[0])}` : ""}${t.izoh ? ` · ${esc(t.izoh)}` : ""}</span></span>
         <span class="q-ong"><b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b><span class="pill ${t.qaytarish ? "bad" : ""}">${t.qaytarish ? "Qaytarildi" : esc(t.usul)}</span></span></button>
-        ${direktorMi() ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
+        ${ruxsat("tolovOchir") ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
     }).join("")}</div>`;
 }
 function chekOch(tid) {

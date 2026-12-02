@@ -1,5 +1,17 @@
 # Versiyalar tarixi
 
+## 1.9.0 — 2026-12-02
+
+Lavozimlar, ruxsatlar va ish vaqti.
+
+- Sozlamalar → «Lavozimlar»: direktor lavozim yaratadi (nomini o‘zi yozadi) va har biriga belgilaydi:
+  - ko‘radigan bo‘limlari (Qabulxona, To‘lovlar, Statistika, Kassa…);
+  - bajara oladigan amallari: to‘lov qabul qilish, to‘lovni o‘chirish, tushum va qarzlarni ko‘rish, xarajat, ustozlarga oylik berish, o‘z oyligini ko‘rish, davomat, o‘quvchi qo‘shish/o‘chirish, Excel, kurs va guruh, eksport;
+  - kirish vaqti: kunlar va soat nechadan nechagacha. Boshqa vaqtda «Hozir ish vaqti emas» chiqadi.
+- «Tushum va qarzlarni ko‘rish» o‘chirilsa — Bosh sahifadagi pul ko‘rsatkichlari yashiriladi.
+- Ruxsat berilmagan tugma ko‘rinib qolsa ham amal bajarilmaydi.
+- Turi «Ustoz» bo‘lgan lavozim faqat o‘z guruhlarini ko‘radi. Avvalgi lavozimlar (Administrator, Sotuv menejeri, Kassir, Ustoz) o‘zgarishsiz ishlayveradi.
+
 ## 1.8.0 — 2026-12-02
 
 Bildirishnomalar.
