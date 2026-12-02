@@ -51,6 +51,8 @@ Papka va fayllarni o‘chirmang, nomini o‘zgartirmang. Papkani hech kimga ulas
 3. **Deploy → Manage deployments → qalam → New version → Deploy.**
 4. Markaz CRM’da Sozlamalar → Telegram bot’dan tokenni qo‘yadi.
 
+`sozlash` har soatlik **botSoatlik** taymerini ham o‘rnatadi: ustozlarga 7:00 va 19:00 da darslar, dars tugagach davomat eslatmasi, direktorga kunlik hisobot (standart 20:00), oyning 1-kuni 9:00 da oylik hisobot. Triggers ro‘yxatida `botSoatlik — Hour timer` ko‘rinishi kerak.
+
 «Botlar» varag‘ida markazlarning bot tokenlari turadi — jadvalni hech kimga ulashmang.
 
 ## Keyinchalik

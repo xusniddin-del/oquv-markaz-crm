@@ -7,6 +7,12 @@
    — /direktor /admin /ustoz /otaona — telefon raqami orqali bazadan tekshirib ulaydi.
    ===================================================================== */
 const BotUI = { j: null, yuk: false, xato: "" };
+// Bot ulanganini hamma qurilmalar bilsin (hodisalar faqat bot bo‘lsa yuboriladi)
+function botBelgi(j) {
+  const u = j && j.ulangan ? j.username : "";
+  if (((DB.sozlamalar.bot || {}).username || "") === u) return;
+  DB.sozlamalar.bot = u ? { username: u } : null; Ombor.sozYoz();
+}
 async function botSorov(amal, q = {}) {
   const L = DB.litsenziya;
   return Server.sorov(amal, { id: L.markazId, token: L.token, ...q });
@@ -14,7 +20,7 @@ async function botSorov(amal, q = {}) {
 async function botYangila() {
   if (BotUI.yuk || !Sinx.faol()) return;
   BotUI.yuk = true;
-  try { const j = await botSorov("botHolat"); if (j.ok) { BotUI.j = j; BotUI.xato = ""; } else BotUI.xato = j.xato || "Xato"; }
+  try { const j = await botSorov("botHolat"); if (j.ok) { BotUI.j = j; BotUI.xato = ""; botBelgi(j); } else BotUI.xato = j.xato || "Xato"; }
   catch (e) { BotUI.xato = "Server bilan bog‘lanib bo‘lmadi"; }
   BotUI.yuk = false;
   if (UI.bolim === "sozlamalar" && UI.sozTab === "bot") render();
@@ -29,7 +35,9 @@ function botKarta() {
     <ul class="muted" style="margin:0;padding-left:18px;line-height:1.7">
       <li><b>Ro‘yxatdan o‘tish:</b> telefon → kurs → ism → qulay vaqt. Ariza «Lidlar»ga tushadi, direktor va adminga bot va SMS orqali xabar keladi, arizachiga SMS ketadi.</li>
       <li><b>Ulanish:</b> /direktor, /admin, /ustoz, /otaona — telefon raqami markaz bazasi bilan tekshiriladi. Topilmasa: «bazamizda yo‘qsiz, markazga murojaat qiling».</li>
-      <li>Kunlik hisobot, ota-onaga davomat va to‘lov xabarlari, ustozga eslatmalar — keyingi yangilanishda.</li></ul></section>`;
+      <li><b>Direktorga:</b> har kuni kechqurun hisobot (tushum, kim qabul qildi, ustozlar bo‘yicha, davomat olinmagan darslar, bekor qilinganlar, yangi va ketganlar, qarzdorlar) + to‘lovlar Excel’da; oyning 1-kuni — PDF va Excel.</li>
+      <li><b>Ota-onaga:</b> farzandi keldi/kechikdi/kelmadi, to‘lov cheki, dars bekor qilinsa; oy oxirida rasmli karta (davomat kalendari, to‘lovlar, baho).</li>
+      <li><b>Ustozga:</b> bugungi va ertangi darslar, olinmagan davomat, guruhidagi to‘lovlar; oylik rasmli hisobot.</li></ul></section>`;
   if (!j.ulangan) return `<div class="ikki-ustun"><section class="card forma"><div class="card-h" style="margin:0"><h2>${icon("send", 20)} Telegram botni ulash</h2></div>
       <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
         <li>Telegram’da <b>@BotFather</b> ni oching va <b>/newbot</b> yozing.</li>
@@ -51,20 +59,20 @@ function botKarta() {
     <section class="card forma"><div class="card-h" style="margin:0"><div><h2>Ro‘yxatdan o‘tish</h2><div class="muted sm">Botda qaysi kurslar ko‘rinsin</div></div></div>
       ${kurslar.length ? `<div class="lav-chk">${kurslar.map(k => `<label class="toggle"><input type="checkbox" data-bot-kurs="${k.id}" ${!tanlangan.length || tanlangan.includes(k.id) ? "checked" : ""}> ${esc(k.nomi)}</label>`).join("")}</div>
         <button class="btn btn-primary btn-sm" data-act="bot-kurs-saqla">Saqlash</button>` : `<p class="muted" style="margin:0">Hali kurs yo‘q. «Kurslar» bo‘limida kurs qo‘shsangiz, botda tanlash uchun chiqadi.</p>`}
-    </section>${qanday}</div>`;
+    </section>${botXabarKarta()}${qanday}</div>`;
 }
 Object.assign(AMALLAR, {
   "bot-ulash": async el => {
     const t = ($("#bot-token") || {}).value || "";
     if (!t.trim()) return xatoKorsat("#bot-xato", "Tokenni qo‘ying.");
     el.disabled = true; el.textContent = "Ulanmoqda…";
-    try { const j = await botSorov("botUlash", { botToken: t.trim() }); if (!j.ok) throw new Error(j.xato); BotUI.j = j; BotUI.xato = ""; render(); toast(`@${j.username} ulandi`); }
+    try { const j = await botSorov("botUlash", { botToken: t.trim() }); if (!j.ok) throw new Error(j.xato); BotUI.j = j; BotUI.xato = ""; botBelgi(j); render(); toast(`@${j.username} ulandi`); }
     catch (e) { el.disabled = false; el.textContent = "Botni ulash"; xatoKorsat("#bot-xato", e.name === "TypeError" ? "Internet yo‘q" : e.message); }
   },
   "bot-yangila": () => { BotUI.j = null; botYangila(); render(); },
   "bot-uzish": async () => {
     if (!(await tasdiq("Bot markazdan uziladi va xabar yubormay qo‘yadi. Keyin qayta ulash mumkin.", { tugma: "Uzish", xavfli: true, sarlavha: "Botni uzish" }))) return;
-    try { const j = await botSorov("botUzish"); if (!j.ok) throw new Error(j.xato); BotUI.j = j; render(); toast("Bot uzildi"); } catch (e) { toast(e.message || "Xato", "warn"); }
+    try { const j = await botSorov("botUzish"); if (!j.ok) throw new Error(j.xato); BotUI.j = j; botBelgi(j); render(); toast("Bot uzildi"); } catch (e) { toast(e.message || "Xato", "warn"); }
   },
   "bot-kurs-saqla": async el => {
     const all = Array.from(document.querySelectorAll("[data-bot-kurs]")), on = all.filter(c => c.checked).map(c => c.dataset.botKurs);
