@@ -52,7 +52,7 @@ function sozlash() {
     P.setProperty("ADMIN_PAROL", PAROL);
   }
   if (!P.getProperty("ADMIN_PAROL")) throw new Error("Admin parol hali qo‘yilmagan: PAROL qatoriga parol yozib, qayta Run qiling.");
-  varaq(); tolovVaraq(); xabarVaraq(); loginVaraq(); papka(); smsVaraqlar();
+  varaq(); tolovVaraq(); xabarVaraq(); loginVaraq(); papka(); smsVaraqlar(); botVaraq(); botfVaraq();
   // Kutilayotgan to‘lovlarni har 10 daqiqada tekshiruvchi taymer
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "tolovlarniTekshir").forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("tolovlarniTekshir").timeBased().everyMinutes(10).create();
@@ -251,6 +251,8 @@ function tolovlarniTekshir() {
 function doGet() { return javob({ ok: true, nom: "O‘quv Markaz CRM server", bugun: bugun() }); }
 
 function doPost(e) {
+  // Telegram webhook: HtmlService bilan javob (ContentService 302 qaytaradi — Telegram uni xato deb biladi)
+  if (e && e.parameter && e.parameter.bot) { try { botWebhook(e); } catch (x) { console.error(x); } return HtmlService.createHtmlOutput("ok"); }
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (x) { return javob({ ok: false, xato: "So‘rov noto‘g‘ri." }); }
   if (d && d.amal === "sinx") { try { const t = sinxTez(d); if (t) return javob(t); } catch (x) {} }
@@ -271,6 +273,7 @@ function markazTop(sh, d) {
 function amal(d) {
   const sh = varaq();
   if (String(d.amal || "").indexOf("sms") === 0) return smsAmal(d, sh);
+  if (String(d.amal || "").indexOf("bot") === 0) { const o = markazTop(sh, d); if (!o) return { ok: false, kod: "topilmadi", xato: "Markaz tizimda topilmadi." }; return botAmal(d, sh, o); }
 
   // Yangi markaz ro‘yxatdan o‘tadi
   if (d.amal === "royxat") {
@@ -876,4 +879,234 @@ function smsAdmin(d, sh) {
   const jami = { bugun: qurilmalar.reduce((s, x) => s + x.bugun, 0), xato: qurilmalar.reduce((s, x) => s + x.xato, 0),
     navbatda: qurilmalar.reduce((s, x) => s + x.navbatda, 0), onlayn: qurilmalar.filter(x => x.online).length };
   return { ok: true, global: smsGlobal(), qurilmalar, jami, tariflar: TARIFLAR };
+}
+
+/* =====================================================================
+   9. TELEGRAM BOT (har markazning o‘z boti)
+   Markaz BotFather’dan olgan tokenni CRM’ga kiritadi → server webhook o‘rnatadi:
+     <exec URL>?bot=<markazId>&k=<maxfiy kalit>
+   Muhim: Telegram 302 yo‘naltirishni qabul qilmaydi. ContentService 302 qaytaradi,
+   HtmlService esa yo‘q — shuning uchun bot so‘rovlariga HtmlService bilan javob beriladi.
+   Takror kelgan update_id bir marta ishlanadi.
+   Varaqlar: «Botlar» (markaz → token), «BotFoydalanuvchilar» (chat → lavozim, holat).
+   ===================================================================== */
+const BOT_VARAQ = "Botlar", BOT_U = ["markazId", "token", "username", "nomi", "kalit", "ulangan", "sozlama"];
+const BOTF_VARAQ = "BotFoydalanuvchilar", BOTF_U = ["id", "markazId", "chatId", "rol", "tel", "ism", "kimId", "holat", "data", "vaqt"];
+const botVaraq = () => varaqOl(BOT_VARAQ, BOT_U);
+const botfVaraq = () => varaqOl(BOTF_VARAQ, BOTF_U);
+const ROL_BOT = { direktor: "Direktor", admin: "Administrator", ustoz: "Ustoz", otaona: "Ota-ona" };
+const htmlE = s => String(s == null ? "" : s).replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+const telKor = t => { const d = tel9(t); return d.length === 9 ? `+998 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7)}` : String(t || ""); };
+
+function tg(token, method, p) {
+  try {
+    const r = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/" + method, { method: "post", contentType: "application/json", payload: JSON.stringify(p || {}), muteHttpExceptions: true });
+    return JSON.parse(r.getContentText());
+  } catch (e) { return { ok: false, description: String(e.message || e) }; }
+}
+function tgYoz(token, chatId, matn, extra) {
+  return tg(token, "sendMessage", Object.assign({ chat_id: chatId, text: String(matn).slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true }, extra || {}));
+}
+const botTop = id => qatorlarOl(botVaraq(), BOT_U, "markazId").find(r => r.markazId === id) || null;
+const botSoz = b => { try { return JSON.parse(b.sozlama || "{}"); } catch (e) { return {}; } };
+const botfHammasi = mid => qatorlarOl(botfVaraq(), BOTF_U, "id").filter(r => r.markazId === mid);
+const botfData = u => { try { return JSON.parse(u.data || "{}"); } catch (e) { return {}; } };
+function botfSaqla(u) { u.vaqt = hozir(); yozOl(botfVaraq(), BOTF_U, u); }
+// Markaz faylidagi joriy yozuvlar (o‘chirilmaganlari)
+const nsQator = (f, n) => Object.keys((f.ns || {})[n] || {}).map(k => f.ns[n][k].v).filter(v => v);
+// Markaz fayliga bitta yozuv qo‘shish/yangilash (CRM qurilmalari sinxronda oladi)
+function faylgaYoz(fl, n, id, v, o) {
+  const f = fl.f; f.v++;
+  (f.ns[n] = f.ns[n] || {})[id] = { v, t: Date.now(), s: f.v };
+  faylYoz(fl.file, f);
+  CacheService.getScriptCache().put("sv_" + o.id, String(f.v), 21600);
+}
+// SMS navbatiga (Avto-SMS telefoni ulangan bo‘lsa)
+function smsQosh(o, phone, text, pid) {
+  try {
+    const p = smsTel(phone), t = smsMatn(text);
+    if (!p || !t || !smsRuxsat(o).ok || !smsQurilmalar(smsQurilmaVaraq()).some(x => x.acc === o.id)) return false;
+    const nsh = smsNavbatVaraq(), x = { id: "S" + Date.now() + Math.floor(Math.random() * 1000), acc: o.id, pid: String(pid || "").slice(0, 40), phone: p, text: t, source: "bot", status: "queued",
+      attempts: 0, error: "", createdAt: Date.now(), pickedAt: "", sentAt: "", deliveredAt: "" };
+    nsh.getRange(nsh.getLastRow() + 1, 1, 1, SMS_NAVBAT_U.length).setValues([SMS_NAVBAT_U.map(k => xavfsiz(String(x[k])))]);
+    CacheService.getScriptCache().put("smsq_" + o.id, "1", SMS_KESH);
+    return true;
+  } catch (e) { return false; }
+}
+// Shu markazning bot orqali ulangan xodimlariga xabar
+function botXodimlarga(b, rollar, matn, istisno) {
+  botfHammasi(b.markazId).filter(u => rollar.indexOf(u.rol) >= 0 && u.chatId !== istisno).forEach(u => tgYoz(b.token, u.chatId, matn));
+}
+
+/* ---------- CRM’dan boshqarish ---------- */
+function botAmal(d, sh, o) {
+  if (d.amal === "botUlash") {
+    const token = String(d.botToken || "").trim();
+    if (!/^\d{6,12}:[\w-]{30,}$/.test(token)) return { ok: false, xato: "Token noto‘g‘ri ko‘rinishda. BotFather bergan tokenni to‘liq nusxalang (masalan 123456789:AA…)." };
+    const me = tg(token, "getMe");
+    if (!me.ok) return { ok: false, xato: "Telegram tokenni qabul qilmadi: " + (me.description || "token noto‘g‘ri") };
+    const bsh = botVaraq(), l = qatorlarOl(bsh, BOT_U, "markazId");
+    if (l.some(r => r.token === token && r.markazId !== o.id)) return { ok: false, xato: "Bu bot boshqa markazga ulangan." };
+    const kalit = Utilities.getUuid().replace(/-/g, ""), url = ScriptApp.getService().getUrl() + "?bot=" + encodeURIComponent(o.id) + "&k=" + kalit;
+    const w = tg(token, "setWebhook", { url, allowed_updates: ["message"], drop_pending_updates: true, max_connections: 10 });
+    if (!w.ok) return { ok: false, xato: "Webhook o‘rnatilmadi: " + (w.description || "") };
+    tg(token, "setMyCommands", { commands: [
+      { command: "start", description: "Boshlash" }, { command: "royxat", description: "Kursga ro‘yxatdan o‘tish" }, { command: "otaona", description: "Ota-ona sifatida ulanish" },
+      { command: "ustoz", description: "Ustoz sifatida ulanish" }, { command: "admin", description: "Administrator sifatida ulanish" }, { command: "direktor", description: "Direktor sifatida ulanish" },
+      { command: "chiqish", description: "Botdan uzilish" }] });
+    const eski = l.find(r => r.markazId === o.id);
+    const r = Object.assign(eski || {}, { markazId: o.id, token, username: me.result.username, nomi: me.result.first_name, kalit, ulangan: hozir(), sozlama: (eski && eski.sozlama) || "{}" });
+    yozOl(bsh, BOT_U, r);
+    return Object.assign({ ok: true }, botHolatJavob(r));
+  }
+  const b = botTop(o.id);
+  if (d.amal === "botHolat") return b ? Object.assign({ ok: true }, botHolatJavob(b, true)) : { ok: true, ulangan: false };
+  if (!b) return { ok: false, xato: "Bot ulanmagan." };
+  if (d.amal === "botSozla") {
+    const s = Object.assign(botSoz(b), d.sozlama && typeof d.sozlama === "object" ? d.sozlama : {});
+    b.sozlama = JSON.stringify(s).slice(0, 45000); yozOl(botVaraq(), BOT_U, b);
+    return Object.assign({ ok: true }, botHolatJavob(b));
+  }
+  if (d.amal === "botUzish") {
+    tg(b.token, "deleteWebhook", { drop_pending_updates: true });
+    botVaraq().deleteRow(b._qator);
+    return { ok: true, ulangan: false };
+  }
+  return { ok: false, xato: "Noma’lum amal." };
+}
+function botHolatJavob(b, toliq) {
+  const u = botfHammasi(b.markazId), son = {};
+  u.forEach(x => { if (x.rol) son[x.rol] = (son[x.rol] || 0) + 1; });
+  const r = { ulangan: true, username: b.username, nomi: b.nomi, link: "https://t.me/" + b.username, ulanganVaqt: b.ulangan, sozlama: botSoz(b), son };
+  if (toliq) { const w = tg(b.token, "getWebhookInfo"); if (w.ok) r.webhook = { kutmoqda: w.result.pending_update_count || 0, xato: w.result.last_error_message || "", xatoVaqt: w.result.last_error_date || 0 }; }
+  return r;
+}
+
+/* ---------- Webhook ---------- */
+function botWebhook(e) {
+  const mid = String(e.parameter.bot || ""), b = botTop(mid);
+  if (!b || b.kalit !== String(e.parameter.k || "")) return;
+  let u; try { u = JSON.parse(e.postData.contents); } catch (x) { return; }
+  const kesh = CacheService.getScriptCache(), dk = "tgu_" + mid + "_" + u.update_id;
+  if (kesh.get(dk)) return;   // takror kelgan update
+  kesh.put(dk, "1", 21600);
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (x) { return; }
+  try { botIshla(b, u); } catch (x) { console.error(x); } finally { lock.releaseLock(); }
+}
+
+const BOT_MENYU = { keyboard: [[{ text: "📝 Ro‘yxatdan o‘tish" }], [{ text: "👨‍👩‍👧 Ota-ona" }, { text: "👩‍🏫 Ustoz" }]], resize_keyboard: true };
+const kontaktTugma = m => ({ keyboard: [[{ text: m || "📱 Telefon raqamni yuborish", request_contact: true }], [{ text: "⬅️ Bekor qilish" }]], resize_keyboard: true, one_time_keyboard: true });
+const VAQTLAR = ["🌅 Ertalab (8:00–12:00)", "☀️ Tushdan keyin (13:00–17:00)", "🌙 Kechqurun (17:00–20:00)"];
+
+function botIshla(b, upd) {
+  const m = upd.message;
+  if (!m || !m.chat || m.chat.type !== "private") return;
+  const sh = varaq(), o = qatorlar(sh).find(x => x.id === b.markazId);
+  if (!o) return;
+  const chat = String(m.chat.id), text = String(m.text || "").trim(), ism0 = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ");
+  const bsh = botfVaraq();
+  let u = qatorlarOl(bsh, BOTF_U, "id").find(r => r.markazId === b.markazId && r.chatId === chat);
+  if (!u) u = { id: "u" + Date.now() + Math.floor(Math.random() * 1000), markazId: b.markazId, chatId: chat, rol: "", tel: "", ism: ism0, kimId: "", holat: "", data: "{}" };
+  const y = (matn, kb) => tgYoz(b.token, chat, matn, kb ? { reply_markup: kb } : { reply_markup: { remove_keyboard: true } });
+  const nomi = o.nomi || b.nomi, cmd = text.toLowerCase().split(/[\s@]/)[0];
+  const data = botfData(u);
+  const tozala = () => { u.holat = ""; u.data = "{}"; };
+
+  if (cmd === "/start" || text === "⬅️ Bekor qilish") {
+    tozala(); botfSaqla(u);
+    if (u.rol && cmd !== "/start") return y("Bekor qilindi.", BOT_MENYU);
+    return y(`Assalomu alaykum, <b>${htmlE(m.from.first_name || "")}</b>! 👋\n«<b>${htmlE(nomi)}</b>» botiga xush kelibsiz.\n\n` +
+      (u.rol ? `Siz <b>${ROL_BOT[u.rol]}</b> sifatida ulangansiz.\n\n` : "") +
+      `📝 Kursga yozilish uchun — «Ro‘yxatdan o‘tish».\n👨‍👩‍👧 Farzandingiz haqida xabar olish uchun — «Ota-ona».\n\nXodimlar uchun: /ustoz, /admin, /direktor`, BOT_MENYU);
+  }
+  if (cmd === "/chiqish") {
+    if (u._qator) bsh.deleteRow(u._qator);
+    return y("Botdan uzildingiz. Qayta ulanish uchun /start bosing.", { remove_keyboard: true });
+  }
+  const rolCmd = { "/direktor": "direktor", "/admin": "admin", "/ustoz": "ustoz", "/otaona": "otaona", "/ota-ona": "otaona", "👨‍👩‍👧 ota-ona": "otaona", "👩‍🏫 ustoz": "ustoz" }[cmd === "👨‍👩‍👧" || cmd === "👩‍🏫" ? text.toLowerCase() : cmd];
+  if (rolCmd) {
+    u.holat = "ulash"; u.data = JSON.stringify({ rol: rolCmd }); botfSaqla(u);
+    return y(`<b>${ROL_BOT[rolCmd]}</b> sifatida ulanish.\nPastdagi tugma orqali telefon raqamingizni yuboring — u markaz bazasidan tekshiriladi.`, kontaktTugma());
+  }
+  if (cmd === "/royxat" || text === "📝 Ro‘yxatdan o‘tish") {
+    u.holat = "r_tel"; u.data = "{}"; botfSaqla(u);
+    return y("📝 Ro‘yxatdan o‘tish.\n\n1/4. Telefon raqamingizni yuboring (pastdagi tugma) yoki yozing: <i>90 123 45 67</i>", kontaktTugma());
+  }
+
+  // Telefon: kontakt tugmasi (o‘ziniki bo‘lishi shart) yoki yozilgan raqam
+  const kontakt = m.contact, oziniki = kontakt && (!kontakt.user_id || String(kontakt.user_id) === String(m.from.id));
+  if (u.holat === "ulash") {
+    if (!kontakt) return y("Iltimos, pastdagi «📱 Telefon raqamni yuborish» tugmasini bosing.", kontaktTugma());
+    if (!oziniki) return y("Faqat o‘zingizning raqamingizni yuboring (tugma orqali).", kontaktTugma());
+    const rol = data.rol, t9 = tel9(kontakt.phone_number), f = faylOl(sh, o).f;
+    const xodimlar = nsQator(f, "xodimlar").filter(x => x.faol !== false), oqit = nsQator(f, "oqituvchilar");
+    let topildi = null, matn = "";
+    if (rol === "direktor") {
+      const x = xodimlar.find(x => x.rol === "direktor" && tel9(x.tel) === t9);
+      if (x || tel9(o.tel) === t9) { topildi = { kim: x ? x.id : "direktor", ism: x ? x.ism : o.rahbar }; matn = `Siz «${htmlE(nomi)}» direktori sifatida ulandingiz. Kunlik hisobotlar shu yerga keladi.`; }
+    } else if (rol === "admin") {
+      const x = xodimlar.find(x => x.rol !== "direktor" && x.rol !== "oqituvchi" && tel9(x.tel) === t9);
+      if (x) { topildi = { kim: x.id, ism: x.ism }; matn = "Siz administrator sifatida ulandingiz. Yangi arizalar va muhim xabarlar shu yerga keladi."; }
+    } else if (rol === "ustoz") {
+      const t = oqit.find(t => t.faol !== false && tel9(t.tel) === t9) || (() => { const x = xodimlar.find(x => x.oqituvchiId && tel9(x.tel) === t9); return x && oqit.find(t => t.id === x.oqituvchiId); })();
+      if (t) {
+        const gs = nsQator(f, "guruhlar").filter(g => g.oqituvchiId === t.id && g.holat !== "yopilgan");
+        topildi = { kim: t.id, ism: t.ism };
+        matn = `Siz ustoz sifatida ulandingiz.\nGuruhlaringiz: ${gs.length ? gs.map(g => "<b>" + htmlE(g.nomi) + "</b>").join(", ") : "hali biriktirilmagan"}.\nTo‘lovlar va davomat eslatmalari shu yerga keladi.`;
+      }
+    } else if (rol === "otaona") {
+      const bolalar = nsQator(f, "oquvchilar").filter(x => tel9(x.otaTel) === t9 || tel9(x.tel) === t9);
+      if (bolalar.length) {
+        const gs = nsQator(f, "guruhlar"), tl = nsQator(f, "oqituvchilar");
+        topildi = { kim: bolalar.map(x => x.id).join(","), ism: ism0 };
+        matn = `✅ Ulandingiz!\n\n${bolalar.map(x => { const a = (x.azolik || []).filter(z => !z.chiqqan).map(z => gs.find(g => g.id === z.guruhId)).filter(Boolean);
+          return `👦 <b>${htmlE(x.ism)}</b>${a.length ? "\n" + a.map(g => { const t = tl.find(t => t.id === g.oqituvchiId); return `   📚 ${htmlE(g.nomi)}${t ? " — ustoz: " + htmlE(t.ism) : ""}`; }).join("\n") : ""}`; }).join("\n\n")}\n\nFarzandingizning davomati va to‘lovlari haqida xabarlar shu yerga keladi.`;
+      }
+    }
+    tozala();
+    if (!topildi) { botfSaqla(u); return y(`❌ Siz bazamizda <b>${ROL_BOT[rol]}</b> sifatida topilmadingiz (${telKor(t9)}).\nMarkazga murojaat qiling${o.tel ? ": <b>" + htmlE(telKor(o.tel)) + "</b>" : "."}`, BOT_MENYU); }
+    u.rol = rol; u.tel = telKor(t9); u.ism = topildi.ism || ism0; u.kimId = topildi.kim; botfSaqla(u);
+    if (rol !== "otaona") botXodimlarga(b, ["direktor"], `🔗 Botga ulandi: <b>${htmlE(u.ism)}</b> — ${ROL_BOT[rol]} (${u.tel})`, chat);
+    return y(matn, BOT_MENYU);
+  }
+
+  // Ro‘yxatdan o‘tish: telefon → kurs → ism → vaqt
+  if (u.holat === "r_tel") {
+    const t = kontakt ? (oziniki ? kontakt.phone_number : "") : text;
+    if (!t || tel9(t).length !== 9) return y("Telefon raqamni tugma orqali yuboring yoki yozing: <i>90 123 45 67</i>", kontaktTugma());
+    const s = botSoz(b), f = faylOl(sh, o).f;
+    const kurslar = nsQator(f, "kurslar").filter(k => k.holat !== "yopilgan" && (!s.kurslar || !s.kurslar.length || s.kurslar.indexOf(k.id) >= 0));
+    u.holat = "r_kurs"; u.data = JSON.stringify({ tel: telKor(t) }); botfSaqla(u);
+    if (!kurslar.length) { u.holat = "r_ism"; botfSaqla(u); return y("2/4. Ism va familiyangizni yozing:", { remove_keyboard: true }); }
+    return y("2/4. Qaysi kursga yozilmoqchisiz?", { keyboard: kurslar.map(k => [{ text: k.nomi }]).concat([[{ text: "Hali bilmayman" }], [{ text: "⬅️ Bekor qilish" }]]), resize_keyboard: true });
+  }
+  if (u.holat === "r_kurs") {
+    if (!text) return;
+    data.kurs = text.slice(0, 80); u.data = JSON.stringify(data); u.holat = "r_ism"; botfSaqla(u);
+    return y(`3/4. Ism va familiyangizni yozing:${ism0 ? `\n(masalan: <i>${htmlE(ism0)}</i>)` : ""}`, { remove_keyboard: true });
+  }
+  if (u.holat === "r_ism") {
+    if (text.length < 3 || /^\//.test(text)) return y("Ism va familiyangizni to‘liq yozing:");
+    data.ism = text.slice(0, 80); u.data = JSON.stringify(data); u.holat = "r_vaqt"; botfSaqla(u);
+    return y("4/4. Darsga qaysi vaqt qulay?", { keyboard: VAQTLAR.map(v => [{ text: v }]).concat([[{ text: "⬅️ Bekor qilish" }]]), resize_keyboard: true });
+  }
+  if (u.holat === "r_vaqt") {
+    if (!text) return;
+    data.vaqt = text.replace(/^[^\wА-Яа-яЎўҚқҒғҲҳ]+/, "").slice(0, 60);
+    const fl = faylOl(sh, o), id = "bot" + Date.now().toString(36);
+    const lid = { id, ism: data.ism, tel: data.tel, qiziqish: [data.kurs, data.vaqt].filter(Boolean).join(" · "), manba: "Telegram bot", holat: "yangi",
+      sinovSana: "", keyingiAloqa: bugun(), izoh: `Telegram botdan ro‘yxatdan o‘tdi. Qulay vaqt: ${data.vaqt}`, yaratildi: Date.now(), oquvchiId: "", filialId: "", tgChat: chat };
+    faylgaYoz(fl, "lidlar", id, lid, o);
+    tozala(); u.ism = data.ism; u.tel = u.tel || data.tel; if (!u.rol) u.rol = ""; botfSaqla(u);
+    const ism1 = data.ism.split(" ").slice(-1)[0] || data.ism;
+    smsQosh(o, data.tel, `${nomi}: ${ism1}, ro'yxatdan o'tganingiz uchun rahmat! Tez orada siz bilan bog'lanamiz.${o.tel ? " Tel: " + telKor(o.tel) : ""}`, id);
+    const xabar = `🆕 <b>Yangi ariza</b> (Telegram bot)\n👤 ${htmlE(data.ism)}\n📞 ${htmlE(data.tel)}\n📚 ${htmlE(data.kurs || "—")}\n🕐 ${htmlE(data.vaqt)}\n\nCRM → Lidlar bo‘limida.`;
+    botXodimlarga(b, ["direktor", "admin"], xabar);
+    if (o.tel) smsQosh(o, o.tel, `${nomi}: yangi ariza - ${data.ism}, ${data.tel}, ${data.kurs || ""}`, id);
+    return y(`🎉 Tabriklaymiz, <b>${htmlE(data.ism)}</b>!\nSiz${data.kurs && data.kurs !== "Hali bilmayman" ? ` «<b>${htmlE(data.kurs)}</b>» kursiga` : ""} muvaffaqiyatli ro‘yxatdan o‘tdingiz.\n\nTez orada siz bilan bog‘lanamiz.${o.tel ? `\n📞 ${htmlE(telKor(o.tel))}` : ""}`, BOT_MENYU);
+  }
+
+  // Boshqa matn
+  return y(u.rol ? `Siz <b>${ROL_BOT[u.rol]}</b> sifatida ulangansiz. Xabarlar shu yerga keladi.\n\nMenyu: /start` : "Quyidagilardan birini tanlang 👇", BOT_MENYU);
 }

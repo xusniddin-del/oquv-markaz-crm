@@ -341,11 +341,12 @@ const FORMALAR = {
     if (DB.xodimlar.some(z => z.login === login && z.id !== (eski || {}).id)) return xatoKorsat("#xd-xato", "Bu login band. Boshqasini yozing.");
     if (!ism || !r) return xatoKorsat("#xd-xato", "Ism va lavozimni kiriting.");
     if ((!eski || pin) && !parolTogri(pin)) return xatoKorsat("#xd-xato", "Parol aynan 8 ta raqamdan iborat bo‘lsin. «Yaratish» tugmasi tasodifiy parol beradi.");
-    if (r === "oqituvchi" && !$("#xd-oqit").value) return xatoKorsat("#xd-xato", `Qaysi ${T.oqituvchi} ekanini tanlang (avval «${katta(T.oqituvchilar)}» bo‘limida qo‘shing).`);
+    const ustozMi = (lavozim(r) || {}).turi === "oqituvchi";
+    if (ustozMi && !$("#xd-oqit").value) return xatoKorsat("#xd-xato", `Qaysi ${T.oqituvchi} ekanini tanlang (avval «${katta(T.oqituvchilar)}» bo‘limida qo‘shing).`);
     const direktorlar = DB.xodimlar.filter(x => x.rol === "direktor" && x.faol !== false && x.id !== (eski || {}).id);
     if (eski && eski.rol === "direktor" && (r !== "direktor" || !faol) && !direktorlar.length) return xatoKorsat("#xd-xato", "Kamida bitta faol direktor qolishi kerak.");
     const id = eski ? eski.id : yangiId();
-    const x = Ombor.yoz("xodimlar", { ...(eski || { id }), ism, rol: r, login, oqituvchiId: r === "oqituvchi" ? $("#xd-oqit").value : "", filialId: $("#xd-filial") ? $("#xd-filial").value : (eski ? eski.filialId || "" : ""), faol, ...(pin ? { pinXesh: await pinXesh(pin) } : {}) });
+    const x = Ombor.yoz("xodimlar", { ...(eski || { id }), ism, tel: ($("#xd-tel") || {}).value ? $("#xd-tel").value.trim() : (eski ? eski.tel || "" : ""), rol: r, login, oqituvchiId: ustozMi ? $("#xd-oqit").value : "", filialId: $("#xd-filial") ? $("#xd-filial").value : (eski ? eski.filialId || "" : ""), faol, ...(pin ? { pinXesh: await pinXesh(pin) } : {}) });
     Modal.yop(); render();
     if (pin) kreditOyna(x, pin); else toast("Xodim saqlandi");
   },
@@ -397,7 +398,7 @@ document.addEventListener("change", e => {
     const y = $("#t-stavka-yorliq"); if (y) y.textContent = t.value === "foiz" ? "Foiz, %" : t.value === "dars" ? `Bir dars uchun, ${SOZLAMALAR.valyuta}` : `Oylik, ${SOZLAMALAR.valyuta}`;
     const j = $("#t-asos-joy"); if (j) j.hidden = t.value !== "foiz";
   }
-  if (t.id === "xd-rol") { const j = $("#xd-oqit-joy"); if (j) j.hidden = t.value !== "oqituvchi"; }
+  if (t.id === "xd-rol") { const j = $("#xd-oqit-joy"); if (j) j.hidden = (lavozim(t.value) || {}).turi !== "oqituvchi"; }
 });
 document.addEventListener("submit", e => { e.preventDefault(); const f = FORMALAR[e.target.id]; if (f) f(e.target); });
 document.addEventListener("keydown", e => {

@@ -844,7 +844,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.10.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.11.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -2513,7 +2513,7 @@ function xarajatForma() {
 
 /* ---------- 9.4 Sozlamalar ---------- */
 function renderSozlamalar() {
-  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
+  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["bot", "Telegram bot"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
   let h = `<div class="chiplar" role="group" aria-label="Sozlamalar bo‘limi">${tablar.map(([k, n]) => `<button class="chip" data-act="soz-tab" data-v="${k}" aria-pressed="${UI.sozTab === k}">${n}</button>`).join("")}</div>`;
   const t = UI.sozTab, mv = Mavzu.ol();
   if (t === "markaz") return h + `<div class="ikki-ustun">
@@ -2544,6 +2544,7 @@ function renderSozlamalar() {
   }
 
   if (t === "lavozimlar") return h + lavozimlarKarta();
+  if (t === "bot") return h + botKarta();
   if (t === "xodimlar") return h + bolimBosh("Har bir xodim o‘z logini va 8 xonali paroli bilan kiradi. Login avtomatik tuziladi, parolni siz berasiz. Lavozimiga qarab faqat ruxsat berilgan bo‘limlarni ko‘radi.", `<button class="btn btn-primary" data-act="xodim-yangi">${icon("plus", 18)} Xodim qo‘shish</button>`) + `
     <section class="card"><div class="royxat">${DB.xodimlar.slice().sort(ismBoyicha).map(x => `<div class="qator"><button class="qator-btn" data-act="xodim-tahrir" data-id="${x.id}">
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
@@ -2593,10 +2594,11 @@ function xodimForma(x) {
   x = x || { ism: "", rol: "admin", oqituvchiId: "", faol: true, login: "" };
   Modal.och(`<form id="xodim-forma" class="forma" data-id="${x.id || ""}" novalidate>
     <h2 class="sheet-h">${yangi ? "Yangi xodim" : esc(x.ism)}</h2>
-    <label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
+    <div class="ikki"><label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
+      <label class="maydon"><span>Telefon (Telegram botga ulanish uchun)</span><input id="xd-tel" type="tel" inputmode="tel" value="${esc(x.tel || "")}" placeholder="+998 90 123 45 67" autocomplete="off"></label></div>
     <label class="maydon"><span>Login (avtomatik tuziladi, o‘zgartirish mumkin)</span><input id="xd-login" value="${esc(x.login || "")}" autocapitalize="none" spellcheck="false" autocomplete="off" data-qolda="${x.login ? "1" : ""}"></label>
     <label class="maydon"><span>Lavozim</span><select id="xd-rol">${[["direktor", "Direktor"], ...lavozimlar().map(l => [l.id, l.nom])].map(([k, n]) => `<option value="${esc(k)}" ${x.rol === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-    <label class="maydon" id="xd-oqit-joy" ${x.rol === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
+    <label class="maydon" id="xd-oqit-joy" ${(lavozim(x.rol) || {}).turi === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
     ${DB.filiallar.length ? `<label class="maydon"><span>Filial (bo‘sh — barcha filiallar)</span><select id="xd-filial"><option value="">Barcha filiallar</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === x.filialId ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
     ${parolMaydon("xd-pin", `Parol (8 xonali raqam)${yangi ? " *" : " — bo‘sh qoldirsangiz o‘zgarmaydi"}`, { yangi: true, yaratish: true })}
     <label class="toggle"><input type="checkbox" id="xd-faol" ${x.faol !== false ? "checked" : ""}> Kirishga ruxsat</label>
@@ -3015,11 +3017,12 @@ const FORMALAR = {
     if (DB.xodimlar.some(z => z.login === login && z.id !== (eski || {}).id)) return xatoKorsat("#xd-xato", "Bu login band. Boshqasini yozing.");
     if (!ism || !r) return xatoKorsat("#xd-xato", "Ism va lavozimni kiriting.");
     if ((!eski || pin) && !parolTogri(pin)) return xatoKorsat("#xd-xato", "Parol aynan 8 ta raqamdan iborat bo‘lsin. «Yaratish» tugmasi tasodifiy parol beradi.");
-    if (r === "oqituvchi" && !$("#xd-oqit").value) return xatoKorsat("#xd-xato", `Qaysi ${T.oqituvchi} ekanini tanlang (avval «${katta(T.oqituvchilar)}» bo‘limida qo‘shing).`);
+    const ustozMi = (lavozim(r) || {}).turi === "oqituvchi";
+    if (ustozMi && !$("#xd-oqit").value) return xatoKorsat("#xd-xato", `Qaysi ${T.oqituvchi} ekanini tanlang (avval «${katta(T.oqituvchilar)}» bo‘limida qo‘shing).`);
     const direktorlar = DB.xodimlar.filter(x => x.rol === "direktor" && x.faol !== false && x.id !== (eski || {}).id);
     if (eski && eski.rol === "direktor" && (r !== "direktor" || !faol) && !direktorlar.length) return xatoKorsat("#xd-xato", "Kamida bitta faol direktor qolishi kerak.");
     const id = eski ? eski.id : yangiId();
-    const x = Ombor.yoz("xodimlar", { ...(eski || { id }), ism, rol: r, login, oqituvchiId: r === "oqituvchi" ? $("#xd-oqit").value : "", filialId: $("#xd-filial") ? $("#xd-filial").value : (eski ? eski.filialId || "" : ""), faol, ...(pin ? { pinXesh: await pinXesh(pin) } : {}) });
+    const x = Ombor.yoz("xodimlar", { ...(eski || { id }), ism, tel: ($("#xd-tel") || {}).value ? $("#xd-tel").value.trim() : (eski ? eski.tel || "" : ""), rol: r, login, oqituvchiId: ustozMi ? $("#xd-oqit").value : "", filialId: $("#xd-filial") ? $("#xd-filial").value : (eski ? eski.filialId || "" : ""), faol, ...(pin ? { pinXesh: await pinXesh(pin) } : {}) });
     Modal.yop(); render();
     if (pin) kreditOyna(x, pin); else toast("Xodim saqlandi");
   },
@@ -3071,7 +3074,7 @@ document.addEventListener("change", e => {
     const y = $("#t-stavka-yorliq"); if (y) y.textContent = t.value === "foiz" ? "Foiz, %" : t.value === "dars" ? `Bir dars uchun, ${SOZLAMALAR.valyuta}` : `Oylik, ${SOZLAMALAR.valyuta}`;
     const j = $("#t-asos-joy"); if (j) j.hidden = t.value !== "foiz";
   }
-  if (t.id === "xd-rol") { const j = $("#xd-oqit-joy"); if (j) j.hidden = t.value !== "oqituvchi"; }
+  if (t.id === "xd-rol") { const j = $("#xd-oqit-joy"); if (j) j.hidden = (lavozim(t.value) || {}).turi !== "oqituvchi"; }
 });
 document.addEventListener("submit", e => { e.preventDefault(); const f = FORMALAR[e.target.id]; if (f) f(e.target); });
 document.addEventListener("keydown", e => {
@@ -5095,6 +5098,8 @@ function bildYigish() {
   if (!men() || DB.meta.demo) return;
   const L = litsenziyaHolati(), x = DB.litsenziya.xabar;
   if (x) Bild.qosh({ id: "srv:" + qisqaXesh(x), sarlavha: "Sotuvchidan xabar", matn: x, ic: "message" });
+  if (mumkin("lidlar")) LD().filter(l => l.manba === "Telegram bot" && l.holat === "yangi" && l.yaratildi > Date.now() - 3 * 864e5).slice(-3)
+    .forEach(l => Bild.qosh({ id: "lid:" + l.id, sarlavha: "Botdan yangi ariza", matn: `${l.ism} · ${l.tel}${l.qiziqish ? " · " + l.qiziqish : ""}`, ic: "funnel", act: "bild-lid", tugma: "Lidlarga o‘tish" }));
   if (direktorMi()) {
     const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: ${SOZLAMALAR.sotuvchi.tel}` : "."}`;
     if (L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun)
@@ -5126,6 +5131,7 @@ const bildVaqt = t => { const d = new Date(t), b = new Date(); const s = `${pad2
 
 Object.assign(AMALLAR, {
   "bild-och": () => bildOyna(),
+  "bild-lid": () => { Modal.yop(); ot("lidlar"); },
   "bild-oqildi": el => { Bild.oqildi(el.dataset.id); render(); if (Bild.soni()) bildOyna(); else Modal.yop(); },
   "bild-hammasi": () => { Bild.hammasi(); render(); Modal.yop(); toast("Hammasi o‘qildi"); },
 });
@@ -5517,6 +5523,84 @@ Object.assign(AMALLAR, {
     if (v === "davr") return chekExcel(d.dan, d.gacha, d.nom);
     if (/^\d{4}-\d{2}$/.test(v)) return chekExcel(v + "-01", v + "-31", oyNomi(v));
     chekExcel(v, v, sanaNuqta(v));
+  },
+});
+
+
+/* =====================================================================
+   21. TELEGRAM BOT (Sozlamalar → Telegram bot)
+   Markaz BotFather’dan bot ochadi va tokenini shu yerga qo‘yadi. Server
+   botni o‘zi sozlaydi (webhook, buyruqlar). Bot:
+   — yangi o‘quvchini ro‘yxatdan o‘tkazadi → «Lidlar»ga tushadi, adminga xabar + SMS;
+   — /direktor /admin /ustoz /otaona — telefon raqami orqali bazadan tekshirib ulaydi.
+   ===================================================================== */
+const BotUI = { j: null, yuk: false, xato: "" };
+async function botSorov(amal, q = {}) {
+  const L = DB.litsenziya;
+  return Server.sorov(amal, { id: L.markazId, token: L.token, ...q });
+}
+async function botYangila() {
+  if (BotUI.yuk || !Sinx.faol()) return;
+  BotUI.yuk = true;
+  try { const j = await botSorov("botHolat"); if (j.ok) { BotUI.j = j; BotUI.xato = ""; } else BotUI.xato = j.xato || "Xato"; }
+  catch (e) { BotUI.xato = "Server bilan bog‘lanib bo‘lmadi"; }
+  BotUI.yuk = false;
+  if (UI.bolim === "sozlamalar" && UI.sozTab === "bot") render();
+}
+function botKarta() {
+  if (!direktorMi()) return `<section class="card"><p class="muted">Botni faqat direktor sozlaydi.</p></section>`;
+  if (DB.meta.demo || !Sinx.faol()) return `<section class="card forma"><h2 style="margin:0">Telegram bot</h2><p class="muted" style="margin:0">Bot markaz ro‘yxatdan o‘tib, serverga ulangandan keyin ishlaydi.</p></section>`;
+  if (!BotUI.j && !BotUI.xato) { botYangila(); return `<section class="card"><p class="muted">Yuklanmoqda…</p></section>`; }
+  const j = BotUI.j || {};
+  const telsiz = DB.xodimlar.filter(x => x.faol !== false && !x.tel && !(x.oqituvchiId && (oqituvchi(x.oqituvchiId) || {}).tel));
+  const qanday = `<section class="card forma"><div class="card-h" style="margin:0"><h2>Bot nima qiladi?</h2></div>
+    <ul class="muted" style="margin:0;padding-left:18px;line-height:1.7">
+      <li><b>Ro‘yxatdan o‘tish:</b> telefon → kurs → ism → qulay vaqt. Ariza «Lidlar»ga tushadi, direktor va adminga bot va SMS orqali xabar keladi, arizachiga SMS ketadi.</li>
+      <li><b>Ulanish:</b> /direktor, /admin, /ustoz, /otaona — telefon raqami markaz bazasi bilan tekshiriladi. Topilmasa: «bazamizda yo‘qsiz, markazga murojaat qiling».</li>
+      <li>Kunlik hisobot, ota-onaga davomat va to‘lov xabarlari, ustozga eslatmalar — keyingi yangilanishda.</li></ul></section>`;
+  if (!j.ulangan) return `<div class="ikki-ustun"><section class="card forma"><div class="card-h" style="margin:0"><h2>${icon("send", 20)} Telegram botni ulash</h2></div>
+      <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
+        <li>Telegram’da <b>@BotFather</b> ni oching va <b>/newbot</b> yozing.</li>
+        <li>Bot nomini yozing (masalan: <i>${esc(markazNomi())}</i>), keyin manzilini — oxiri <b>bot</b> bilan tugasin (masalan: <i>yuksaktalim_bot</i>).</li>
+        <li>BotFather bergan <b>tokenni</b> nusxalab, shu yerga qo‘ying.</li></ol>
+      <label class="maydon"><span>Bot tokeni</span><input id="bot-token" placeholder="123456789:AAH…" autocomplete="off" spellcheck="false"></label>
+      <p class="xato" id="bot-xato" ${BotUI.xato ? "" : "hidden"}>${esc(BotUI.xato)}</p>
+      <button class="btn btn-primary" data-act="bot-ulash">${icon("send", 18)} Botni ulash</button>
+      <p class="muted sm" style="margin:0">Bot nomi va havolasi tokendan o‘zi olinadi. Token sir — uni boshqalarga bermang.</p></section>${qanday}</div>`;
+  const son = j.son || {}, kurslar = DB.kurslar.filter(k => k.holat !== "yopilgan"), tanlangan = (j.sozlama || {}).kurslar || [];
+  const w = j.webhook;
+  return `<div class="ikki-ustun"><section class="card forma">
+      <div class="card-h" style="margin:0"><div><h2>${icon("send", 20)} ${esc(j.nomi || "Bot")}</h2><a class="link" href="${esc(j.link)}" target="_blank" rel="noopener">@${esc(j.username)}</a></div>
+        <a class="btn btn-soft btn-sm" href="${esc(j.link)}" target="_blank" rel="noopener">Botni ochish</a></div>
+      ${w && w.xato && Date.now() / 1000 - w.xatoVaqt < 3600 ? `<div class="banner xavf" style="margin:0">${icon("alert")}<div class="b-mat"><b>Bot xabarlarni qabul qilishda xato:</b> ${esc(w.xato)}. Serverdagi Code.gs yangi versiyada «Deploy» qilinganini tekshiring.</div></div>` : `<div class="muted sm">${icon("check2", 16)} Bot ishlayapti${w && w.kutmoqda ? ` · navbatda ${w.kutmoqda} ta xabar` : ""}</div>`}
+      <div class="tilelar">${[["direktor", "Direktor"], ["admin", "Admin"], ["ustoz", "Ustoz"], ["otaona", "Ota-ona"]].map(([k, n]) => tile(n, son[k] || 0, "ulangan", k === "otaona" ? "users" : "user")).join("")}</div>
+      ${telsiz.length ? `<div class="info-quti"><span class="matn">${telsiz.length} ta xodimning telefoni yozilmagan: ${telsiz.slice(0, 5).map(x => esc(x.ism)).join(", ")}${telsiz.length > 5 ? "…" : ""}. Botga ulanishi uchun Sozlamalar → Xodimlar’da telefonini kiriting.</span></div>` : ""}
+      <div class="amal-qator"><button class="btn btn-ghost btn-sm" data-act="bot-yangila">${icon("refresh", 16)} Yangilash</button><button class="btn btn-ghost btn-sm btn-qizil-matn" data-act="bot-uzish">Botni uzish</button></div></section>
+    <section class="card forma"><div class="card-h" style="margin:0"><div><h2>Ro‘yxatdan o‘tish</h2><div class="muted sm">Botda qaysi kurslar ko‘rinsin</div></div></div>
+      ${kurslar.length ? `<div class="lav-chk">${kurslar.map(k => `<label class="toggle"><input type="checkbox" data-bot-kurs="${k.id}" ${!tanlangan.length || tanlangan.includes(k.id) ? "checked" : ""}> ${esc(k.nomi)}</label>`).join("")}</div>
+        <button class="btn btn-primary btn-sm" data-act="bot-kurs-saqla">Saqlash</button>` : `<p class="muted" style="margin:0">Hali kurs yo‘q. «Kurslar» bo‘limida kurs qo‘shsangiz, botda tanlash uchun chiqadi.</p>`}
+    </section>${qanday}</div>`;
+}
+Object.assign(AMALLAR, {
+  "bot-ulash": async el => {
+    const t = ($("#bot-token") || {}).value || "";
+    if (!t.trim()) return xatoKorsat("#bot-xato", "Tokenni qo‘ying.");
+    el.disabled = true; el.textContent = "Ulanmoqda…";
+    try { const j = await botSorov("botUlash", { botToken: t.trim() }); if (!j.ok) throw new Error(j.xato); BotUI.j = j; BotUI.xato = ""; render(); toast(`@${j.username} ulandi`); }
+    catch (e) { el.disabled = false; el.textContent = "Botni ulash"; xatoKorsat("#bot-xato", e.name === "TypeError" ? "Internet yo‘q" : e.message); }
+  },
+  "bot-yangila": () => { BotUI.j = null; botYangila(); render(); },
+  "bot-uzish": async () => {
+    if (!(await tasdiq("Bot markazdan uziladi va xabar yubormay qo‘yadi. Keyin qayta ulash mumkin.", { tugma: "Uzish", xavfli: true, sarlavha: "Botni uzish" }))) return;
+    try { const j = await botSorov("botUzish"); if (!j.ok) throw new Error(j.xato); BotUI.j = j; render(); toast("Bot uzildi"); } catch (e) { toast(e.message || "Xato", "warn"); }
+  },
+  "bot-kurs-saqla": async el => {
+    const all = Array.from(document.querySelectorAll("[data-bot-kurs]")), on = all.filter(c => c.checked).map(c => c.dataset.botKurs);
+    if (!on.length) return toast("Kamida bitta kursni belgilang", "warn");
+    el.disabled = true;
+    try { const j = await botSorov("botSozla", { sozlama: { kurslar: on.length === all.length ? [] : on } }); if (!j.ok) throw new Error(j.xato); BotUI.j = { ...BotUI.j, ...j }; toast("Saqlandi"); }
+    catch (e) { toast(e.message || "Xato", "warn"); }
+    el.disabled = false;
   },
 });
 

@@ -45,6 +45,14 @@ Markaz ma’lumotlari Google Drive'ingizdagi **«O‘quv Markaz CRM — ma’lum
 
 Papka va fayllarni o‘chirmang, nomini o‘zgartirmang. Papkani hech kimga ulashmang: unda markazlarning o‘quvchi va to‘lov ma’lumotlari bor.
 
+## 8. Telegram bot va cheklar (1.10–1.12)
+1. Yangi `Code.gs` ni qo‘ying va saqlang.
+2. **sozlash** ni **Run** qiling — Google «tashqi xizmatlarga ulanish» (Telegram) uchun yangi ruxsat so‘raydi: **Allow**. Jadvalda «Botlar» va «BotFoydalanuvchilar» varaqlari paydo bo‘ladi.
+3. **Deploy → Manage deployments → qalam → New version → Deploy.**
+4. Markaz CRM’da Sozlamalar → Telegram bot’dan tokenni qo‘yadi.
+
+«Botlar» varag‘ida markazlarning bot tokenlari turadi — jadvalni hech kimga ulashmang.
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.

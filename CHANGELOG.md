@@ -1,5 +1,15 @@
 # Versiyalar tarixi
 
+## 1.11.0 — 2026-12-02
+
+Telegram bot (asos).
+
+- Sozlamalar → «Telegram bot»: markaz BotFather’dan olgan tokenni qo‘yadi — server botni o‘zi sozlaydi (webhook, buyruqlar). Bot nomi va havolasi tokendan olinadi.
+- Botda ro‘yxatdan o‘tish: telefon (tugma yoki yozib) → kurs (direktor tanlagan kurslar) → ism-familiya → qulay vaqt → «Tabriklaymiz, …!». Ariza «Lidlar»ga tushadi (manba: Telegram bot), direktor va adminga bot orqali, markaz telefoniga va arizachiga SMS (Avto-SMS ulangan bo‘lsa). CRM’da 🔔 ga ham tushadi.
+- Ulanish: /direktor, /admin, /ustoz, /otaona — faqat o‘z telefon raqamini tugma orqali yuborish; markaz bazasi bilan tekshiriladi. Ota-onaga farzand(lar)i, guruhi va ustozi ko‘rsatiladi. Topilmasa — «bazamizda yo‘qsiz, markazga murojaat qiling» va markaz raqami. /chiqish — uzilish.
+- Xodimga telefon maydoni qo‘shildi (botga ulanish uchun).
+- Server: «Botlar» va «BotFoydalanuvchilar» varaqlari. Telegram 302 yo‘naltirishni qabul qilmagani uchun webhookka HtmlService bilan javob beriladi; takror kelgan xabar bir marta ishlanadi.
+
 ## 1.10.0 — 2026-12-02
 
 Cheklar.
