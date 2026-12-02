@@ -171,19 +171,7 @@ function chekKorish(id) {
   const matn = [`${markazNomi()} — ${CHEK_TUR[c.tur]} cheki № ${c.raqam}`, `${tolov ? katta(T.oquvchi) : "Kimga"}: ${c.kimga || c.kategoriya || "—"}`, c.guruh ? `${katta(T.guruh)}: ${c.guruh}` : "",
     `Summa: ${pul(c.summa, " ")} ${SOZLAMALAR.valyuta}`, `Sana: ${sanaNuqta(c.sana)} ${chekSoat(c)}`, c.usul ? `Usul: ${c.usul}` : "", c.xodimIsm ? `${tolov ? "Qabul qildi" : "Kiritdi"}: ${c.xodimIsm}` : "", c.bekor ? `BEKOR QILINGAN: ${sanaNuqta(c.bekor.sana)}` : ""].filter(Boolean).join("\n");
   Modal.och(`<h2 class="sheet-h">${CHEK_TUR[c.tur]} cheki</h2>
-    <div class="chek ${c.bekor ? "chek-bekor" : ""}">
-      <div class="ch-sar">${esc(markazNomi())}</div><div class="muted sm" style="text-align:center">${esc(markazTel())}</div>
-      <div class="ch-jami">${c.tur === "qaytarish" ? "Qaytarildi: " : ""}${pulS(c.summa)}</div>
-      ${c.bekor ? `<div class="ch-bekor">BEKOR QILINGAN · ${sanaNuqta(c.bekor.sana)}${c.bekor.xodimIsm ? ` · ${esc(c.bekor.xodimIsm)}` : ""}</div>` : ""}
-      <div class="ch-q"><span>Chek №</span><b>${esc(c.raqam)}</b></div>
-      <div class="ch-q"><span>${tolov ? katta(T.oquvchi) : c.tur === "oylik" ? katta(T.oqituvchi) : "Turi"}</span><b>${esc(c.kimga || c.kategoriya || "—")}</b></div>
-      ${c.guruh ? `<div class="ch-q"><span>${katta(T.guruh)}</span><b>${esc(c.guruh)}</b></div>` : ""}
-      ${!tolov && c.kategoriya && c.kimga ? `<div class="ch-q"><span>Turi</span><b>${esc(c.kategoriya)}</b></div>` : ""}
-      <div class="ch-q"><span>Sana</span><b>${sanaNuqta(c.sana)} ${chekSoat(c)}</b></div>
-      ${c.usul ? `<div class="ch-q"><span>Usul</span><b>${esc(c.usul)}</b></div>` : ""}
-      ${c.xodimIsm ? `<div class="ch-q"><span>${tolov ? "Qabul qildi" : "Kiritdi"}</span><b>${esc(c.xodimIsm)}</b></div>` : ""}
-      ${c.izoh ? `<div class="ch-q"><span>Izoh</span><b>${esc(c.izoh)}</b></div>` : ""}
-    </div>
+    ${chekQogoz(c)}
     ${c.tarix && c.tarix.length ? tolovTarixBlok({ id: c.manbaId }) : ""}
     <textarea id="chek-matn2" rows="4" class="vh" readonly>${esc(matn)}</textarea>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="chek-chop">${icon("printer", 18)} Chop etish</button><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
@@ -236,19 +224,6 @@ function oquvchiCheklari(oid) {
     <div class="sheet-actions"><button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
 }
 
-/* ---------- Chekni chop etish (80 mm chek printer yoki oddiy printer) ---------- */
-function chekChop() {
-  const ch = document.querySelector(".sheet .chek"); if (!ch) return;
-  let q = document.getElementById("chop-joy");
-  if (!q) { q = document.createElement("div"); q.id = "chop-joy"; document.body.appendChild(q); }
-  const tarix = document.querySelector(".sheet .chek-tarix");
-  q.innerHTML = ch.outerHTML + (tarix ? tarix.outerHTML : "") + `<div class="chop-oxir">Rahmat!</div>`;
-  document.body.classList.add("chop-rejim");
-  const tozala = () => { document.body.classList.remove("chop-rejim"); q.innerHTML = ""; window.removeEventListener("afterprint", tozala); };
-  window.addEventListener("afterprint", tozala);
-  setTimeout(() => { window.print(); setTimeout(tozala, 1000); }, 50);
-}
-
 function chekExcel(dan, gacha, nom) {
   const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : c.tarix && c.tarix.length ? `O‘zgartirilgan (avval ${pul(c.tarix[0].summa, " ")})` : ""];
   const sar = ["Chek №", "Sana", "Vaqt", "Turi", "Kimga / o‘quvchi", "Guruh / kategoriya", `Summa (${SOZLAMALAR.valyuta})`, "Usul", "Kim kiritdi", "Izoh", "Holat"];
@@ -268,7 +243,6 @@ function chekExcel(dan, gacha, nom) {
 
 Object.assign(AMALLAR, {
   "oq-cheklar": el => oquvchiCheklari(el.dataset.id),
-  "chek-chop": () => chekChop(),
   "t-tahrir": el => (direktorMi() ? tolovTahrirForma(el.dataset.id) : toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn")),
   "bolim-ot": el => ot(el.dataset.v),
   "chek-tur": el => { UI.chek.tur = el.dataset.v; UI.chek.kun = ""; render(); },

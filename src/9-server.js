@@ -74,14 +74,14 @@ function serverEkran() {
   const aloqa = `<p class="muted sm" style="text-align:center;margin:0">${esc(SOZLAMALAR.sotuvchi.nom)}${sotuvchiAloqa() ? " · " + sotuvchiAloqa() : ""}</p>`;
   const zaxira = Ilova.holat === "ichida" && direktorMi() ? `<button type="button" class="btn btn-ghost btn-sm" data-act="zaxira">${icon("download", 16)} Zaxira olish</button>` : "";
   const chiqish = Ilova.holat === "ichida" ? `<button type="button" class="btn btn-ghost btn-sm" data-act="chiqish">${icon("logout", 16)} Chiqish</button>` : "";
-  const oyna = (sarlavha, matn, tugmalar = "", turi = "") => `<div class="kirish"><div class="kirish-bosh"><div class="logo katta${turi === "xavf" ? " xavf" : ""}">${esc(markazLogo())}</div>
+  const oyna = (sarlavha, matn, tugmalar = "", turi = "") => `<div class="kirish"><div class="kirish-bosh">${logoHTML("logo katta" + (turi === "xavf" ? " xavf" : ""))}
       <h1>${sarlavha}</h1><p>${esc(markazNomi())}</p></div>
     <section class="card forma">${matn}${tugmalar ? `<div class="amal-qator">${tugmalar}</div>` : ""}</section>${aloqa}</div>`;
   const qayta = `<button type="button" class="btn btn-primary" data-act="server-qayta">${icon("refresh", 18)} Qayta urinish</button>`;
   if (DB.meta.demo) return demoTugadi() ? oyna("Demo muddati tugadi", `<p class="muted" style="margin:0">Demo ${DEMO_KUN} kun ko‘rish uchun. Haqiqiy ish uchun markazingizni ro‘yxatdan o‘tkazing: ${SOZLAMALAR.sinovKun} kun bepul.</p>`,
     `<button type="button" class="btn btn-primary" data-act="demo-tugat">Ro‘yxatdan o‘tish</button>` + zaxira) : null;
 
-  if (Server.holat === "kutilmoqda") return `<div class="kirish"><div class="kirish-bosh"><div class="logo katta">${esc(markazLogo())}</div><h1>${esc(markazNomi())}</h1>
+  if (Server.holat === "kutilmoqda") return `<div class="kirish"><div class="kirish-bosh">${logoHTML("logo katta")}<h1>${esc(markazNomi())}</h1>
     <p class="yuklanmoqda"><span class="aylana" aria-hidden="true"></span> Tekshirilmoqda…</p></div></div>`;
   if (Server.holat === "sozlanmagan") return oyna("Server ulanmagan", `<p class="muted" style="margin:0">Dastur markazlar serveriga ulanmagan. Sotuvchiga murojaat qiling.</p>`);
   if (Server.holat === "internet") return oyna("Internetga ulaning", `<p class="muted" style="margin:0">Dastur ishlashi uchun internet kerak. Internetni yoqing va «Qayta urinish»ni bosing. Ma’lumotlaringiz saqlangan.</p>

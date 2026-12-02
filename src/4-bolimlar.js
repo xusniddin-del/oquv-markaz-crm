@@ -477,21 +477,9 @@ function tolovTarixi() {
 function chekOch(tid) {
   const t = TL().find(x => x.id === tid); if (!t) return;
   const o = oquvchi(t.oquvchiId), x = xodim(t.xodimId), h = o ? hisobHolati(o) : null;
-  const ch = typeof chekMos === "function" ? chekMos(t.id) : null;
-  const tartib = ch ? ch.raqam : String(TL().slice().sort((a, b) => (a.yaratildi || 0) - (b.yaratildi || 0)).findIndex(z => z.id === t.id) + 1).padStart(5, "0");
   const matn = shablonTold("tolov", { ism: o ? o.ism : "", summa: pul(t.summa, " "), sana: sanaMatn(t.sana), usul: t.usul, balans: h ? (h.qarz ? "−" + pul(h.qarz, " ") : pul(h.ortiqcha, " ")) : "0", markaz: markazNomi() });
   Modal.och(`<h2 class="sheet-h">To‘lov cheki</h2>
-    <div class="chek">
-      <div class="ch-sar">${esc(markazNomi())}</div><div class="muted sm" style="text-align:center">${esc(markazTel())}</div>
-      <div class="ch-jami">${t.qaytarish ? "Qaytarildi: " : ""}${pulS(t.summa)}</div>
-      <div class="ch-q"><span>Chek №</span><b>${esc(tartib)}</b></div>
-      <div class="ch-q"><span>${katta(T.oquvchi)}</span><b>${esc(o ? o.ism : "—")}</b></div>
-      ${t.guruhId && guruh(t.guruhId) ? `<div class="ch-q"><span>${katta(T.guruh)}</span><b>${esc(guruh(t.guruhId).nomi)}</b></div>` : ""}
-      <div class="ch-q"><span>Sana</span><b>${sanaMatn(t.sana)}</b></div>
-      <div class="ch-q"><span>Usul</span><b>${esc(t.usul)}</b></div>
-      ${x ? `<div class="ch-q"><span>Qabul qildi</span><b>${esc(x.ism)}</b></div>` : ""}
-      ${h ? `<div class="ch-q"><span>Joriy balans</span><b class="${h.qarz ? "qizil" : "yashil"}">${h.qarz ? "Qarz " + pulS(h.qarz) : pulS(h.ortiqcha)}</b></div>` : ""}
-    </div>
+    ${chekQogoz(tolovChekObj(t), { balans: h })}
     ${tolovTarixBlok(t)}
     ${direktorMi() ? `<div class="amal-qator" style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-act="t-tahrir" data-id="${t.id}">${icon("edit", 16)} Tahrirlash</button>
       <button class="btn btn-ghost btn-sm btn-qizil-matn" data-act="t-ochir" data-id="${t.id}">${icon("trash", 16)} O‘chirish</button></div>`

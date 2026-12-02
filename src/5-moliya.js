@@ -124,7 +124,7 @@ function xarajatForma() {
 
 /* ---------- 9.4 Sozlamalar ---------- */
 function renderSozlamalar() {
-  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["bot", "Telegram bot"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
+  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["bot", "Telegram bot"], ...(direktorMi() ? [["chek", "Chek"]] : []), ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
   let h = `<div class="chiplar" role="group" aria-label="Sozlamalar bo‘limi">${tablar.map(([k, n]) => `<button class="chip" data-act="soz-tab" data-v="${k}" aria-pressed="${UI.sozTab === k}">${n}</button>`).join("")}</div>`;
   const t = UI.sozTab, mv = Mavzu.ol();
   if (t === "markaz") return h + `<div class="ikki-ustun">
@@ -133,6 +133,7 @@ function renderSozlamalar() {
       <div class="ikki"><label class="maydon"><span>Telefon</span><input id="m-tel" value="${esc(markazTel())}"></label>
       <label class="maydon"><span>Manzil</span><input id="m-manzil" value="${esc(DB.sozlamalar.manzil || "")}"></label></div>
       <button type="submit" class="btn btn-primary">Saqlash</button></form></section>
+    ${logoKarta()}
     <section class="card forma"><div class="card-h" style="margin:0"><h2>Ko‘rinish</h2></div>
       ${segTugmalar("mavzu-qoy", [["light", "Yorug‘"], ["dark", "Qorong‘i"], ["tizim", "Telefondagidek"]], mv)}
       <p class="muted sm" style="margin:0">To‘lov muddati: har oyning ${SOZLAMALAR.tolovKuni}-kuni. Oy o‘rtasida qo‘shilganlarga ${SOZLAMALAR.proporsional ? "dars kunlariga qarab qisman" : "to‘liq oy"} hisoblanadi. Bu qoidalar dastur kodidagi SOZLAMALAR’da o‘zgartiriladi.</p></section></div>`;
@@ -155,6 +156,7 @@ function renderSozlamalar() {
   }
 
   if (t === "lavozimlar") return h + lavozimlarKarta();
+  if (t === "chek") return h + chekSozKarta();
   if (t === "bot") return h + botKarta();
   if (t === "xodimlar") return h + bolimBosh("Har bir xodim o‘z logini va 8 xonali paroli bilan kiradi. Login avtomatik tuziladi, parolni siz berasiz. Lavozimiga qarab faqat ruxsat berilgan bo‘limlarni ko‘radi.", `<button class="btn btn-primary" data-act="xodim-yangi">${icon("plus", 18)} Xodim qo‘shish</button>`) + `
     <section class="card"><div class="royxat">${DB.xodimlar.slice().sort(ismBoyicha).map(x => `<div class="qator"><button class="qator-btn" data-act="xodim-tahrir" data-id="${x.id}">

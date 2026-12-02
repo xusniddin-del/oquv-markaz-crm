@@ -297,6 +297,7 @@ const FORMALAR = {
     const t = Ombor.yoz("tolovlar", { id: yangiId(), oquvchiId: f.oid, guruhId: f.guruhId, summa: f.summa, sana: f.sana, usul: f.usul, izoh: f.izoh, xodimId: Sessiya.xodimId, yaratildi: Date.now(), ...(qayt ? { qaytarish: true } : {}) });
     UI.tf = { ...f, oid: "", summa: 0, izoh: "", guruhId: "" }; UI.tolovOy = f.sana.slice(0, 7);
     render(); chekOch(t.id);
+    if (chekSoz().avtoChop) chekChop();
   },
   "oqit-forma": async f => {
     const ism = $("#t-ism").value.trim();

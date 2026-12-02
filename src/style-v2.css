@@ -346,14 +346,38 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 
 .qb-amal { display: inline-flex; gap: 2px; justify-content: flex-end; }
 #chop-joy { display: none; }
+}
+
+/* ---------- Orqaga, logo, chek ---------- */
+.orqaga-btn { flex: none; margin-right: 2px; }
+.logo.logo-rasm { background: #fff; padding: 0; overflow: hidden; border: 1px solid var(--line); }
+.logo.logo-rasm img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.logo.logo-katta { width: 88px; height: 88px; border-radius: 22px; font-size: 28px; flex: none; }
+.logo-joy { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.chek .ch-logo { display: flex; justify-content: center; margin-bottom: 2px; }
+.chek .ch-logo img { max-width: 96px; max-height: 64px; object-fit: contain; }
+.chek .ch-kichik { text-align: center; font-size: .86em; color: var(--muted); }
+.chek .ch-matn { white-space: pre-wrap; }
+.chek .ch-chiziq { border-top: 1px dashed var(--line); margin: 4px 0; }
+.chek .ch-tur { text-align: center; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.chek .ch-q b { text-align: right; overflow-wrap: anywhere; }
+.chek.chek-sh-kichik { font-size: 12.5px; } .chek.chek-sh-katta { font-size: 16px; }
+.chek .ch-namuna { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.chek { position: relative; }
+.chek-namuna { display: flex; justify-content: center; }
+.chek-namuna .chek { width: 100%; }
+.chek-namuna .chek.chek-58 { max-width: 230px; } .chek-namuna .chek.chek-80 { max-width: 310px; } .chek-namuna .chek.chek-a4 { max-width: 460px; }
+#chop-joy { display: none; }
 @media print {
-  @page { margin: 4mm; }
   body.chop-rejim { background: #fff !important; }
   body.chop-rejim > *:not(#chop-joy) { display: none !important; }
-  body.chop-rejim #chop-joy { display: block !important; width: 72mm; margin: 0 auto; color: #000; font: 12px/1.4 system-ui, sans-serif; }
-  body.chop-rejim #chop-joy .chek { background: none !important; border: 1px dashed #000 !important; padding: 8px !important; }
-  body.chop-rejim #chop-joy .ch-q { display: flex; justify-content: space-between; gap: 8px; }
+  body.chop-rejim #chop-joy { display: block !important; margin: 0 auto; color: #000; font-family: system-ui, Arial, sans-serif; }
+  body.chop-rejim #chop-joy.chop-58 { width: 48mm; } body.chop-rejim #chop-joy.chop-80 { width: 72mm; } body.chop-rejim #chop-joy.chop-a4 { width: 120mm; }
+  body.chop-rejim #chop-joy .chop-bet + .chop-bet { break-before: page; page-break-before: always; }
+  body.chop-rejim #chop-joy .chek { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; gap: 3px; }
+  body.chop-rejim #chop-joy.chop-a4 .chek { border: 1px dashed #000 !important; padding: 10mm !important; }
+  body.chop-rejim #chop-joy .ch-chiziq { border-top: 1px dashed #000; }
   body.chop-rejim #chop-joy * { color: #000 !important; box-shadow: none !important; }
-  body.chop-rejim #chop-joy .chek-tarix { background: none !important; border: 1px solid #000 !important; margin-top: 6px; padding: 6px; }
-  body.chop-rejim .chop-oxir { text-align: center; margin-top: 8px; }
+  body.chop-rejim #chop-joy .ch-namuna { display: none; }
+  body.chop-rejim #chop-joy .ch-logo img { filter: grayscale(1); }
 }
