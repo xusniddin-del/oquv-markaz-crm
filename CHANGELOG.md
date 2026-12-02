@@ -1,5 +1,12 @@
 # Versiyalar tarixi
 
+## 1.15.0 — 2026-12-03
+- Telefonda O‘quvchilar ro‘yxati: ismlar endi harfma-harf sinmaydi, telefon va qarz alohida qatorda, chek va to‘lov tugmalari ustun bo‘lib.
+- Tepada orqaga tugmasi bo‘lsa telefonda logo yashiriladi — sarlavha to‘liq ko‘rinadi.
+- Segment tugmalar ikki qatorga bo‘linmaydi; karta sarlavhalari joy yetmasa tartibli pastga tushadi.
+- Kompyuterda Menyu ixcham to‘r, yon menyu ixchamroq (hamma bo‘lim sig‘adi).
+- Xodimlar: eskirgan «Lavozimlar nimani ko‘radi» jadvali o‘rniga Lavozimlar sozlamasiga havola.
+
 ## 1.14.0 — 2026-12-03
 - Orqaga: telefon/brauzer «orqaga» tugmasi va tepadagi ← bir qadam orqaga qaytaradi (avval oyna yopiladi, keyin oldingi bo‘lim).
 - Markaz logosi (faqat direktor): menyu, kirish ekrani, sayt belgisi va chekda.

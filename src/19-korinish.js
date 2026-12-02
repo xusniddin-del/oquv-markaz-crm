@@ -170,8 +170,9 @@ function chekSozKarta() {
         <p class="muted sm" style="margin:0">Chek raqami, ${T.oquvchi} va summa har doim chiqadi.</p></fieldset>
       <div class="maydon"><span>Qog‘oz o‘lchami</span>${segTugmalar("cs-qogoz", [["58", "58 mm"], ["80", "80 mm"], ["a4", "A4"]], U.qogoz)}</div>
       <div class="maydon"><span>Yozuv o‘lchami</span>${segTugmalar("cs-shrift", [["kichik", "Kichik"], ["orta", "O‘rta"], ["katta", "Katta"]], U.shrift)}</div>
-      <div class="ikki"><label class="maydon"><span>Nusxalar soni</span><select data-cs="nusxa">${[1, 2, 3].map(n => `<option value="${n}" ${+U.nusxa === n ? "selected" : ""}>${n} ta</option>`).join("")}</select></label>
-        <label class="toggle" style="align-self:end;min-height:44px"><input type="checkbox" data-cs="avtoChop" ${U.avtoChop ? "checked" : ""}> To‘lov saqlanganda darhol chop etilsin</label></div>
+      <div class="ikki"><label class="maydon"><span>Bir to‘lovga nechta chek chiqsin</span><select data-cs="nusxa">${[1, 2, 3].map(n => `<option value="${n}" ${+U.nusxa === n ? "selected" : ""}>${n} ta</option>`).join("")}</select></label>
+        <span></span></div>
+      <label class="toggle"><input type="checkbox" data-cs="avtoChop" ${U.avtoChop ? "checked" : ""}> To‘lov saqlanganda chek darhol chop etilsin</label>
       <p class="xato" id="cs-xato" hidden></p>
       <div class="amal-qator"><button type="button" class="btn btn-ghost" data-act="cs-asl">Asl holatiga</button><button type="button" class="btn btn-ghost" data-act="cs-sinov">${icon("printer", 18)} Sinov chop etish</button><button class="btn btn-primary">Saqlash</button></div>
     </form></section>
