@@ -790,6 +790,15 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
   padding: 10px 14px; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--surface); border: 1.5px solid var(--p); box-shadow: 0 6px 20px rgba(15,23,42,.08); }
 .ommaviy-taklif { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 8px 12px; margin-bottom: 12px; border-radius: var(--r-sm); background: var(--p-soft, rgba(37,99,235,.06)); }
 .om-hammasi { padding: 6px 0 10px; border-top: 0; }
+
+/* Bildirishnomalar */
+.bild-btn { position: relative; }
+.bild-son { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.bild-royxat { display: grid; gap: 8px; }
+.bild-qator { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.bild-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--p-soft, rgba(37,99,235,.08)); color: var(--p); }
+.bild-mat { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.45; }
+@media (max-width: 560px) { .bild-qator { flex-wrap: wrap; } .bild-qator > .btn { margin-left: 48px; } }
 </style>
 </head>
 <body>
@@ -814,7 +823,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.7.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.8.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -1336,6 +1345,7 @@ const ICONS = {
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+  bell: "M6 9a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7M10 20a2 2 0 0 0 4 0",
   gift: "M4 10h16v11H4zM2.5 6.5h19V10h-19zM12 6.5V21M12 6.5c-1-3-5-3-5-.5 0 .5 1 .5 5 .5zM12 6.5c1-3 5-3 5-.5 0 .5-1 .5-5 .5z",
 };
 const icon = (n, s = 22) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.grid}"/></svg>`;
@@ -1593,11 +1603,13 @@ function render() {
   if (!BOLIMLAR[UI.bolim] || !mumkin(UI.bolim)) UI.bolim = "bosh";
   const k = UI.bolim, b = BOLIMLAR[k], m = men();
 
+  bildYigish();
   $("#top").innerHTML = `<div class="top-ich">
     <div class="brend"><span class="logo">${esc(markazLogo())}</span>
       <div style="min-width:0"><div class="markaz">${esc(markazNomi())}</div><h1 class="sarlavha">${b.nom}</h1></div></div>
     <div class="top-amal">
       ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
+      ${bildTugma()}
       <button class="icon-btn" data-act="mavzu" aria-label="Yorug‘ yoki qorong‘i mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 20)}</button>
       <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${ROL_NOMI[m.rol] || ""}</span></span></button>
     </div></div>`;
@@ -1625,12 +1637,7 @@ function render() {
 function renderBanner() {
   let h = "";
   const L = litsenziyaHolati();
-  if (DB.litsenziya.xabar && !DB.meta.demo) h += `<div class="banner" role="status">${icon("message")}<div class="b-mat"><b>Sotuvchidan xabar:</b> ${esc(DB.litsenziya.xabar)}</div></div>`;
-  const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: <b>${esc(SOZLAMALAR.sotuvchi.tel)}</b>` : "."}`;
-  if (direktorMi() && !DB.meta.demo && L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun) h += `<div class="banner" role="status">${icon("gift")}<div class="b-mat"><b>Bepul sinov: ${L.qoldi === 0 ? "bugun oxirgi kun" : `${L.qoldi} kun qoldi`}.</b> ${sanaMatn(L.tugash)} gacha. ${aloqa}</div>
-    <button class="btn btn-sm btn-soft" data-act="litsenziya-och">Tarif tanlash</button></div>`;
-  else if (direktorMi() && !DB.meta.demo && L.tur === "faol" && L.qoldi <= 7) h += `<div class="banner" role="status">${icon("alert")}<div class="b-mat"><b>Obuna ${L.qoldi === 0 ? "bugun" : `${L.qoldi} kundan keyin`} tugaydi</b> (${sanaMatn(L.tugash)}). ${aloqa}</div>
-    <button class="btn btn-sm btn-soft" data-act="litsenziya-och">Uzaytirish</button></div>`;
+  // Sotuvchidan xabar, sinov va obuna eslatmalari — 🔔 bildirishnomalarda (14-bildirish.js)
   if (Ombor.xato) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi to‘ldi — oxirgi o‘zgarishlar saqlanmayapti.</b> Sahifani yopmang: darhol zaxira oling va sotuvchiga murojaat qiling.</div>
     <button class="btn btn-sm btn-primary" data-act="zaxira">${icon("download", 18)} Zaxira olish</button></div>`;
   if (!Mahalliy.ishlaydi) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi ishlamayapti.</b> Ma’lumotlar sahifa yopilganda o‘chadi. Ishni tugatgach albatta zaxira oling.</div></div>`;
@@ -5005,6 +5012,80 @@ Object.assign(AMALLAR, {
     if (ids.has(UI.tf.oid)) UI.tf.oid = "";
     UI.qb.tan = {}; render(); toast(`${l.length} ta ${T.oquvchi} o‘chirildi`);
   },
+});
+
+
+/* =====================================================================
+   18. BILDIRISHNOMALAR (🔔)
+   Sotuvchidan xabar, sinov va obuna eslatmalari ekranni egallamaydi —
+   qo‘ng‘iroqchaga tushadi. «O‘qildi» bosilsa o‘chadi. Eng ko‘pi 5 ta:
+   yangisi kelsa, eng eskisi chiqib ketadi. Har xodimga alohida.
+   ===================================================================== */
+const BILD_MAX = 5;
+const Bild = {
+  kalit: () => `${SOZLAMALAR.omborKaliti}-bild-${DB.litsenziya.markazId || "m"}-${(men() || {}).id || "x"}`,
+  ol() { try { const d = JSON.parse(Mahalliy.ol(this.kalit()) || "{}"); return { l: Array.isArray(d.l) ? d.l : [], oqilgan: Array.isArray(d.oqilgan) ? d.oqilgan : [] }; } catch (e) { return { l: [], oqilgan: [] }; } },
+  saqla(d) { Mahalliy.qoy(this.kalit(), JSON.stringify(d)); },
+  royxat() { return this.ol().l; },
+  soni() { return this.ol().l.length; },
+  // Bir xil id ikki marta qo‘shilmaydi; o‘qilgani qayta chiqmaydi
+  qosh(x) {
+    const d = this.ol();
+    if (d.l.some(y => y.id === x.id) || d.oqilgan.includes(x.id)) return false;
+    d.l.unshift({ vaqt: Date.now(), ...x });
+    // 5 tadan oshgani chiqib ketadi va qayta qo‘shilmaydi
+    d.l.slice(BILD_MAX).forEach(y => { d.oqilgan = [y.id, ...d.oqilgan.filter(z => z !== y.id)].slice(0, 40); });
+    d.l = d.l.slice(0, BILD_MAX);
+    this.saqla(d); return true;
+  },
+  oqildi(id) {
+    const d = this.ol();
+    d.l = d.l.filter(y => y.id !== id);
+    d.oqilgan = [id, ...d.oqilgan.filter(y => y !== id)].slice(0, 40);
+    this.saqla(d);
+  },
+  hammasi() { this.ol().l.forEach(x => this.oqildi(x.id)); },
+};
+const qisqaXesh = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+
+// Manbalardan bildirishnoma yig‘ish (render oldidan chaqiriladi)
+function bildYigish() {
+  if (!men() || DB.meta.demo) return;
+  const L = litsenziyaHolati(), x = DB.litsenziya.xabar;
+  if (x) Bild.qosh({ id: "srv:" + qisqaXesh(x), sarlavha: "Sotuvchidan xabar", matn: x, ic: "message" });
+  if (direktorMi()) {
+    const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: ${SOZLAMALAR.sotuvchi.tel}` : "."}`;
+    if (L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun)
+      Bild.qosh({ id: "sinov:" + bugun(), sarlavha: `Bepul sinov: ${L.qoldi === 0 ? "bugun oxirgi kun" : `${L.qoldi} kun qoldi`}`, matn: `${sanaMatn(L.tugash)} gacha. ${aloqa}`, ic: "gift", act: "litsenziya-och", tugma: "Tarif tanlash" });
+    else if (L.tur === "faol" && L.qoldi <= 7)
+      Bild.qosh({ id: "obuna:" + bugun(), sarlavha: `Obuna ${L.qoldi === 0 ? "bugun" : `${L.qoldi} kundan keyin`} tugaydi`, matn: `${sanaMatn(L.tugash)}. ${aloqa}`, ic: "alert", act: "litsenziya-och", tugma: "Uzaytirish" });
+  }
+}
+
+function bildTugma() {
+  const n = Bild.soni();
+  return `<button class="icon-btn bild-btn" data-act="bild-och" aria-label="Bildirishnomalar${n ? `: ${n} ta yangi` : ""}">${icon("bell", 20)}${n ? `<span class="bild-son">${n}</span>` : ""}</button>`;
+}
+
+function bildOyna() {
+  const l = Bild.royxat();
+  Modal.och(`<div id="bild-oyna"><div class="qator-orasi" style="margin-bottom:6px"><h2 class="sheet-h" style="margin:0">Bildirishnomalar</h2>
+      ${l.length > 1 ? `<button class="btn btn-ghost btn-sm" data-act="bild-hammasi">${icon("check2", 16)} Hammasi o‘qildi</button>` : ""}</div>
+    ${l.length ? `<div class="bild-royxat">${l.map(x => `<div class="bild-qator">
+        <span class="bild-ic">${icon(x.ic || "message", 20)}</span>
+        <div class="bild-mat"><b>${esc(x.sarlavha)}</b><div>${esc(x.matn)}</div><span class="muted sm">${bildVaqt(x.vaqt)}</span>
+          ${x.act ? `<div><button class="btn btn-soft btn-sm" data-act="${x.act}" style="margin-top:6px">${esc(x.tugma || "Ochish")}</button></div>` : ""}</div>
+        <button class="btn btn-ghost btn-sm" data-act="bild-oqildi" data-id="${esc(x.id)}">${icon("check2", 16)} O‘qildi</button></div>`).join("")}</div>
+      <p class="muted sm" style="margin:10px 0 0">Eng ko‘pi ${BILD_MAX} ta saqlanadi — yangisi kelsa, eng eskisi o‘chadi.</p>`
+    : `<div class="bosh-holat" style="padding:24px 0"><div class="bh-ic">${icon("bell", 28)}</div><h3>Yangi bildirishnoma yo‘q</h3></div>`}
+    <div class="sheet-actions"><button class="btn btn-ghost" data-act="modal-yop">Yopish</button></div></div>`);
+}
+const bildVaqt = t => { const d = new Date(t), b = new Date(); const s = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; return d.toDateString() === b.toDateString() ? `Bugun, ${s}` : `${sanaMatn(d.toISOString().slice(0, 10))}, ${s}`; };
+
+Object.assign(AMALLAR, {
+  "bild-och": () => bildOyna(),
+  "bild-oqildi": el => { Bild.oqildi(el.dataset.id); render(); if (Bild.soni()) bildOyna(); else Modal.yop(); },
+  "bild-hammasi": () => { Bild.hammasi(); render(); Modal.yop(); toast("Hammasi o‘qildi"); },
 });
 
 
