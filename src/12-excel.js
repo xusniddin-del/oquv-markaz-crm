@@ -96,7 +96,7 @@ function importTahlil(rows) {
   rows = (rows || []).filter(r => r && r.some(x => String(x || "").trim()));
   if (!rows.length) return [];
   // Sarlavha qatori: birinchi 5 qatordan ustun nomi bor birinchisi
-  const SAR = /^(ism|ismi|имя|name|first name|full name|f\.?\s?i\.?\s?o\.?|фио|ф\.и\.о\.?|familiya|фамилия|surname|o.quvchi|ученик|talaba|студент|tel|telefon|телефон|phone|raqam|номер)(?![a-zа-яё])/i;
+  const SAR = /^(ism|ismi|имя|name|first name|full name|f\.?\s?i\.?\s?(o|sh|sh?)\.?|fish|фио|фиш|ф\.и\.(о|ш)\.?|familiya|фамилия|surname|o.quvchi|ученик|talaba|студент|tel|telefon|телефон|phone|raqam|номер)(?![a-zа-яё])/i;
   let si = rows.slice(0, 5).findIndex(r => r.some(x => String(x || "").length <= 40 && SAR.test(String(x || "").trim())) && !r.some(telMi));
   let u = {};
   if (si >= 0) {
@@ -106,7 +106,7 @@ function importTahlil(rows) {
     u = {
       otch: top(/otasining ismi|отчество|sharifi/),
       fam: top(/familiya|фамилия|surname|last name/),
-      ism: top(/^ism|ismi|^имя|first name|^name|f\.?\s?i\.?\s?o|фио|o.quvchi|ученик|talaba|студент|full name/, /otasining|отчество|guruh|группа/),
+      ism: top(/^ism|ismi|^имя|first name|^name|f\.?\s?i\.?\s?(o|sh)|^fish|фио|фиш|ф\.и\.(о|ш)|o.quvchi|ученик|talaba|студент|full name/, /otasining|отчество|guruh|группа/),
       tel: top(/tel|телефон|phone|raqam|номер|mobil/, ota),
       ota: top(ota),
       guruh: top(/guruh|группа|group|sinf|класс/),
@@ -131,7 +131,7 @@ function importTahlil(rows) {
     const gn = ol(r, u.guruh);
     return { ism, tel: impTel(ol(r, u.tel)), otaTel: impTel(ol(r, u.ota)), guruhNomi: gn, guruhId: gn ? gNom.get(gn.toLowerCase()) || "" : "",
       tugilgan: impSana(ol(r, u.tug)), sana: impSana(ol(r, u.sana)) || bugun() };
-  }).filter(x => x.ism && /[a-zа-яёʻ'’‘]/i.test(x.ism) && !/^(jami|итого|всего|total|hammasi)(?![a-zа-яё])/i.test(x.ism));
+  }).filter(x => x.ism && /[a-zа-яёʻ'’‘]/i.test(x.ism) && !SAR.test(x.ism.replace(/\s+/g, " ")) && !/^(t\/r|№)$/i.test(x.ism) && !/^(jami|итого|всего|total|hammasi)(?![a-zа-яё])/i.test(x.ism));
 }
 
 // Bazadagi o‘quvchini topish: telefon bo‘lsa ism+telefon, bo‘lmasa — ismi bitta odamga to‘g‘ri kelsa
