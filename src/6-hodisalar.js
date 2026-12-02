@@ -13,7 +13,7 @@ const AMALLAR = {
   "banner-yop": () => { UI.bannerYopildi = true; render(); },
   "men-menyu": () => {
     const m = men();
-    Modal.och(`<div class="profil-bosh"><span class="avatar">${esc(boshHarf(m.ism))}</span><div><h2>${esc(m.ism)}</h2><div class="muted sm">${ROL_NOMI[m.rol]} · ${esc(m.login || "")}</div></div></div>
+    Modal.och(`<div class="profil-bosh"><span class="avatar">${esc(boshHarf(m.ism))}</span><div><h2>${esc(m.ism)}</h2><div class="muted sm">${esc(rolNomi(m.rol))} · ${esc(m.login || "")}</div></div></div>
       <div class="forma">
         <button class="btn btn-ghost" data-act="parol-almashtir">Parolni almashtirish</button>
         <button class="btn btn-ghost" data-act="mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 18)} ${Mavzu.qoronguMi() ? "Yorug‘ mavzu" : "Qorong‘i mavzu"}</button>

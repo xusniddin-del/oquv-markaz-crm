@@ -11,8 +11,14 @@ const Sessiya = {
 const men = () => xodim(Sessiya.xodimId);
 const rol = () => (men() || {}).rol || "";
 const direktorMi = () => rol() === "direktor";
-const oqituvchiMi = () => rol() === "oqituvchi";
-function mumkin(b) { const h = SOZLAMALAR.huquqlar[rol()]; return h === "*" || (Array.isArray(h) && h.includes(b)); }
+// «Ustoz» turidagi lavozim faqat o‘z guruhlarini ko‘radi (15-lavozim.js)
+const oqituvchiMi = () => { if (rol() === "direktor" || !men()) return false; const l = lavozim(rol()); return l ? l.turi === "oqituvchi" : rol() === "oqituvchi"; };
+function mumkin(b) {
+  if (direktorMi()) return true;
+  if (b === "menyu" || b === "bosh") return true;
+  const l = lavozim(rol());
+  return !!(l && (l.bolimlar || []).includes(b));
+}
 const menGuruhlarim = () => (oqituvchiMi() ? GR().filter(g => g.oqituvchiId && g.oqituvchiId === (men() || {}).oqituvchiId) : GR());
 
 const UI = {
@@ -95,7 +101,7 @@ function ot(b) {
 
 function render() {
   if (Ilova.holat === "ichida" && (!men() || men().faol === false)) { Sessiya.tugat(); Ilova.holat = "kirish"; }
-  const ekran = serverEkran();   // internet yo‘q, bloklangan yoki muddati tugagan bo‘lsa — kirish ham yopiq
+  const ekran = serverEkran() || ishVaqtiEkran();   // internet yo‘q, bloklangan yoki muddati tugagan bo‘lsa — kirish ham yopiq
   document.body.classList.toggle("kirish-rejim", Ilova.holat !== "ichida" || !!ekran);
   if (ekran) { $("#main").innerHTML = ekran; return; }
   if (Ilova.holat !== "ichida") { $("#main").innerHTML = renderKirish(); return; }
@@ -110,7 +116,7 @@ function render() {
       ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
       ${bildTugma()}
       <button class="icon-btn" data-act="mavzu" aria-label="Yorug‘ yoki qorong‘i mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 20)}</button>
-      <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${ROL_NOMI[m.rol] || ""}</span></span></button>
+      <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${esc(rolNomi(m.rol))}</span></span></button>
     </div></div>`;
 
   const guruhlar = [];
@@ -119,7 +125,7 @@ function render() {
     + guruhlar.map(g => `<div class="yon-sar">${g.n}</div>` + g.l.map(x => `<a href="#${x}" ${x === k ? `aria-current="page"` : ""}>${icon(BOLIMLAR[x].ic, 20)} ${BOLIMLAR[x].nom}${nishon(x)}</a>`).join("")).join("")
     + `<div class="yon-pas"><a href="#" data-act="chiqish">${icon("logout", 20)} Chiqish</a><span class="muted sm versiya">Versiya ${esc(SOZLAMALAR.versiya)}</span></div>`;
 
-  const pastki = (SOZLAMALAR.pastkiMenyu[m.rol] || ["bosh"]).filter(x => mumkin(x) || x === "menyu");
+  const pastki = pastkiMenyu();
   const pastkiJoriy = pastki.includes(k) ? k : (pastki.includes("menyu") ? "menyu" : "");
   $("#pastki").style.setProperty("--nav-n", pastki.length);
   $("#pastki").innerHTML = pastki.map(x => `<a class="nav-b" href="#${x}" ${x === pastkiJoriy ? `aria-current="page"` : ""}><span class="ic-joy">${icon(BOLIMLAR[x].ic, 22)}</span>${BOLIMLAR[x].qisqa || BOLIMLAR[x].nom}</a>`).join("");

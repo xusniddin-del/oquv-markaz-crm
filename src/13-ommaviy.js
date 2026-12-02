@@ -6,7 +6,7 @@
    Excel importida qo‘shilganlarni bir bosishda belgilaydi.
    ===================================================================== */
 const qbTan = () => (UI.qb.tan = UI.qb.tan || {});
-const ommaviyMumkin = () => !oqituvchiMi() && (direktorMi() || rol() === "admin");
+const ommaviyMumkin = () => !oqituvchiMi() && (ruxsat("importExcel") || ruxsat("oquvchiOchir"));
 // Hozirgi ro‘yxatdagi belgilanganlar (filtrdan tashqaridagilar hisobga olinmaydi)
 const qbTanlanganlar = () => { const t = qbTan(); return qabulRoyxati().filter(o => t[o.id]); };
 

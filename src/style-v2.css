@@ -318,3 +318,9 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .bild-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--p-soft, rgba(37,99,235,.08)); color: var(--p); }
 .bild-mat { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.45; }
 @media (max-width: 560px) { .bild-qator { flex-wrap: wrap; } .bild-qator > .btn { margin-left: 48px; } }
+
+/* Lavozimlar */
+.lav-fs { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; margin: 0; }
+.lav-fs legend { padding: 0 6px; font-weight: 700; }
+.lav-guruh { display: grid; gap: 4px; }
+.lav-chk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 4px 14px; }

@@ -799,6 +799,12 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .bild-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--p-soft, rgba(37,99,235,.08)); color: var(--p); }
 .bild-mat { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.45; }
 @media (max-width: 560px) { .bild-qator { flex-wrap: wrap; } .bild-qator > .btn { margin-left: 48px; } }
+
+/* Lavozimlar */
+.lav-fs { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; margin: 0; }
+.lav-fs legend { padding: 0 6px; font-weight: 700; }
+.lav-guruh { display: grid; gap: 4px; }
+.lav-chk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 4px 14px; }
 </style>
 </head>
 <body>
@@ -823,7 +829,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.8.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.9.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -1512,8 +1518,14 @@ const Sessiya = {
 const men = () => xodim(Sessiya.xodimId);
 const rol = () => (men() || {}).rol || "";
 const direktorMi = () => rol() === "direktor";
-const oqituvchiMi = () => rol() === "oqituvchi";
-function mumkin(b) { const h = SOZLAMALAR.huquqlar[rol()]; return h === "*" || (Array.isArray(h) && h.includes(b)); }
+// «Ustoz» turidagi lavozim faqat o‘z guruhlarini ko‘radi (15-lavozim.js)
+const oqituvchiMi = () => { if (rol() === "direktor" || !men()) return false; const l = lavozim(rol()); return l ? l.turi === "oqituvchi" : rol() === "oqituvchi"; };
+function mumkin(b) {
+  if (direktorMi()) return true;
+  if (b === "menyu" || b === "bosh") return true;
+  const l = lavozim(rol());
+  return !!(l && (l.bolimlar || []).includes(b));
+}
 const menGuruhlarim = () => (oqituvchiMi() ? GR().filter(g => g.oqituvchiId && g.oqituvchiId === (men() || {}).oqituvchiId) : GR());
 
 const UI = {
@@ -1596,7 +1608,7 @@ function ot(b) {
 
 function render() {
   if (Ilova.holat === "ichida" && (!men() || men().faol === false)) { Sessiya.tugat(); Ilova.holat = "kirish"; }
-  const ekran = serverEkran();   // internet yo‘q, bloklangan yoki muddati tugagan bo‘lsa — kirish ham yopiq
+  const ekran = serverEkran() || ishVaqtiEkran();   // internet yo‘q, bloklangan yoki muddati tugagan bo‘lsa — kirish ham yopiq
   document.body.classList.toggle("kirish-rejim", Ilova.holat !== "ichida" || !!ekran);
   if (ekran) { $("#main").innerHTML = ekran; return; }
   if (Ilova.holat !== "ichida") { $("#main").innerHTML = renderKirish(); return; }
@@ -1611,7 +1623,7 @@ function render() {
       ${DB.filiallar.length && !(m.filialId) ? `<label><span class="vh">Filial</span><select id="filial-tanlov" class="filial-sel"><option value="">${window.matchMedia && matchMedia("(max-width: 560px)").matches ? "Hammasi" : "Barcha filiallar"}</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === UI.filial ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
       ${bildTugma()}
       <button class="icon-btn" data-act="mavzu" aria-label="Yorug‘ yoki qorong‘i mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 20)}</button>
-      <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${ROL_NOMI[m.rol] || ""}</span></span></button>
+      <button class="men-chip" data-act="men-menyu" aria-label="Profil: ${esc(m.ism)}"><span class="avatar">${esc(boshHarf(m.ism))}</span><span class="mc-mat"><b>${esc(m.ism)}</b><span>${esc(rolNomi(m.rol))}</span></span></button>
     </div></div>`;
 
   const guruhlar = [];
@@ -1620,7 +1632,7 @@ function render() {
     + guruhlar.map(g => `<div class="yon-sar">${g.n}</div>` + g.l.map(x => `<a href="#${x}" ${x === k ? `aria-current="page"` : ""}>${icon(BOLIMLAR[x].ic, 20)} ${BOLIMLAR[x].nom}${nishon(x)}</a>`).join("")).join("")
     + `<div class="yon-pas"><a href="#" data-act="chiqish">${icon("logout", 20)} Chiqish</a><span class="muted sm versiya">Versiya ${esc(SOZLAMALAR.versiya)}</span></div>`;
 
-  const pastki = (SOZLAMALAR.pastkiMenyu[m.rol] || ["bosh"]).filter(x => mumkin(x) || x === "menyu");
+  const pastki = pastkiMenyu();
   const pastkiJoriy = pastki.includes(k) ? k : (pastki.includes("menyu") ? "menyu" : "");
   $("#pastki").style.setProperty("--nav-n", pastki.length);
   $("#pastki").innerHTML = pastki.map(x => `<a class="nav-b" href="#${x}" ${x === pastkiJoriy ? `aria-current="page"` : ""}><span class="ic-joy">${icon(BOLIMLAR[x].ic, 22)}</span>${BOLIMLAR[x].qisqa || BOLIMLAR[x].nom}</a>`).join("");
@@ -1791,7 +1803,7 @@ function renderBosh() {
     return `<div class="tilelar">
         ${tile("Mening " + T.guruhlarim(gs.length), gs.length, `${sum(gs, g => guruhOquvchilari(g.id).length)} ta ${T.oquvchi}`, "layers")}
         ${tile("Shu oy davomat", dav.foiz === null ? "—" : dav.foiz + "%", dav.jami ? `${dav.jami} ta belgi` : "Hali belgilanmagan", "check")}
-        ${oylik ? tile("Shu oy oyligim (taxminiy)", pulV(oylik.hisob), esc(oylik.izoh), "wallet", "", "") : ""}
+        ${oylik && ruxsat("oylikKorish") ? tile("Shu oy oyligim (taxminiy)", pulV(oylik.hisob), esc(oylik.izoh), "wallet", "", "") : ""}
       </div>${darslarKarta}
       <section class="card"><div class="card-h"><h2>Mening ${T.guruhlarim(2)}</h2></div>
         ${gs.length ? `<div class="royxat">${gs.map(g => `<div class="qator"><span class="avatar">${icon("layers", 20)}</span><div class="q-mat"><div class="q-nom">${esc(g.nomi)}</div><div class="q-sub">${(g.kunlar || []).join(", ")} · ${esc(g.boshlanish || "")}${g.tugash ? "–" + esc(g.tugash) : ""} · ${guruhOquvchilari(g.id).length} ta ${T.oquvchi}</div></div></div>`).join("")}</div>`
@@ -1845,6 +1857,11 @@ function renderBosh() {
 
   const dq = diqqatlar();
   const dqKarta = dq.length ? `<section class="card"><div class="card-h"><div><h2>Diqqat talab qiladi</h2><div class="muted sm">${dq.filter(x => x.daraja === "muhim").length} ta muhim</div></div><a class="link" href="#diqqat">Hammasi (${dq.length})</a></div>${dq.slice(0, 4).map(ogohHtml).join("")}</section>` : "";
+  if (!ruxsat("moliyaKorish")) {   // pul ko‘rsatkichlari yashiriladi
+    const t2 = `<div class="tilelar">${tile(`Faol ${T.oquvchilar}`, faol, `${GR().filter(g => g.holat !== "yopilgan").length} ta faol ${T.guruh}`, "users", "", mumkin("oquvchilar") ? "oquvchilar" : "")}
+      ${tile("Yangi lidlar (shu oy)", yangiLid, qongiroq.length ? `Bugun ${qongiroq.length} ta qo‘ng‘iroq` : "Bugun qo‘ng‘iroq yo‘q", "funnel", "warn", mumkin("lidlar") ? "lidlar" : "")}</div>`;
+    return `${t2}<div class="ikki-ustun">${dqKarta}${darslarKarta}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
+  }
   return `<div class="bosh-yuqori">${hero}${tiles}</div><div class="ikki-ustun">${dqKarta}${darslarKarta}${top5}${lidKarta}${tugKarta}</div>`;
 }
 T.guruhlarim = n => (n === 1 ? T.guruh + "im" : T.guruhlar + "im");
@@ -1986,7 +2003,7 @@ function oquvchiForma(o, oldin = {}) {
     <label class="maydon"><span>Izoh</span><textarea id="o-izoh" rows="2" style="min-height:70px">${esc(o.izoh)}</textarea></label>
     <p class="xato" id="o-xato" hidden></p>
     <div class="sheet-actions">
-      ${yangi || !direktorMi() ? "" : `<button type="button" class="btn btn-ghost btn-qizil-matn chap" data-act="oq-ochir" data-id="${o.id}">${icon("trash", 18)} O‘chirish</button>`}
+      ${yangi || !ruxsat("oquvchiOchir") ? "" : `<button type="button" class="btn btn-ghost btn-qizil-matn chap" data-act="oq-ochir" data-id="${o.id}">${icon("trash", 18)} O‘chirish</button>`}
       <button type="button" class="btn btn-ghost" data-act="modal-yop">Bekor qilish</button>
       <button type="submit" class="btn btn-primary">Saqlash</button>
     </div></form>`);
@@ -2031,7 +2048,7 @@ function renderGuruhlar() {
         ${t ? `<span class="pill bad">To‘qnashuv: ${t.map(z => `${esc(z.bilan.nomi)} (${z.sabab.join(", ")})`).join("; ")}</span>` : ""}
         ${g.holat === "yopilgan" ? `<span class="pill">Yopilgan</span>` : ""}
         <div class="gk-pas"><a class="link" href="#oquvchilar" data-act="guruh-oquvchilari" data-id="${g.id}">${n} ta ${T.oquvchi}${guruhSigimi(g) ? ` / ${guruhSigimi(g)} o‘rin` : ""}</a>
-          <div>${direktorMi() || rol() === "admin" ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
+          <div>${ruxsat("importExcel") ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
           ${direktorMi() ? `<button class="icon-btn tekis" data-act="guruh-ochir" data-id="${g.id}" aria-label="O‘chirish">${icon("trash", 20)}</button>` : ""}</div></div>
       </article>`;
     }).join("")}</div>` : `<p class="bosh-matn">Bu holatda ${T.guruh} yo‘q.</p>`);
@@ -2185,7 +2202,7 @@ function renderTolov() {
           <label class="maydon"><span>${katta(T.guruh)} uchun</span><select id="t-guruh"><option value="">Umumiy balansga</option>${tolovGuruhVariant()}</select></label>
           <label class="maydon"><span>Izoh</span><input id="t-izoh" value="${esc(f.izoh)}" placeholder="Ixtiyoriy" autocomplete="off"></label>
         </div>
-        ${direktorMi() ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
+        ${ruxsat("tolovOchir") ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
         <p class="xato" id="t-xato" hidden></p>
         <button type="submit" class="btn btn-primary btn-blok">${icon("check2", 20)} To‘lovni saqlash</button>
       </form></section>
@@ -2231,7 +2248,7 @@ function tolovTarixi() {
         <span class="q-mat"><span class="q-nom">${esc(o ? o.ism : "O‘chirilgan")}</span>
           <span class="q-sub">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}${x ? ` · ${esc(x.ism.split(" ")[0])}` : ""}${t.izoh ? ` · ${esc(t.izoh)}` : ""}</span></span>
         <span class="q-ong"><b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b><span class="pill ${t.qaytarish ? "bad" : ""}">${t.qaytarish ? "Qaytarildi" : esc(t.usul)}</span></span></button>
-        ${direktorMi() ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
+        ${ruxsat("tolovOchir") ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
     }).join("")}</div>`;
 }
 function chekOch(tid) {
@@ -2479,7 +2496,7 @@ function xarajatForma() {
 
 /* ---------- 9.4 Sozlamalar ---------- */
 function renderSozlamalar() {
-  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
+  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
   let h = `<div class="chiplar" role="group" aria-label="Sozlamalar bo‘limi">${tablar.map(([k, n]) => `<button class="chip" data-act="soz-tab" data-v="${k}" aria-pressed="${UI.sozTab === k}">${n}</button>`).join("")}</div>`;
   const t = UI.sozTab, mv = Mavzu.ol();
   if (t === "markaz") return h + `<div class="ikki-ustun">
@@ -2509,10 +2526,11 @@ function renderSozlamalar() {
         <details><summary><b>iPhone’da ishlaydimi?</b></summary><p class="muted" style="margin:8px 0 0">SMS yuboradigan telefon Android bo‘lishi kerak. CRM’ni esa istalgan qurilmadan, jumladan iPhone’dan boshqarasiz.</p></details></section>`;
   }
 
+  if (t === "lavozimlar") return h + lavozimlarKarta();
   if (t === "xodimlar") return h + bolimBosh("Har bir xodim o‘z logini va 8 xonali paroli bilan kiradi. Login avtomatik tuziladi, parolni siz berasiz. Lavozimiga qarab faqat ruxsat berilgan bo‘limlarni ko‘radi.", `<button class="btn btn-primary" data-act="xodim-yangi">${icon("plus", 18)} Xodim qo‘shish</button>`) + `
     <section class="card"><div class="royxat">${DB.xodimlar.slice().sort(ismBoyicha).map(x => `<div class="qator"><button class="qator-btn" data-act="xodim-tahrir" data-id="${x.id}">
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
-      <span class="q-sub"><b>${esc(x.login || "")}</b> · ${ROL_NOMI[x.rol]}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
+      <span class="q-sub"><b>${esc(x.login || "")}</b> · ${esc(rolNomi(x.rol))}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
       ${x.faol === false ? `<span class="pill">O‘chirilgan</span>` : `<span class="pill ok">Faol</span>`}</button></div>`).join("")}</div></section>
     <section class="card"><div class="card-h"><h2>Lavozimlar nimani ko‘radi</h2></div><table class="mini-jadval"><tbody>
       <tr><td><b>Direktor</b></td><td>Hamma bo‘limlar, foyda, oyliklar, xodimlar, sozlamalar, o‘chirish</td></tr>
@@ -2560,7 +2578,7 @@ function xodimForma(x) {
     <h2 class="sheet-h">${yangi ? "Yangi xodim" : esc(x.ism)}</h2>
     <label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
     <label class="maydon"><span>Login (avtomatik tuziladi, o‘zgartirish mumkin)</span><input id="xd-login" value="${esc(x.login || "")}" autocapitalize="none" spellcheck="false" autocomplete="off" data-qolda="${x.login ? "1" : ""}"></label>
-    <label class="maydon"><span>Lavozim</span><select id="xd-rol">${Object.entries(ROL_NOMI).map(([k, n]) => `<option value="${k}" ${x.rol === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <label class="maydon"><span>Lavozim</span><select id="xd-rol">${[["direktor", "Direktor"], ...lavozimlar().map(l => [l.id, l.nom])].map(([k, n]) => `<option value="${esc(k)}" ${x.rol === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     <label class="maydon" id="xd-oqit-joy" ${x.rol === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
     ${DB.filiallar.length ? `<label class="maydon"><span>Filial (bo‘sh — barcha filiallar)</span><select id="xd-filial"><option value="">Barcha filiallar</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === x.filialId ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
     ${parolMaydon("xd-pin", `Parol (8 xonali raqam)${yangi ? " *" : " — bo‘sh qoldirsangiz o‘zgarmaydi"}`, { yangi: true, yaratish: true })}
@@ -2571,9 +2589,9 @@ function xodimForma(x) {
 }
 // Xodimga beriladigan login va parol
 function kreditOyna(x, parol) {
-  const matn = `${markazNomi()}\nDastur: ${SOZLAMALAR.dasturNomi}\nLogin: ${x.login}\nParol: ${parol}\nLavozim: ${ROL_NOMI[x.rol]}`;
+  const matn = `${markazNomi()}\nDastur: ${SOZLAMALAR.dasturNomi}\nLogin: ${x.login}\nParol: ${parol}\nLavozim: ${rolNomi(x.rol)}`;
   Modal.och(`<h2 class="sheet-h">Xodimga bering</h2><p class="sheet-p">${esc(x.ism)} shu login va parol bilan kiradi. Parol boshqa ko‘rsatilmaydi.</p>
-    <div class="kredit"><div><span>Login</span><b>${esc(x.login)}</b></div><div><span>Parol</span><b>${esc(parol)}</b></div><div><span>Lavozim</span><b>${ROL_NOMI[x.rol]}</b></div></div>
+    <div class="kredit"><div><span>Login</span><b>${esc(x.login)}</b></div><div><span>Parol</span><b>${esc(parol)}</b></div><div><span>Lavozim</span><b>${esc(rolNomi(x.rol))}</b></div></div>
     <textarea id="kredit-matn" class="vh" readonly>${esc(matn)}</textarea>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="kredit-matn">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
@@ -2652,7 +2670,7 @@ const AMALLAR = {
   "banner-yop": () => { UI.bannerYopildi = true; render(); },
   "men-menyu": () => {
     const m = men();
-    Modal.och(`<div class="profil-bosh"><span class="avatar">${esc(boshHarf(m.ism))}</span><div><h2>${esc(m.ism)}</h2><div class="muted sm">${ROL_NOMI[m.rol]} · ${esc(m.login || "")}</div></div></div>
+    Modal.och(`<div class="profil-bosh"><span class="avatar">${esc(boshHarf(m.ism))}</span><div><h2>${esc(m.ism)}</h2><div class="muted sm">${esc(rolNomi(m.rol))} · ${esc(m.login || "")}</div></div></div>
       <div class="forma">
         <button class="btn btn-ghost" data-act="parol-almashtir">Parolni almashtirish</button>
         <button class="btn btn-ghost" data-act="mavzu">${icon(Mavzu.qoronguMi() ? "sun" : "moon", 18)} ${Mavzu.qoronguMi() ? "Yorug‘ mavzu" : "Qorong‘i mavzu"}</button>
@@ -3514,10 +3532,10 @@ function renderQabulxona() {
   const tablar = oq ? [] : [["hammasi", "Barchasi"], ["tolashi", "To‘lov qilishi kerak"], ["otgan", "Muddati o‘tgan to‘lovlar"], ["xavf", "Yo‘qotish ehtimoli"]];
   return `<div class="qator-orasi">
       <div class="chiplar tab-chiplar">${tablar.map(([k, n]) => `<button class="chip" data-act="qb-tab" data-v="${k}" aria-pressed="${q.tab === k}">${n} <span class="son">${sanoq(k)}</span></button>`).join("")}</div>
-      ${oq ? "" : `<div class="amal-qator"><a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>
-        <button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button>
-        <button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Eksport</button>
-        <button class="btn btn-primary btn-sm" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button></div>`}
+      ${oq ? "" : `<div class="amal-qator">${mumkin("diqqat") ? `<a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>` : ""}
+        ${ruxsat("importExcel") ? `<button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button>` : ""}
+        ${ruxsat("eksport") ? `<button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Eksport</button>` : ""}
+        ${ruxsat("oquvchiQosh") ? `<button class="btn btn-primary btn-sm" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button>` : ""}</div>`}
     </div>
     <section class="card">
       <div class="asboblar" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-bottom:12px">
@@ -3567,7 +3585,7 @@ function nomdanJadval(nom) {
    16. KURSLAR, MAVSUMLAR, CHEGIRMALAR, FILIALLAR
    ===================================================================== */
 function renderKurslar() {
-  const qosh = direktorMi() || rol() === "admin" ? `<button class="btn btn-primary" data-act="kurs-yangi">${icon("plus", 18)} Kurs qo‘shish</button>` : "";
+  const qosh = ruxsat("kursGuruh") ? `<button class="btn btn-primary" data-act="kurs-yangi">${icon("plus", 18)} Kurs qo‘shish</button>` : "";
   if (!DB.kurslar.length) return boshHolat({ ic: "teacher", sarlavha: "Kurslar yaratilmagan", matn: `Kurs, masalan «Ingliz tili» yoki «Kompyuter savodxonligi». Bir kursda bir nechta ${T.guruh} bo‘ladi.`, tugma: qosh });
   const dan = sanaQosh(bugun(), -29), gacha = bugun();
   const l = DB.kurslar.slice().sort((a, b) => (a.holat === "yopilgan") - (b.holat === "yopilgan") || ismBoyicha(a, b)).map(k => ({ k, s: kursStat(k, dan, gacha) }));
@@ -3579,7 +3597,7 @@ function renderKurslar() {
         <div class="k"><b>${s.dav.foiz ?? "—"}${s.dav.foiz === null ? "" : "%"}</b><span>Davomat</span></div><div><b>${s.qoldi ?? "—"}${s.qoldi === null ? "" : "%"}</b><span>Saqlanish</span></div></div>
       <div class="iq-top"><span class="muted">Tushum (30 kun)</span><b>${pulS(s.tushum)}</b></div>
       <div class="kunlar">${s.gs.filter(g => g.holat !== "yopilgan").map(g => `<span class="pill primary">${esc(g.nomi)}</span>`).join("")}</div>
-      ${qosh ? `<div class="gk-pas"><div class="amal-qator" style="margin:0;gap:6px"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button><button class="btn btn-ghost btn-sm" data-act="import-kurs" data-id="${k.id}">${icon("upload", 16)} Excel’dan ${T.oquvchi}</button></div><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
+      ${qosh ? `<div class="gk-pas"><div class="amal-qator" style="margin:0;gap:6px"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button>${ruxsat("importExcel") ? `<button class="btn btn-ghost btn-sm" data-act="import-kurs" data-id="${k.id}">${icon("upload", 16)} Excel’dan ${T.oquvchi}</button>` : ""}</div><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
     </article>`).join("")}</div>
     ${kurssiz.length ? `<section class="card"><div class="card-h"><h2>Kursga biriktirilmagan ${T.guruhlar}</h2></div><div class="kunlar">${kurssiz.map(g => `<button class="chip" data-act="guruh-tahrir" data-id="${g.id}">${esc(g.nomi)}</button>`).join("")}</div></section>` : ""}`;
 }
@@ -4926,7 +4944,7 @@ document.addEventListener("change", e => {
    Excel importida qo‘shilganlarni bir bosishda belgilaydi.
    ===================================================================== */
 const qbTan = () => (UI.qb.tan = UI.qb.tan || {});
-const ommaviyMumkin = () => !oqituvchiMi() && (direktorMi() || rol() === "admin");
+const ommaviyMumkin = () => !oqituvchiMi() && (ruxsat("importExcel") || ruxsat("oquvchiOchir"));
 // Hozirgi ro‘yxatdagi belgilanganlar (filtrdan tashqaridagilar hisobga olinmaydi)
 const qbTanlanganlar = () => { const t = qbTan(); return qabulRoyxati().filter(o => t[o.id]); };
 
@@ -5087,6 +5105,168 @@ Object.assign(AMALLAR, {
   "bild-oqildi": el => { Bild.oqildi(el.dataset.id); render(); if (Bild.soni()) bildOyna(); else Modal.yop(); },
   "bild-hammasi": () => { Bild.hammasi(); render(); Modal.yop(); toast("Hammasi o‘qildi"); },
 });
+
+
+/* =====================================================================
+   19. LAVOZIMLAR, RUXSATLAR VA ISH VAQTI
+   Direktor lavozim yaratadi (Administrator, Ustoz, Kassir, ...) va har biriga:
+   — qaysi bo‘limlarni ko‘radi,
+   — qaysi amallarni bajara oladi (to‘lov qabul, davomat, oylikni ko‘rish...),
+   — tizimga qaysi kunlari, soat nechadan nechagacha kira oladi.
+   Lavozimlar DB.sozlamalar.lavozimlar da saqlanadi (bulut orqali hamma qurilmaga).
+   Direktor hamma narsani ko‘radi va cheklanmaydi.
+   ===================================================================== */
+const AMAL_NOMI = {
+  tolovQabul:   "To‘lov qabul qilish",
+  tolovOchir:   "To‘lovni o‘chirish va pul qaytarish",
+  moliyaKorish: "Tushum, qarzlar va hisobotlarni ko‘rish",
+  xarajat:      "Xarajat kiritish",
+  oylikTolash:  `${katta(T.oqituvchi)}larga oylik berish`,
+  oylikKorish:  "O‘z oyligini ko‘rish",
+  davomat:      "Davomat olish va darsni bekor qilish",
+  oquvchiQosh:  `${katta(T.oquvchi)} qo‘shish va tahrirlash`,
+  oquvchiOchir: `${katta(T.oquvchi)}ni o‘chirish`,
+  importExcel:  "Excel’dan yuklash va ommaviy amallar",
+  kursGuruh:    `Kurs va ${T.guruh} ochish, tahrirlash`,
+  eksport:      "Ma’lumotni Excel’ga yuklab olish",
+};
+// Amal tugmasi → kerakli ruxsat
+const AMAL_RUXSAT = {
+  tolovQabul: ["tolovga", "tolov-forma"],
+  tolovOchir: ["t-ochir"],
+  xarajat: ["xarajat-yangi", "xarajat-forma", "xarajat-ochir"],
+  oylikTolash: ["oylik-tola", "oylik-forma"],
+  davomat: ["dav-belgi", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
+  oquvchiQosh: ["oq-yangi", "oq-tahrir", "oquvchi-forma", "azolik-yangi", "azolik-tahrir", "azolik-ketdi", "azolik-forma", "lid-oquvchi"],
+  oquvchiOchir: ["oq-ochir", "om-ochir"],
+  importExcel: ["import", "import-kurs", "import-guruh", "import-tasdiq", "om-kochir", "om-kochir-ok", "om-chiqar", "om-oxirgi"],
+  kursGuruh: ["kurs-yangi", "kurs-tahrir", "kurs-forma", "kurs-ochir", "guruh-yangi", "guruh-tahrir", "guruh-forma", "guruh-holat", "guruh-ochir", "guruh-kursga"],
+  eksport: ["csv"],
+};
+const KUN_QISQA = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];   // getDay() tartibida
+const HAMMA_AMAL = Object.fromEntries(Object.keys(AMAL_NOMI).map(k => [k, true]));
+// Avvalgi qattiq lavozimlardan boshlang‘ich ruxsatlar
+const LAVOZIM_ASL = [
+  { id: "admin", nom: "Administrator", turi: "xodim", bolimlar: SOZLAMALAR.huquqlar.admin, amallar: { ...HAMMA_AMAL, tolovOchir: false, oylikTolash: false, oylikKorish: false, oquvchiOchir: false } },
+  { id: "menejer", nom: "Sotuv menejeri", turi: "xodim", bolimlar: SOZLAMALAR.huquqlar.menejer, amallar: { oquvchiQosh: true } },
+  { id: "kassir", nom: "Kassir", turi: "xodim", bolimlar: SOZLAMALAR.huquqlar.kassir, amallar: { tolovQabul: true, moliyaKorish: true, xarajat: true } },
+  { id: "oqituvchi", nom: katta(T.oqituvchi), turi: "oqituvchi", bolimlar: SOZLAMALAR.huquqlar.oqituvchi, amallar: { davomat: true, oylikKorish: true } },
+];
+const vaqtAsl = () => ({ yoqilgan: false, dan: "08:00", gacha: "20:00", kunlar: [1, 2, 3, 4, 5, 6] });
+function lavozimlar() {
+  const s = DB.sozlamalar;
+  if (!Array.isArray(s.lavozimlar) || !s.lavozimlar.length) return LAVOZIM_ASL.map(l => ({ ...l, bolimlar: [...l.bolimlar], amallar: { ...l.amallar }, vaqt: vaqtAsl() }));
+  return s.lavozimlar;
+}
+const lavozim = id => lavozimlar().find(l => l.id === id) || null;
+const rolNomi = id => (id === "direktor" ? "Direktor" : (lavozim(id) || {}).nom || ROL_NOMI[id] || "Xodim");
+const menLavozim = () => (direktorMi() ? null : lavozim(rol()));
+function ruxsat(k) {
+  if (!men()) return false;
+  if (direktorMi()) return true;
+  const l = menLavozim();
+  return !!(l && l.amallar && l.amallar[k]);
+}
+// Ish vaqti: { ok, matn }
+function ishVaqti(x = men()) {
+  if (!x || x.rol === "direktor") return { ok: true };
+  const l = lavozim(x.rol), v = l && l.vaqt;
+  if (!v || !v.yoqilgan) return { ok: true };
+  const d = new Date(), soat = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const kunOk = (v.kunlar || []).includes(d.getDay()), soatOk = soat >= v.dan && soat < v.gacha;
+  const kunlar = [1, 2, 3, 4, 5, 6, 0].filter(k => (v.kunlar || []).includes(k)).map(k => KUN_QISQA[k]).join(", ");
+  return { ok: kunOk && soatOk, matn: `${kunlar || "—"} · ${v.dan}–${v.gacha}` };
+}
+
+const qsa = s => Array.from(document.querySelectorAll(s));
+// Pastki menyu (telefon): ruxsat berilgan eng kerakli 4 bo‘lim + Menyu
+function pastkiMenyu() {
+  if (direktorMi()) return SOZLAMALAR.pastkiMenyu.direktor;
+  const l = menLavozim(), tartib = l && l.turi === "oqituvchi" ? ["bosh", "jadval", "davomat", "vazifalar", "oquvchilar"] : ["bosh", "oquvchilar", "davomat", "tolov", "lidlar", "qarzdorlar", "kassa", "jadval"];
+  return [...tartib.filter(mumkin).slice(0, 4), "menyu"];
+}
+
+// Amal tugmalari va formalar uchun himoya (tugma ko‘rinib qolsa ham bajarilmaydi)
+(() => {
+  const qoriqla = (obj, nom, k) => { const f = obj[nom]; if (typeof f !== "function") return; obj[nom] = function (...a) { if (!ruxsat(k)) { toast("Bu amal uchun ruxsatingiz yo‘q. Direktorga murojaat qiling.", "warn"); return; } return f.apply(this, a); }; };
+  Object.entries(AMAL_RUXSAT).forEach(([k, l]) => l.forEach(nom => { qoriqla(AMALLAR, nom, k); qoriqla(FORMALAR, nom, k); }));
+})();
+
+/* ---------- Sozlamalar → Lavozimlar ---------- */
+function lavozimlarKarta() {
+  if (!direktorMi()) return "";
+  const l = lavozimlar(), son = id => DB.xodimlar.filter(x => x.rol === id && x.faol !== false).length;
+  return `<section class="card forma"><div class="card-h" style="margin:0"><div><h2>Lavozimlar va ruxsatlar</h2><div class="muted sm">Kim nimani ko‘radi, nima qila oladi va qachon kira oladi</div></div>
+      <button class="btn btn-soft btn-sm" data-act="lav-yangi">${icon("plus", 16)} Lavozim</button></div>
+    <div class="royxat">${l.map(x => { const v = x.vaqt && x.vaqt.yoqilgan ? ishVaqti({ rol: x.id }).matn : "Istalgan vaqt";
+      const amal = Object.keys(AMAL_NOMI).filter(k => x.amallar && x.amallar[k]).length;
+      return `<div class="qator"><button class="qator-btn" data-act="lav-tahrir" data-id="${esc(x.id)}"><span class="avatar">${icon(x.turi === "oqituvchi" ? "teacher" : "user", 18)}</span>
+        <span class="q-mat"><span class="q-nom">${esc(x.nom)}</span><span class="q-sub">${son(x.id)} ta xodim · ${(x.bolimlar || []).filter(b => BOLIMLAR[b] && b !== "menyu").length} bo‘lim · ${amal} amal · ${esc(v)}</span></span>
+        ${icon("chevR", 18)}</button></div>`; }).join("")}</div></section>`;
+}
+function lavozimForma(id) {
+  const x = id ? lavozim(id) : { id: "", nom: "", turi: "xodim", bolimlar: ["bosh", "oquvchilar"], amallar: {}, vaqt: vaqtAsl() };
+  const v = { ...vaqtAsl(), ...(x.vaqt || {}) };
+  const guruhlar = [];
+  Object.entries(BOLIMLAR).forEach(([k, b]) => { if (!b.guruh || ["sozlamalar", "filiallar"].includes(k)) return; let g = guruhlar.find(y => y.n === b.guruh); if (!g) guruhlar.push(g = { n: b.guruh, l: [] }); g.l.push(k); });
+  const soatlar = Array.from({ length: 33 }, (_, i) => { const m = 360 + i * 30; return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`; });
+  Modal.och(`<form id="lav-forma" class="forma" data-id="${esc(x.id)}">
+    <h2 class="sheet-h">${id ? "Lavozimni tahrirlash" : "Yangi lavozim"}</h2>
+    <div class="ikki"><label class="maydon"><span>Nomi</span><input id="lav-nom" required value="${esc(x.nom)}" placeholder="Masalan: Administrator, Kassir" autocomplete="off"></label>
+      <label class="maydon"><span>Turi</span><select id="lav-turi"><option value="xodim" ${x.turi !== "oqituvchi" ? "selected" : ""}>Xodim — hamma ${T.guruhlar}</option><option value="oqituvchi" ${x.turi === "oqituvchi" ? "selected" : ""}>${katta(T.oqituvchi)} — faqat o‘z ${T.guruhlar}i</option></select></label></div>
+    <fieldset class="maydon lav-fs"><legend>Ko‘radigan bo‘limlari</legend>
+      ${guruhlar.map(g => `<div class="lav-guruh"><span class="muted sm">${g.n}</span><div class="lav-chk">${g.l.map(k => `<label class="toggle"><input type="checkbox" data-bolim="${k}" ${(x.bolimlar || []).includes(k) || k === "bosh" ? "checked" : ""} ${k === "bosh" ? "disabled" : ""}> ${BOLIMLAR[k].nom}</label>`).join("")}</div></div>`).join("")}</fieldset>
+    <fieldset class="maydon lav-fs"><legend>Bajara oladigan amallari</legend><div class="lav-chk">
+      ${Object.entries(AMAL_NOMI).map(([k, n]) => `<label class="toggle"><input type="checkbox" data-amal="${k}" ${x.amallar && x.amallar[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></fieldset>
+    <fieldset class="maydon lav-fs"><legend>Kirish vaqti</legend>
+      <label class="toggle"><input type="checkbox" id="lav-vaqt" ${v.yoqilgan ? "checked" : ""}> Faqat ish vaqtida kira olsin</label>
+      <div class="ikki"><label class="maydon"><span>Soat nechadan</span><select id="lav-dan">${soatlar.map(s => `<option ${s === v.dan ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        <label class="maydon"><span>Soat nechagacha</span><select id="lav-gacha">${soatlar.map(s => `<option ${s === v.gacha ? "selected" : ""}>${s}</option>`).join("")}</select></label></div>
+      <div class="kun-tanlov">${[1, 2, 3, 4, 5, 6, 0].map(k => `<label class="kun-chk"><input type="checkbox" data-kun="${k}" ${(v.kunlar || []).includes(k) ? "checked" : ""}><span>${KUN_QISQA[k]}</span></label>`).join("")}</div>
+      <p class="muted sm" style="margin:0">Belgilansa, bu lavozimdagi xodimlar boshqa vaqtda tizimga kira olmaydi.</p></fieldset>
+    <p class="xato" id="lav-xato" hidden></p>
+    <div class="sheet-actions">${id ? `<button type="button" class="btn btn-ghost btn-qizil-matn chap" data-act="lav-ochir" data-id="${esc(x.id)}">${icon("trash", 18)} O‘chirish</button>` : ""}
+      <button type="button" class="btn btn-ghost" data-act="modal-yop">Bekor qilish</button><button class="btn btn-primary">Saqlash</button></div></form>`, { keng: true });
+}
+function lavozimSaqla(l) { DB.sozlamalar.lavozimlar = l; Ombor.sozYoz(); }
+
+FORMALAR["lav-forma"] = f => {
+  const nom = ($("#lav-nom").value || "").trim(), id0 = f.dataset.id;
+  if (!nom) return xatoKorsat("#lav-xato", "Lavozim nomini yozing.");
+  const l = lavozimlar().map(x => ({ ...x }));
+  if (l.some(x => x.nom.toLowerCase() === nom.toLowerCase() && x.id !== id0) || nom.toLowerCase() === "direktor") return xatoKorsat("#lav-xato", "Bunday nomli lavozim bor.");
+  const v = { yoqilgan: $("#lav-vaqt").checked, dan: $("#lav-dan").value, gacha: $("#lav-gacha").value, kunlar: qsa("[data-kun]").filter(c => c.checked).map(c => +c.dataset.kun) };
+  if (v.yoqilgan && v.dan >= v.gacha) return xatoKorsat("#lav-xato", "Ish vaqti noto‘g‘ri: boshlanishi tugashidan oldin bo‘lsin.");
+  if (v.yoqilgan && !v.kunlar.length) return xatoKorsat("#lav-xato", "Kamida bitta ish kunini belgilang.");
+  const y = { id: id0 || "lv" + Date.now().toString(36), nom, turi: $("#lav-turi").value,
+    bolimlar: ["bosh", "menyu", ...qsa("[data-bolim]").filter(c => c.checked && c.dataset.bolim !== "bosh").map(c => c.dataset.bolim)],
+    amallar: Object.fromEntries(qsa("[data-amal]").map(c => [c.dataset.amal, c.checked])), vaqt: v };
+  const i = l.findIndex(x => x.id === y.id);
+  if (i >= 0) l[i] = y; else l.push(y);
+  lavozimSaqla(l); Modal.yop(); render(); toast(`«${nom}» saqlandi`);
+};
+Object.assign(AMALLAR, {
+  "lav-yangi": () => lavozimForma(""),
+  "lav-tahrir": el => lavozimForma(el.dataset.id),
+  "lav-ochir": async el => {
+    const id = el.dataset.id, n = DB.xodimlar.filter(x => x.rol === id).length;
+    if (n) return toast(`Bu lavozimda ${n} ta xodim bor. Avval ularni boshqa lavozimga o‘tkazing.`, "warn");
+    if (!(await tasdiq(`«${esc(rolNomi(id))}» lavozimi o‘chirilsinmi?`, { tugma: "O‘chirish", xavfli: true }))) return;
+    lavozimSaqla(lavozimlar().filter(x => x.id !== id)); render(); toast("Lavozim o‘chirildi");
+  },
+});
+
+// Ish vaqtidan tashqarida ekran
+function ishVaqtiEkran() {
+  if (Ilova.holat !== "ichida" || !men()) return "";
+  const v = ishVaqti();
+  if (v.ok) return "";
+  return `<div class="server-ekran"><div class="card forma" style="max-width:440px;margin:10vh auto;text-align:center">
+    <div class="bh-ic" style="margin:0 auto">${icon("lock", 28)}</div>
+    <h2 style="margin:0">Hozir ish vaqti emas</h2>
+    <p class="muted" style="margin:0">«${esc(rolNomi(rol()))}» lavozimi uchun kirish vaqti: <b>${esc(v.matn)}</b>. Shoshilinch bo‘lsa, direktorga murojaat qiling.</p>
+    <button class="btn btn-ghost" data-act="chiqish">${icon("logout", 18)} Chiqish</button></div></div>`;
+}
 
 
 /* =====================================================================

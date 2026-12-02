@@ -124,7 +124,7 @@ function xarajatForma() {
 
 /* ---------- 9.4 Sozlamalar ---------- */
 function renderSozlamalar() {
-  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
+  const tablar = [["markaz", "Markaz"], ["xodimlar", "Xodimlar"], ["lavozimlar", "Lavozimlar"], ["xonalar", "Xonalar"], ["litsenziya", "Obuna"], ["malumot", "Ma’lumotlar"]];
   let h = `<div class="chiplar" role="group" aria-label="Sozlamalar bo‘limi">${tablar.map(([k, n]) => `<button class="chip" data-act="soz-tab" data-v="${k}" aria-pressed="${UI.sozTab === k}">${n}</button>`).join("")}</div>`;
   const t = UI.sozTab, mv = Mavzu.ol();
   if (t === "markaz") return h + `<div class="ikki-ustun">
@@ -154,10 +154,11 @@ function renderSozlamalar() {
         <details><summary><b>iPhone’da ishlaydimi?</b></summary><p class="muted" style="margin:8px 0 0">SMS yuboradigan telefon Android bo‘lishi kerak. CRM’ni esa istalgan qurilmadan, jumladan iPhone’dan boshqarasiz.</p></details></section>`;
   }
 
+  if (t === "lavozimlar") return h + lavozimlarKarta();
   if (t === "xodimlar") return h + bolimBosh("Har bir xodim o‘z logini va 8 xonali paroli bilan kiradi. Login avtomatik tuziladi, parolni siz berasiz. Lavozimiga qarab faqat ruxsat berilgan bo‘limlarni ko‘radi.", `<button class="btn btn-primary" data-act="xodim-yangi">${icon("plus", 18)} Xodim qo‘shish</button>`) + `
     <section class="card"><div class="royxat">${DB.xodimlar.slice().sort(ismBoyicha).map(x => `<div class="qator"><button class="qator-btn" data-act="xodim-tahrir" data-id="${x.id}">
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
-      <span class="q-sub"><b>${esc(x.login || "")}</b> · ${ROL_NOMI[x.rol]}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
+      <span class="q-sub"><b>${esc(x.login || "")}</b> · ${esc(rolNomi(x.rol))}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
       ${x.faol === false ? `<span class="pill">O‘chirilgan</span>` : `<span class="pill ok">Faol</span>`}</button></div>`).join("")}</div></section>
     <section class="card"><div class="card-h"><h2>Lavozimlar nimani ko‘radi</h2></div><table class="mini-jadval"><tbody>
       <tr><td><b>Direktor</b></td><td>Hamma bo‘limlar, foyda, oyliklar, xodimlar, sozlamalar, o‘chirish</td></tr>
@@ -205,7 +206,7 @@ function xodimForma(x) {
     <h2 class="sheet-h">${yangi ? "Yangi xodim" : esc(x.ism)}</h2>
     <label class="maydon"><span>Ism familiya *</span><input id="xd-ism" value="${esc(x.ism)}" autocomplete="off" autofocus></label>
     <label class="maydon"><span>Login (avtomatik tuziladi, o‘zgartirish mumkin)</span><input id="xd-login" value="${esc(x.login || "")}" autocapitalize="none" spellcheck="false" autocomplete="off" data-qolda="${x.login ? "1" : ""}"></label>
-    <label class="maydon"><span>Lavozim</span><select id="xd-rol">${Object.entries(ROL_NOMI).map(([k, n]) => `<option value="${k}" ${x.rol === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <label class="maydon"><span>Lavozim</span><select id="xd-rol">${[["direktor", "Direktor"], ...lavozimlar().map(l => [l.id, l.nom])].map(([k, n]) => `<option value="${esc(k)}" ${x.rol === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     <label class="maydon" id="xd-oqit-joy" ${x.rol === "oqituvchi" ? "" : "hidden"}><span>Qaysi ${T.oqituvchi}</span><select id="xd-oqit">${oqituvchiOptions(x.oqituvchiId)}</select></label>
     ${DB.filiallar.length ? `<label class="maydon"><span>Filial (bo‘sh — barcha filiallar)</span><select id="xd-filial"><option value="">Barcha filiallar</option>${DB.filiallar.map(f => `<option value="${f.id}" ${f.id === x.filialId ? "selected" : ""}>${esc(f.nomi)}</option>`).join("")}</select></label>` : ""}
     ${parolMaydon("xd-pin", `Parol (8 xonali raqam)${yangi ? " *" : " — bo‘sh qoldirsangiz o‘zgarmaydi"}`, { yangi: true, yaratish: true })}
@@ -216,9 +217,9 @@ function xodimForma(x) {
 }
 // Xodimga beriladigan login va parol
 function kreditOyna(x, parol) {
-  const matn = `${markazNomi()}\nDastur: ${SOZLAMALAR.dasturNomi}\nLogin: ${x.login}\nParol: ${parol}\nLavozim: ${ROL_NOMI[x.rol]}`;
+  const matn = `${markazNomi()}\nDastur: ${SOZLAMALAR.dasturNomi}\nLogin: ${x.login}\nParol: ${parol}\nLavozim: ${rolNomi(x.rol)}`;
   Modal.och(`<h2 class="sheet-h">Xodimga bering</h2><p class="sheet-p">${esc(x.ism)} shu login va parol bilan kiradi. Parol boshqa ko‘rsatilmaydi.</p>
-    <div class="kredit"><div><span>Login</span><b>${esc(x.login)}</b></div><div><span>Parol</span><b>${esc(parol)}</b></div><div><span>Lavozim</span><b>${ROL_NOMI[x.rol]}</b></div></div>
+    <div class="kredit"><div><span>Login</span><b>${esc(x.login)}</b></div><div><span>Parol</span><b>${esc(parol)}</b></div><div><span>Lavozim</span><b>${esc(rolNomi(x.rol))}</b></div></div>
     <textarea id="kredit-matn" class="vh" readonly>${esc(matn)}</textarea>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="kredit-matn">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
