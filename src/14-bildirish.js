@@ -50,6 +50,10 @@ function bildYigish() {
   if (x) Bild.qosh({ id: "srv:" + qisqaXesh(x), sarlavha: "Sotuvchidan xabar", matn: x, ic: "message" });
   if (mumkin("lidlar")) LD().filter(l => l.manba === "Telegram bot" && l.holat === "yangi" && l.yaratildi > Date.now() - 3 * 864e5).slice(-3)
     .forEach(l => Bild.qosh({ id: "lid:" + l.id, sarlavha: "Botdan yangi ariza", matn: `${l.ism} · ${l.tel}${l.qiziqish ? " · " + l.qiziqish : ""}`, ic: "funnel", act: "bild-lid", tugma: "Lidlarga o‘tish" }));
+  // Sotuvchi admin paneldan yordam uchun kirgan bo‘lsa — direktorga
+  const yt = (DB.sozlamalar.yordamTarix || []).slice(-1)[0];
+  if (yt && direktorMi() && !(typeof Yordam !== "undefined" && Yordam.faol) && yt.vaqt > Date.now() - 7 * 864e5)
+    Bild.qosh({ id: "yordam:" + yt.vaqt, sarlavha: "Sotuvchi tizimga kirdi", matn: `${bildVaqt(yt.vaqt)} — sotuvchi yordam uchun markazingiz tizimiga direktor sifatida kirdi.`, ic: "lock" });
   if (direktorMi()) {
     const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: ${SOZLAMALAR.sotuvchi.tel}` : "."}`;
     if (L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun)

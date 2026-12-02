@@ -924,7 +924,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.15.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.16.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -4036,7 +4036,17 @@ const Server = {
     Ombor.sozYoz();
   },
   stat() {
-    return { oquvchilar: DB.oquvchilar.filter(oquvchiFaol).length, guruhlar: DB.guruhlar.filter(g => g.holat !== "yopilgan").length, xodimlar: DB.xodimlar.length, versiya: SOZLAMALAR.versiya };
+    const s = { oquvchilar: DB.oquvchilar.filter(oquvchiFaol).length, guruhlar: DB.guruhlar.filter(g => g.holat !== "yopilgan").length, xodimlar: DB.xodimlar.length, versiya: SOZLAMALAR.versiya };
+    // Sotuvchi admin paneli uchun qisqa ko‘rsatkichlar (ism-familiya yo‘q, faqat raqamlar)
+    try {
+      const oy = joriyOy(), q = DB.oquvchilar.filter(oquvchiFaol).map(o => hisobHolati(o).qarz || 0).filter(x => x > 0);
+      const oyda = (l, f) => sum(l.filter(t => (t.sana || "").startsWith(oy)), f);
+      let k = 0, j = 0; const dan = sanaQosh(bugun(), -30);
+      Object.entries(DB.davomat).forEach(([kk, v]) => { if (kk.slice(-10) < dan) return; Object.values(v).forEach(x => { if (x === "sababli") return; j++; if (x === "keldi" || x === "kechikdi") k++; }); });
+      Object.assign(s, { qarz: Math.round(sum(q, x => x)), qarzdor: q.length, oyTushum: oyda(DB.tolovlar, t => (t.qaytarish ? -1 : 1) * (+t.summa || 0)), oyXarajat: oyda(DB.xarajatlar, x => +x.summa || 0),
+        dav: j ? Math.round(k * 100 / j) : null, lidOy: DB.lidlar.filter(l => l.yaratildi && sanaStr(new Date(l.yaratildi)).startsWith(oy)).length });
+    } catch (e) {}
+    return s;
   },
   async tekshir() {
     const oldin = this.holat + "|" + JSON.stringify(DB.litsenziya);
@@ -5178,6 +5188,10 @@ function bildYigish() {
   if (x) Bild.qosh({ id: "srv:" + qisqaXesh(x), sarlavha: "Sotuvchidan xabar", matn: x, ic: "message" });
   if (mumkin("lidlar")) LD().filter(l => l.manba === "Telegram bot" && l.holat === "yangi" && l.yaratildi > Date.now() - 3 * 864e5).slice(-3)
     .forEach(l => Bild.qosh({ id: "lid:" + l.id, sarlavha: "Botdan yangi ariza", matn: `${l.ism} · ${l.tel}${l.qiziqish ? " · " + l.qiziqish : ""}`, ic: "funnel", act: "bild-lid", tugma: "Lidlarga o‘tish" }));
+  // Sotuvchi admin paneldan yordam uchun kirgan bo‘lsa — direktorga
+  const yt = (DB.sozlamalar.yordamTarix || []).slice(-1)[0];
+  if (yt && direktorMi() && !(typeof Yordam !== "undefined" && Yordam.faol) && yt.vaqt > Date.now() - 7 * 864e5)
+    Bild.qosh({ id: "yordam:" + yt.vaqt, sarlavha: "Sotuvchi tizimga kirdi", matn: `${bildVaqt(yt.vaqt)} — sotuvchi yordam uchun markazingiz tizimiga direktor sifatida kirdi.`, ic: "lock" });
   if (direktorMi()) {
     const aloqa = DB.litsenziya.tolovYoqilgan ? "Davom ettirish uchun tarif tanlab to‘lang." : `Davom ettirish uchun sotuvchiga murojaat qiling${SOZLAMALAR.sotuvchi.tel ? `: ${SOZLAMALAR.sotuvchi.tel}` : "."}`;
     if (L.tur === "sinov" && L.qoldi !== null && L.qoldi <= SOZLAMALAR.sinovKun)
@@ -6195,6 +6209,82 @@ Object.assign(AMALLAR, {
   },
 });
 
+/* =====================================================================
+   22. YORDAM REJIMI — sotuvchi admin paneldan «Direktor bo‘lib kirish»
+   Admin panel bir martalik havola beradi: ?yordam=KOD (10 daqiqa).
+   Bu tabda ma’lumot alohida joyda saqlanadi (sotuvchining o‘z
+   markazi bilan aralashmaydi), tab yopilsa yoki «Chiqish» bosilsa tozalanadi.
+   Markaz direktoriga 🔔 orqali «Sotuvchi tizimga kirdi» xabari boradi.
+   ===================================================================== */
+const Yordam = {
+  kod: (() => { try { return new URLSearchParams(location.search).get("yordam") || ""; } catch (e) { return ""; } })(),
+  faol: false,
+  PREFIKS: "yordam-",
+};
+try { Yordam.faol = !!Yordam.kod || sessionStorage.getItem("oquv-yordam") === "1"; } catch (e) { Yordam.faol = !!Yordam.kod; }
+// Yordam tabida hamma mahalliy kalitlar alohida nom ostida
+if (Yordam.faol) {
+  const o = Mahalliy.ol.bind(Mahalliy), q = Mahalliy.qoy.bind(Mahalliy), c = Mahalliy.ochir.bind(Mahalliy);
+  Mahalliy.ol = (k, z) => o(Yordam.PREFIKS + k, z);
+  Mahalliy.qoy = (k, v) => q(Yordam.PREFIKS + k, v);
+  Mahalliy.ochir = k => c(Yordam.PREFIKS + k);
+  try { sessionStorage.setItem("oquv-yordam", "1"); } catch (e) {}
+}
+Yordam.tozala = () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith(Yordam.PREFIKS)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { sessionStorage.removeItem("oquv-yordam"); } catch (e) {}
+};
+Yordam.boshla = async () => {
+  if (!Yordam.kod) return;
+  try { history.replaceState({ d: 0 }, "", location.pathname + "#bosh"); } catch (e) {}
+  $("#main").innerHTML = `<div class="kirish"><div class="kirish-bosh"><div class="logo katta">${icon("lock", 28)}</div><h1>Yordam rejimi</h1><p>Markaz ma’lumotlari yuklanmoqda…</p></div></div>`;
+  let j;
+  try { j = await Server.sorov("yordam_kirish", { kod: Yordam.kod }); } catch (e) { j = { ok: false, xato: "Serverga ulanib bo‘lmadi: " + e.message }; }
+  if (!j.ok) {
+    Yordam.tozala();
+    $("#main").innerHTML = `<div class="kirish"><div class="kirish-bosh"><div class="logo katta xavf">${icon("alert", 28)}</div><h1>Kirib bo‘lmadi</h1><p>${esc(j.xato || "Xato")}</p></div></div>`;
+    return;
+  }
+  const db = boshDB();
+  Sinx.qolla(j.ozg, db);
+  db.litsenziya = { ...db.litsenziya, royxat: j.royxat || bugun(), sinovTugash: j.sinovTugash || "", tugash: j.tugash || "", markazId: j.id, token: j.token, holat: j.holat || "faol",
+    xabar: "", tarif: j.tarif || "", tekshirildi: Date.now(), tolovYoqilgan: !!j.tolovYoqilgan, kutilayotgan: 0, ...(j.tariflar ? { tariflar: j.tariflar } : {}), ...(j.oylar ? { oylar: j.oylar } : {}) };
+  Sinx.jim = true;
+  try { await Ombor.almashtir(db); } finally { Sinx.jim = false; }
+  Sinx.h = { s: j.s, navbat: {}, soz: JSON.stringify(DB.sozlamalar), sh: JSON.stringify(DB.shablonlar), toliq: "" }; Sinx.saqla();
+  Server.bugun = j.bugun || ""; Server.holat = "ok";
+  // Markaz direktoriga ko‘rinadigan iz: «Sotuvchi tizimga kirdi»
+  DB.sozlamalar.yordamTarix = [...(DB.sozlamalar.yordamTarix || []), { vaqt: Date.now() }].slice(-20);
+  Ombor.sozYoz();
+  Sessiya.qoy(j.xodimId); UI.bolim = "bosh"; Ilova.holat = "ichida";
+  render(); toast(`«${markazNomi()}» tizimiga direktor sifatida kirdingiz`);
+};
+
+// Tepada doimiy eslatma
+(() => {
+  const asl = renderBanner;
+  renderBanner = function () {
+    const h = asl.apply(this, arguments);
+    if (!Yordam.faol || Ilova.holat !== "ichida") return h;
+    return `<div class="banner yordam-banner" role="status">${icon("lock")}<div class="b-mat"><b>Yordam rejimi.</b> Siz «${esc(markazNomi())}» tizimida direktor sifatida ishlayapsiz. O‘zgarishlar markazga darhol yetadi.</div>
+      <button class="btn btn-sm btn-primary" data-act="yordam-chiq">${icon("logout", 18)} Yakunlash</button></div>` + h;
+  };
+})();
+Object.assign(AMALLAR, {
+  "yordam-chiq": async () => {
+    toast("O‘zgarishlar yuborilmoqda…");
+    try { if (Sinx.kutmoqda()) await Sinx.yubor(); } catch (e) {}
+    if (Sinx.kutmoqda()) return toast("Internet yo‘q: o‘zgarishlar hali yuborilmadi. Ulanib, qayta bosing.", "warn");
+    Yordam.tozala(); Sessiya.xodimId = ""; Ilova.holat = "kirish";
+    document.body.classList.add("kirish-rejim");
+    $("#top").innerHTML = ""; $("#yon").innerHTML = ""; $("#pastki").innerHTML = "";
+    $("#main").innerHTML = `<div class="kirish"><div class="kirish-bosh"><div class="logo katta">${icon("check2", 28)}</div><h1>Yordam yakunlandi</h1><p>Barcha o‘zgarishlar markazga yuborildi. Bu tabni yopishingiz mumkin.</p></div></div>`;
+    try { window.close(); } catch (e) {}
+  },
+});
+// Yordam rejimida oddiy «Chiqish» ham yakunlash
+(() => { const c = AMALLAR.chiqish; AMALLAR.chiqish = (...a) => (Yordam.faol ? AMALLAR["yordam-chiq"]() : c(...a)); })();
+
 
 /* =====================================================================
    11. DEMO MA’LUMOTLAR (bugungi sanaga nisbatan yaratiladi)
@@ -6361,6 +6451,7 @@ async function demoDB() {
   Ilova.maLumotTayyor();
   Server.boshla();
   Sinx.boshla();
+  if (Yordam.kod) Yordam.boshla();
   // Sotuvchi taqdimoti uchun: fayl manzili oxiriga #demo qo‘shib ochilsa, namunaviy markaz yuklanadi
   if (location.hash === "#demo") { try { history.replaceState(null, "", "#bosh"); } catch (e) {} AMALLAR.demo(); }
 })();
