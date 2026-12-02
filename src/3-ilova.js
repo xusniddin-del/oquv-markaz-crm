@@ -143,7 +143,12 @@ function renderBanner() {
   if (Ombor.xato) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi to‘ldi — oxirgi o‘zgarishlar saqlanmayapti.</b> Sahifani yopmang: darhol zaxira oling va sotuvchiga murojaat qiling.</div>
     <button class="btn btn-sm btn-primary" data-act="zaxira">${icon("download", 18)} Zaxira olish</button></div>`;
   if (!Mahalliy.ishlaydi) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi ishlamayapti.</b> Ma’lumotlar sahifa yopilganda o‘chadi. Ishni tugatgach albatta zaxira oling.</div></div>`;
-  if (direktorMi() && !UI.bannerYopildi && (OQ().length || GR().length)) {
+  // Bulutda saqlanayotgan markazda «zaxira oling» o‘rniga faqat yuborilmay qolgan o‘zgarishlar haqida ogohlantiriladi
+  const bulut = typeof Sinx !== "undefined" && Sinx.faol();
+  if (bulut && Sinx.kutmoqda() && Sinx.holat === "xato" && Sinx.xatolar >= 3)
+    h += `<div class="banner" role="status">${icon("alert")}<div class="b-mat"><b>${Sinx.kutmoqda()} ta o‘zgarish serverga yuborilmadi.</b> Internetni tekshiring — ulanganda o‘zi yuboriladi. Sahifani yopmang.</div>
+      <button class="btn btn-sm btn-primary" data-act="sinx-hozir">${icon("refresh", 18)} Qayta urinish</button></div>`;
+  if (!bulut && direktorMi() && !UI.bannerYopildi && (OQ().length || GR().length)) {
     const z = DB.meta.oxirgiZaxira, kun = z ? kunFarqi(z, bugun()) : null;
     if (kun === null || kun >= SOZLAMALAR.zaxiraEslatmaKun)
       h += `<div class="banner" role="status">${icon("alert")}<div class="b-mat"><b>Zaxira oling.</b> Ma’lumotlar faqat shu brauzerda turibdi. Oxirgi zaxira: ${kun === null ? "hali olinmagan" : `${kun} kun oldin`}.</div>

@@ -1,5 +1,10 @@
 # Versiyalar tarixi
 
+## 1.6.1 — 2026-12-02
+
+- Bulutda saqlanayotgan markazda «Zaxira oling. Ma’lumotlar faqat shu brauzerda turibdi» degan eskirgan ogohlantirish chiqmaydi. O‘rniga faqat o‘zgarishlar uzoq vaqt serverga yuborilmay qolsa ogohlantiriladi.
+- Excel import: «F.I.Sh» (Familiya Ism Sharif) sarlavhasi taniladi; sarlavha so‘zi yoki «t/r» o‘quvchi bo‘lib qo‘shilmaydi.
+
 ## 1.6.0 — 2026-12-02
 
 Excel’dan o‘quvchi yuklash.
