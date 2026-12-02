@@ -820,6 +820,10 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .chek-bekor .q-nom, .chek-bekor .q-mat + b { text-decoration: line-through; opacity: .6; }
 .chek.chek-bekor { opacity: .85; }
 .ch-bekor { text-align: center; color: #dc2626; font-weight: 800; letter-spacing: .04em; border: 2px dashed #dc2626; border-radius: 8px; padding: 6px; margin: 6px 0; }
+
+.chek-tarix { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.3); display: grid; gap: 2px; }
+.bild-tab { display: flex; gap: 6px; margin: 4px 0 10px; }
+.bild-qator.oqilgan { opacity: .75; }
 </style>
 </head>
 <body>
@@ -844,7 +848,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.12.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.13.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -2221,9 +2225,10 @@ function renderTolov() {
         ${ruxsat("tolovOchir") ? `<label class="toggle"><input type="checkbox" id="t-qaytarish" ${f.qaytarish ? "checked" : ""}> Pulni qaytarish (o‘quvchiga qaytarib berildi)</label>` : ""}
         <p class="xato" id="t-xato" hidden></p>
         <button type="submit" class="btn btn-primary btn-blok">${icon("check2", 20)} To‘lovni saqlash</button>
+        <p class="muted sm" style="margin:0;text-align:center">${icon("receipt", 14)} Saqlangach chek avtomatik chiqadi.${direktorMi() ? "" : " Saqlangan to‘lovni faqat direktor o‘zgartira oladi."}</p>
       </form></section>
     <section class="card"><div class="card-h"><h2>To‘lov tarixi</h2>
-      <label><span class="vh">Oy</span><select id="t-tarix-oy" style="min-height:40px;padding:6px 10px"><option value="">Barcha oylar</option>${tarixOylar.map(m => `<option value="${m}" ${m === UI.tolovOy ? "selected" : ""}>${oyNomi(m)}</option>`).join("")}</select></label></div>
+      <div class="amal-qator" style="margin:0;align-items:center">${mumkin("cheklar") ? `<button class="btn btn-ghost btn-sm" data-act="bolim-ot" data-v="cheklar">${icon("receipt", 16)} Cheklar</button>` : ""}<label><span class="vh">Oy</span><select id="t-tarix-oy" style="min-height:40px;padding:6px 10px"><option value="">Barcha oylar</option>${tarixOylar.map(m => `<option value="${m}" ${m === UI.tolovOy ? "selected" : ""}>${oyNomi(m)}</option>`).join("")}</select></label></div></div>
       <div id="t-tarix">${tolovTarixi()}</div></section></div>`;
 }
 function tolovGuruhVariant() {
@@ -2264,7 +2269,7 @@ function tolovTarixi() {
         <span class="q-mat"><span class="q-nom">${esc(o ? o.ism : "O‘chirilgan")}</span>
           <span class="q-sub">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}${x ? ` · ${esc(x.ism.split(" ")[0])}` : ""}${t.izoh ? ` · ${esc(t.izoh)}` : ""}</span></span>
         <span class="q-ong"><b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b><span class="pill ${t.qaytarish ? "bad" : ""}">${t.qaytarish ? "Qaytarildi" : esc(t.usul)}</span></span></button>
-        ${ruxsat("tolovOchir") ? `<button class="icon-btn tekis" data-act="t-ochir" data-id="${t.id}" aria-label="To‘lovni o‘chirish">${icon("trash", 18)}</button>` : ""}</div>`;
+        <button class="icon-btn tekis" data-act="chek" data-id="${t.id}" aria-label="Chekni ko‘rish">${icon("receipt", 18)}</button></div>`;
     }).join("")}</div>`;
 }
 function chekOch(tid) {
@@ -2285,6 +2290,10 @@ function chekOch(tid) {
       ${x ? `<div class="ch-q"><span>Qabul qildi</span><b>${esc(x.ism)}</b></div>` : ""}
       ${h ? `<div class="ch-q"><span>Joriy balans</span><b class="${h.qarz ? "qizil" : "yashil"}">${h.qarz ? "Qarz " + pulS(h.qarz) : pulS(h.ortiqcha)}</b></div>` : ""}
     </div>
+    ${tolovTarixBlok(t)}
+    ${direktorMi() ? `<div class="amal-qator" style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-act="t-tahrir" data-id="${t.id}">${icon("edit", 16)} Tahrirlash</button>
+      <button class="btn btn-ghost btn-sm btn-qizil-matn" data-act="t-ochir" data-id="${t.id}">${icon("trash", 16)} O‘chirish</button></div>`
+      : `<p class="muted sm" style="margin:10px 0 0">${icon("lock", 14)} To‘lov saqlangan. Xato bo‘lsa, faqat direktor o‘zgartira oladi.</p>`}
     <label class="vh" for="chek-matn">Xabar matni</label>
     <textarea id="chek-matn" rows="3" style="margin-top:12px" data-xabar="chek">${esc(matn)}</textarea>
     <div class="sheet-actions">
@@ -2815,7 +2824,7 @@ const AMALLAR = {
     const t = DB.tolovlar.find(x => x.id === el.dataset.id); if (!t) return;
     const o = oquvchi(t.oquvchiId);
     if (!(await tasdiq(`${esc(o ? o.ism : "")}ning ${pulS(t.summa)} to‘lovi (${sanaMatn(t.sana)}) o‘chirilsinmi?`, { tugma: "O‘chirish", xavfli: true, sarlavha: "To‘lovni o‘chirish" }))) return;
-    Ombor.ochir("tolovlar", t.id); render(); toast("To‘lov o‘chirildi");
+    Ombor.ochir("tolovlar", t.id); Modal.yop(); render(); toast("To‘lov o‘chirildi. Cheki «Bekor qilingan» bo‘lib saqlanadi.");
   },
 
   // Qarzdorlar, xabarlar
@@ -5063,33 +5072,44 @@ Object.assign(AMALLAR, {
 /* =====================================================================
    18. BILDIRISHNOMALAR (🔔)
    Sotuvchidan xabar, sinov va obuna eslatmalari ekranni egallamaydi —
-   qo‘ng‘iroqchaga tushadi. «O‘qildi» bosilsa o‘chadi. Eng ko‘pi 5 ta:
-   yangisi kelsa, eng eskisi chiqib ketadi. Har xodimga alohida.
+   qo‘ng‘iroqchaga tushadi. Yangilar eng ko‘pi 5 ta: 6-chisi kelsa, eng eskisi
+   «O‘qilganlar»ga o‘tadi. «O‘qildi» bosilgani ham shu yerga tushadi va
+   o‘chirilmaydi (oxirgi 100 tasi). Har xodimga alohida.
    ===================================================================== */
-const BILD_MAX = 5;
+const BILD_MAX = 5, BILD_ARXIV = 100;
 const Bild = {
   kalit: () => `${SOZLAMALAR.omborKaliti}-bild-${DB.litsenziya.markazId || "m"}-${(men() || {}).id || "x"}`,
-  ol() { try { const d = JSON.parse(Mahalliy.ol(this.kalit()) || "{}"); return { l: Array.isArray(d.l) ? d.l : [], oqilgan: Array.isArray(d.oqilgan) ? d.oqilgan : [] }; } catch (e) { return { l: [], oqilgan: [] }; } },
-  saqla(d) { Mahalliy.qoy(this.kalit(), JSON.stringify(d)); },
+  // l — yangi (o‘qilmagan, eng ko‘pi 5); arxiv — o‘qilganlar (eng ko‘pi 100); idlar — ko‘rilgan idlar (qayta chiqmasin)
+  ol() {
+    let d; try { d = JSON.parse(Mahalliy.ol(this.kalit()) || "{}"); } catch (e) { d = {}; }
+    const l = Array.isArray(d.l) ? d.l : [], arxiv = Array.isArray(d.arxiv) ? d.arxiv : [];
+    const idlar = Array.isArray(d.idlar) ? d.idlar : (Array.isArray(d.oqilgan) ? d.oqilgan.filter(x => typeof x === "string") : []);
+    return { l, arxiv, idlar };
+  },
+  saqla(d) { Mahalliy.qoy(this.kalit(), JSON.stringify({ l: d.l, arxiv: d.arxiv.slice(0, BILD_ARXIV), idlar: d.idlar.slice(0, 400) })); },
   royxat() { return this.ol().l; },
+  arxiv() { return this.ol().arxiv; },
   soni() { return this.ol().l.length; },
-  // Bir xil id ikki marta qo‘shilmaydi; o‘qilgani qayta chiqmaydi
+  arxivga(d, x) { d.arxiv = [{ ...x, oqildi: Date.now() }, ...d.arxiv.filter(y => y.id !== x.id)].slice(0, BILD_ARXIV); },
+  // Bir xil id ikki marta qo‘shilmaydi
   qosh(x) {
     const d = this.ol();
-    if (d.l.some(y => y.id === x.id) || d.oqilgan.includes(x.id)) return false;
+    if (d.l.some(y => y.id === x.id) || d.idlar.includes(x.id)) return false;
     d.l.unshift({ vaqt: Date.now(), ...x });
-    // 5 tadan oshgani chiqib ketadi va qayta qo‘shilmaydi
-    d.l.slice(BILD_MAX).forEach(y => { d.oqilgan = [y.id, ...d.oqilgan.filter(z => z !== y.id)].slice(0, 40); });
+    d.idlar = [x.id, ...d.idlar];
+    // 6-chi kelsa, eng eski yangi xabar «O‘qilganlar»ga o‘tadi — yo‘qolmaydi
+    d.l.slice(BILD_MAX).reverse().forEach(y => this.arxivga(d, y));
     d.l = d.l.slice(0, BILD_MAX);
     this.saqla(d); return true;
   },
   oqildi(id) {
-    const d = this.ol();
+    const d = this.ol(), x = d.l.find(y => y.id === id);
+    if (!x) return;
     d.l = d.l.filter(y => y.id !== id);
-    d.oqilgan = [id, ...d.oqilgan.filter(y => y !== id)].slice(0, 40);
+    this.arxivga(d, x);
     this.saqla(d);
   },
-  hammasi() { this.ol().l.forEach(x => this.oqildi(x.id)); },
+  hammasi() { const d = this.ol(); d.l.slice().reverse().forEach(x => this.arxivga(d, x)); d.l = []; this.saqla(d); },
 };
 const qisqaXesh = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 
@@ -5114,26 +5134,35 @@ function bildTugma() {
   return `<button class="icon-btn bild-btn" data-act="bild-och" aria-label="Bildirishnomalar${n ? `: ${n} ta yangi` : ""}">${icon("bell", 20)}${n ? `<span class="bild-son">${n}</span>` : ""}</button>`;
 }
 
-function bildOyna() {
-  const l = Bild.royxat();
-  Modal.och(`<div id="bild-oyna"><div class="qator-orasi" style="margin-bottom:6px"><h2 class="sheet-h" style="margin:0">Bildirishnomalar</h2>
-      ${l.length > 1 ? `<button class="btn btn-ghost btn-sm" data-act="bild-hammasi">${icon("check2", 16)} Hammasi o‘qildi</button>` : ""}</div>
-    ${l.length ? `<div class="bild-royxat">${l.map(x => `<div class="bild-qator">
+function bildOyna(tab = UI.bildTab || "yangi") {
+  UI.bildTab = tab;
+  const l = Bild.royxat(), ar = Bild.arxiv(), yangi = tab === "yangi";
+  const qator = (x, oqilgan) => `<div class="bild-qator ${oqilgan ? "oqilgan" : ""}">
         <span class="bild-ic">${icon(x.ic || "message", 20)}</span>
         <div class="bild-mat"><b>${esc(x.sarlavha)}</b><div>${esc(x.matn)}</div><span class="muted sm">${bildVaqt(x.vaqt)}</span>
           ${x.act ? `<div><button class="btn btn-soft btn-sm" data-act="${x.act}" style="margin-top:6px">${esc(x.tugma || "Ochish")}</button></div>` : ""}</div>
-        <button class="btn btn-ghost btn-sm" data-act="bild-oqildi" data-id="${esc(x.id)}">${icon("check2", 16)} O‘qildi</button></div>`).join("")}</div>
-      <p class="muted sm" style="margin:10px 0 0">Eng ko‘pi ${BILD_MAX} ta saqlanadi — yangisi kelsa, eng eskisi o‘chadi.</p>`
-    : `<div class="bosh-holat" style="padding:24px 0"><div class="bh-ic">${icon("bell", 28)}</div><h3>Yangi bildirishnoma yo‘q</h3></div>`}
+        ${oqilgan ? "" : `<button class="btn btn-ghost btn-sm" data-act="bild-oqildi" data-id="${esc(x.id)}">${icon("check2", 16)} O‘qildi</button>`}</div>`;
+  const ichi = yangi
+    ? (l.length ? `<div class="bild-royxat">${l.map(x => qator(x, false)).join("")}</div>`
+      : `<div class="bosh-holat" style="padding:24px 0"><div class="bh-ic">${icon("bell", 28)}</div><h3>Yangi bildirishnoma yo‘q</h3></div>`)
+    : (ar.length ? `<div class="bild-royxat">${ar.map(x => qator(x, true)).join("")}</div>`
+      : `<div class="bosh-holat" style="padding:24px 0"><div class="bh-ic">${icon("check2", 28)}</div><h3>O‘qilgan xabar hali yo‘q</h3></div>`);
+  Modal.och(`<div id="bild-oyna"><div class="qator-orasi" style="margin-bottom:6px"><h2 class="sheet-h" style="margin:0">Bildirishnomalar</h2>
+      ${yangi && l.length > 1 ? `<button class="btn btn-ghost btn-sm" data-act="bild-hammasi">${icon("check2", 16)} Hammasi o‘qildi</button>` : ""}</div>
+    <div class="chiplar bild-tab"><button class="chip" data-act="bild-tab" data-v="yangi" aria-pressed="${yangi}">Yangi <span class="son">${l.length}</span></button>
+      <button class="chip" data-act="bild-tab" data-v="arxiv" aria-pressed="${!yangi}">O‘qilganlar <span class="son">${ar.length}</span></button></div>
+    ${ichi}
+    <p class="muted sm" style="margin:10px 0 0">${yangi ? `Yangi xabarlar eng ko‘pi ${BILD_MAX} ta turadi: 6-chisi kelsa, eng eskisi «O‘qilganlar»ga o‘tadi.` : `O‘qilgan xabarlar shu yerda saqlanadi (oxirgi ${BILD_ARXIV} tasi).`}</p>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="modal-yop">Yopish</button></div></div>`);
 }
 const bildVaqt = t => { const d = new Date(t), b = new Date(); const s = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; return d.toDateString() === b.toDateString() ? `Bugun, ${s}` : `${sanaMatn(d.toISOString().slice(0, 10))}, ${s}`; };
 
 Object.assign(AMALLAR, {
-  "bild-och": () => bildOyna(),
+  "bild-och": () => bildOyna("yangi"),
+  "bild-tab": el => bildOyna(el.dataset.v),
   "bild-lid": () => { Modal.yop(); ot("lidlar"); },
-  "bild-oqildi": el => { Bild.oqildi(el.dataset.id); render(); if (Bild.soni()) bildOyna(); else Modal.yop(); },
-  "bild-hammasi": () => { Bild.hammasi(); render(); Modal.yop(); toast("Hammasi o‘qildi"); },
+  "bild-oqildi": el => { Bild.oqildi(el.dataset.id); render(); bildOyna("yangi"); },
+  "bild-hammasi": () => { Bild.hammasi(); render(); bildOyna("arxiv"); toast("Hammasi «O‘qilganlar»ga o‘tdi"); },
 });
 
 
@@ -5148,7 +5177,6 @@ Object.assign(AMALLAR, {
    ===================================================================== */
 const AMAL_NOMI = {
   tolovQabul:   "To‘lov qabul qilish",
-  tolovOchir:   "To‘lovni o‘chirish va pul qaytarish",
   moliyaKorish: "Tushum, qarzlar va hisobotlarni ko‘rish",
   xarajat:      "Xarajat kiritish",
   oylikTolash:  `${katta(T.oqituvchi)}larga oylik berish`,
@@ -5163,8 +5191,8 @@ const AMAL_NOMI = {
 // Amal tugmasi → kerakli ruxsat
 const AMAL_RUXSAT = {
   tolovQabul: ["tolovga", "tolov-forma"],
-  tolovOchir: ["t-ochir"],
-  xarajat: ["xarajat-yangi", "xarajat-forma", "xarajat-ochir"],
+  tolovOchir: ["t-ochir", "t-tahrir", "t-tahrir-forma", "xarajat-ochir"],   // faqat direktor
+  xarajat: ["xarajat-yangi", "xarajat-forma"],
   oylikTolash: ["oylik-tola", "oylik-forma"],
   davomat: ["dav-belgi", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
   oquvchiQosh: ["oq-yangi", "oq-tahrir", "oquvchi-forma", "azolik-yangi", "azolik-tahrir", "azolik-ketdi", "azolik-forma", "lid-oquvchi"],
@@ -5173,6 +5201,7 @@ const AMAL_RUXSAT = {
   kursGuruh: ["kurs-yangi", "kurs-tahrir", "kurs-forma", "kurs-ochir", "guruh-yangi", "guruh-tahrir", "guruh-forma", "guruh-holat", "guruh-ochir", "guruh-kursga"],
   eksport: ["csv"],
 };
+const FAQAT_DIREKTOR = ["tolovOchir"];
 const KUN_QISQA = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];   // getDay() tartibida
 const HAMMA_AMAL = Object.fromEntries(Object.keys(AMAL_NOMI).map(k => [k, true]));
 // Avvalgi qattiq lavozimlardan boshlang‘ich ruxsatlar
@@ -5194,6 +5223,7 @@ const menLavozim = () => (direktorMi() ? null : lavozim(rol()));
 function ruxsat(k) {
   if (!men()) return false;
   if (direktorMi()) return true;
+  if (FAQAT_DIREKTOR.includes(k)) return false;   // saqlangan to‘lov muzlatiladi: o‘zgartirish/o‘chirish faqat direktorda
   const l = menLavozim();
   return !!(l && l.amallar && l.amallar[k]);
 }
@@ -5218,7 +5248,7 @@ function pastkiMenyu() {
 
 // Amal tugmalari va formalar uchun himoya (tugma ko‘rinib qolsa ham bajarilmaydi)
 (() => {
-  const qoriqla = (obj, nom, k) => { const f = obj[nom]; if (typeof f !== "function") return; obj[nom] = function (...a) { if (!ruxsat(k)) { toast("Bu amal uchun ruxsatingiz yo‘q. Direktorga murojaat qiling.", "warn"); return; } return f.apply(this, a); }; };
+  const qoriqla = (obj, nom, k) => { const f = obj[nom]; if (typeof f !== "function") return; obj[nom] = function (...a) { if (!ruxsat(k)) { toast(FAQAT_DIREKTOR.includes(k) ? "Saqlangan to‘lovni faqat direktor o‘zgartira oladi." : "Bu amal uchun ruxsatingiz yo‘q. Direktorga murojaat qiling.", "warn"); return; } return f.apply(this, a); }; };
   Object.entries(AMAL_RUXSAT).forEach(([k, l]) => l.forEach(nom => { qoriqla(AMALLAR, nom, k); qoriqla(FORMALAR, nom, k); }));
 })();
 
@@ -5460,7 +5490,7 @@ function chekJadval(l) {
   return `<div class="royxat chek-royxat">${l.map(c => `<div class="qator ${c.bekor ? "chek-bekor" : ""}"><button class="qator-btn" data-act="chek-kor" data-id="${c.id}">
       <span class="avatar">${icon(c.tur === "tolov" ? "wallet" : c.tur === "qaytarish" ? "refresh" : c.tur === "oylik" ? "teacher" : "cash", 18)}</span>
       <span class="q-mat"><span class="q-nom">${esc(c.kimga || c.kategoriya || CHEK_TUR[c.tur])}</span>
-        <span class="q-sub">№ ${esc(c.raqam)} · ${chekSoat(c)} · ${esc(c.usul || "")}${c.xodimIsm ? ` · ${esc(c.xodimIsm)}` : ""}${c.bekor ? ` · <b class="qizil">Bekor qilingan</b>` : ""}</span></span>
+        <span class="q-sub">№ ${esc(c.raqam)} · ${chekSoat(c)} · ${esc(c.usul || "")}${c.xodimIsm ? ` · ${esc(c.xodimIsm)}` : ""}${c.bekor ? ` · <b class="qizil">Bekor qilingan</b>` : ""}${c.tarix && c.tarix.length ? ` · <b>O‘zgartirilgan</b>` : ""}</span></span>
       <b class="${c.tur === "qaytarish" ? "qizil" : ""}">${c.tur === "qaytarish" ? "−" : ""}${pulS(c.summa)}</b></button></div>`).join("")}</div>`;
 }
 const chekSoat = c => { const d = new Date(c.vaqt || 0); return c.vaqt ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : sanaNuqta(c.sana); };
@@ -5484,14 +5514,48 @@ function chekKorish(id) {
       ${c.xodimIsm ? `<div class="ch-q"><span>${tolov ? "Qabul qildi" : "Kiritdi"}</span><b>${esc(c.xodimIsm)}</b></div>` : ""}
       ${c.izoh ? `<div class="ch-q"><span>Izoh</span><b>${esc(c.izoh)}</b></div>` : ""}
     </div>
+    ${c.tarix && c.tarix.length ? tolovTarixBlok({ id: c.manbaId }) : ""}
     <textarea id="chek-matn2" rows="4" class="vh" readonly>${esc(matn)}</textarea>
     <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
 }
 
+/* ---------- To‘lovni tahrirlash (faqat direktor) ----------
+   Saqlangan to‘lov muzlatiladi. Direktor o‘zgartirsa, chek raqami o‘zgarmaydi,
+   avvalgi qiymatlar chekning «tarix» ida qoladi. */
+function tolovTarixBlok(t) {
+  const c = chekMos(t.id), tr = (c && c.tarix) || [];
+  if (!tr.length) return "";
+  return `<div class="chek-tarix"><b>${icon("edit", 14)} Direktor o‘zgartirgan</b>${tr.map(x => `<div class="muted sm">${(d => `${d.getDate()}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`)(new Date(x.vaqt))} ${chekSoat({ vaqt: x.vaqt })} · ${esc(x.xodimIsm || "Direktor")}: avval ${pulS(x.summa)}${x.usul ? `, ${esc(x.usul)}` : ""}${x.tolovSana ? `, ${sanaNuqta(x.tolovSana)}` : ""}</div>`).join("")}</div>`;
+}
+function tolovTahrirForma(tid) {
+  const t = TL().find(x => x.id === tid); if (!t) return;
+  const o = oquvchi(t.oquvchiId);
+  Modal.och(`<form id="t-tahrir-forma" class="forma" data-id="${esc(t.id)}">
+    <h2 class="sheet-h">To‘lovni tahrirlash</h2>
+    <p class="muted sm" style="margin:-6px 0 0">${esc(o ? o.ism : "")} · chek № ${esc((chekMos(t.id) || {}).raqam || "—")}. Chek raqami o‘zgarmaydi, avvalgi summa chekda yozilib qoladi.</p>
+    <div class="ikki"><label class="maydon"><span>Summa, ${SOZLAMALAR.valyuta} *</span><input id="tt-summa" inputmode="numeric" data-pul value="${pul(t.summa, " ")}" autocomplete="off"></label>
+      <label class="maydon"><span>Sana</span><input id="tt-sana" type="date" value="${esc(t.sana)}"></label></div>
+    <div class="ikki"><label class="maydon"><span>Usul</span><select id="tt-usul">${SOZLAMALAR.tolovUsullari.map(u => `<option ${u === t.usul ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
+      <label class="maydon"><span>Izoh</span><input id="tt-izoh" value="${esc(t.izoh || "")}" autocomplete="off"></label></div>
+    <p class="xato" id="tt-xato" hidden></p>
+    <div class="sheet-actions"><button type="button" class="btn btn-ghost" data-act="chek" data-id="${esc(t.id)}">Bekor qilish</button><button class="btn btn-primary">Saqlash</button></div></form>`);
+}
+FORMALAR["t-tahrir-forma"] = f => {
+  if (!direktorMi()) { Modal.yop(); return toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn"); }
+  const t = TL().find(x => x.id === f.dataset.id); if (!t) return Modal.yop();
+  const summa = raqam($("#tt-summa").value), sana = $("#tt-sana").value || t.sana, usul = $("#tt-usul").value, izoh = $("#tt-izoh").value.trim();
+  if (!summa) return xatoKorsat("#tt-xato", "Summani kiriting.");
+  if (summa === +t.summa && sana === t.sana && usul === t.usul && izoh === (t.izoh || "")) { chekOch(t.id); return; }
+  const c = chekMos(t.id), x = men();
+  Ombor.yoz("tolovlar", { ...t, summa, sana, usul, izoh, tahrirlandi: Date.now() });
+  if (c) Ombor.yoz("cheklar", { ...c, summa, usul, izoh, tarix: [...(c.tarix || []), { vaqt: Date.now(), xodimIsm: x ? x.ism : "", summa: c.summa, usul: c.usul, tolovSana: t.sana }] });
+  render(); chekOch(t.id); toast("To‘lov o‘zgartirildi");
+};
+
 function chekExcel(dan, gacha, nom) {
-  const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : ""];
+  const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : c.tarix && c.tarix.length ? `O‘zgartirilgan (avval ${pul(c.tarix[0].summa, " ")})` : ""];
   const sar = ["Chek №", "Sana", "Vaqt", "Turi", "Kimga / o‘quvchi", "Guruh / kategoriya", `Summa (${SOZLAMALAR.valyuta})`, "Usul", "Kim kiritdi", "Izoh", "Holat"];
   const kenglik = [14, 12, 8, 14, 26, 22, 16, 12, 18, 24, 18];
   const tl = chekRoyxat(dan, gacha, "tolov"), xl = chekRoyxat(dan, gacha, "xarajat");
@@ -5508,6 +5572,8 @@ function chekExcel(dan, gacha, nom) {
 }
 
 Object.assign(AMALLAR, {
+  "t-tahrir": el => (direktorMi() ? tolovTahrirForma(el.dataset.id) : toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn")),
+  "bolim-ot": el => ot(el.dataset.v),
   "chek-tur": el => { UI.chek.tur = el.dataset.v; UI.chek.kun = ""; render(); },
   "chek-davr": el => { UI.chek.davr = el.dataset.v; UI.chek.kun = ""; render(); },
   "chek-papka": el => { UI.chek.kun = UI.chek.kun === el.dataset.v ? "" : el.dataset.v; render(); },

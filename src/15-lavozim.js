@@ -10,7 +10,6 @@
    ===================================================================== */
 const AMAL_NOMI = {
   tolovQabul:   "To‘lov qabul qilish",
-  tolovOchir:   "To‘lovni o‘chirish va pul qaytarish",
   moliyaKorish: "Tushum, qarzlar va hisobotlarni ko‘rish",
   xarajat:      "Xarajat kiritish",
   oylikTolash:  `${katta(T.oqituvchi)}larga oylik berish`,
@@ -25,8 +24,8 @@ const AMAL_NOMI = {
 // Amal tugmasi → kerakli ruxsat
 const AMAL_RUXSAT = {
   tolovQabul: ["tolovga", "tolov-forma"],
-  tolovOchir: ["t-ochir"],
-  xarajat: ["xarajat-yangi", "xarajat-forma", "xarajat-ochir"],
+  tolovOchir: ["t-ochir", "t-tahrir", "t-tahrir-forma", "xarajat-ochir"],   // faqat direktor
+  xarajat: ["xarajat-yangi", "xarajat-forma"],
   oylikTolash: ["oylik-tola", "oylik-forma"],
   davomat: ["dav-belgi", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
   oquvchiQosh: ["oq-yangi", "oq-tahrir", "oquvchi-forma", "azolik-yangi", "azolik-tahrir", "azolik-ketdi", "azolik-forma", "lid-oquvchi"],
@@ -35,6 +34,7 @@ const AMAL_RUXSAT = {
   kursGuruh: ["kurs-yangi", "kurs-tahrir", "kurs-forma", "kurs-ochir", "guruh-yangi", "guruh-tahrir", "guruh-forma", "guruh-holat", "guruh-ochir", "guruh-kursga"],
   eksport: ["csv"],
 };
+const FAQAT_DIREKTOR = ["tolovOchir"];
 const KUN_QISQA = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];   // getDay() tartibida
 const HAMMA_AMAL = Object.fromEntries(Object.keys(AMAL_NOMI).map(k => [k, true]));
 // Avvalgi qattiq lavozimlardan boshlang‘ich ruxsatlar
@@ -56,6 +56,7 @@ const menLavozim = () => (direktorMi() ? null : lavozim(rol()));
 function ruxsat(k) {
   if (!men()) return false;
   if (direktorMi()) return true;
+  if (FAQAT_DIREKTOR.includes(k)) return false;   // saqlangan to‘lov muzlatiladi: o‘zgartirish/o‘chirish faqat direktorda
   const l = menLavozim();
   return !!(l && l.amallar && l.amallar[k]);
 }
@@ -80,7 +81,7 @@ function pastkiMenyu() {
 
 // Amal tugmalari va formalar uchun himoya (tugma ko‘rinib qolsa ham bajarilmaydi)
 (() => {
-  const qoriqla = (obj, nom, k) => { const f = obj[nom]; if (typeof f !== "function") return; obj[nom] = function (...a) { if (!ruxsat(k)) { toast("Bu amal uchun ruxsatingiz yo‘q. Direktorga murojaat qiling.", "warn"); return; } return f.apply(this, a); }; };
+  const qoriqla = (obj, nom, k) => { const f = obj[nom]; if (typeof f !== "function") return; obj[nom] = function (...a) { if (!ruxsat(k)) { toast(FAQAT_DIREKTOR.includes(k) ? "Saqlangan to‘lovni faqat direktor o‘zgartira oladi." : "Bu amal uchun ruxsatingiz yo‘q. Direktorga murojaat qiling.", "warn"); return; } return f.apply(this, a); }; };
   Object.entries(AMAL_RUXSAT).forEach(([k, l]) => l.forEach(nom => { qoriqla(AMALLAR, nom, k); qoriqla(FORMALAR, nom, k); }));
 })();
 
