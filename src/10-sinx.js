@@ -78,7 +78,14 @@ const Sinx = {
       this.jim = true;
       let n = 0;
       try { n = this.qolla(j.ozg); } finally { this.jim = false; }
-      this.h.s = j.s; this.saqla();
+      this.h.s = j.s;
+      // Server yangi bo‘limni (masalan «cheklar») endi qabul qiladi — avval yuborilmay qolganlari qayta yuboriladi
+      // Eski server «nomlar» qaytarmaydi — u qabul qiladigan ro‘yxat ma’lum (cheklarsiz)
+      const nomlar = Array.isArray(j.nomlar) ? j.nomlar : KOLLEKSIYALAR.filter(n => n !== "cheklar").concat(["davomat", "bekorlar", "_obj"]);
+      const bilgan = this.h.nomlar || [];
+      if (bilgan.length) nomlar.filter(n => !bilgan.includes(n) && KOLLEKSIYALAR.includes(n)).forEach(n => (DB[n] || []).forEach(x => { if (x.id) this.h.navbat[n + "|" + x.id] = x.vaqt || x.yaratildi || 1; }));
+      this.h.nomlar = nomlar;
+      this.saqla();
       if (n) { ozgardi(); Ombor.saqla(); if (Ilova.holat === "ichida") { if (!men()) { Sessiya.tugat(); render(); } else rejaRender(); } }
       this.holat = "ok"; this.oxirgi = Date.now(); this.xatolar = 0;
       if (this.kutmoqda()) this.rejala(1000);

@@ -1,5 +1,17 @@
 # Versiyalar tarixi
 
+## 1.10.0 — 2026-12-02
+
+Cheklar.
+
+- Har to‘lov, pul qaytarish, xarajat va ustoz oyligi uchun avtomatik chek. Raqami `YYMMDD-NNN` (masalan 261202-016) — o‘zgarmaydi.
+- To‘lov o‘chirilsa ham chek o‘chmaydi: «Bekor qilingan» deb belgilanadi (kim, qachon). Chekni o‘chirib bo‘lmaydi.
+- Yangi bo‘lim «Cheklar» (Moliya): To‘lov cheklari va Xarajat cheklari alohida; Kun / Hafta / Oy / Yil; har kun alohida papka (1.12.2026, 2.12.2026 …), yil ko‘rinishida — oylar.
+- Excel: kun papkasi, hafta, oy yoki yil bo‘yicha — «Jami» (kunma-kun tushum, chiqim, farq), «To‘lov cheklari», «Xarajat cheklari» varaqlari.
+- To‘lovdan keyingi chek oynasida ham shu o‘zgarmas raqam.
+- Avvalgi to‘lov va xarajatlarga cheklar bir marta avtomatik yaratiladi.
+- Server: `cheklar` sinxronlanadi (Code.gs yangilangach; ungacha yaratilgan cheklar server yangilanganda o‘zi yuboriladi).
+
 ## 1.9.0 — 2026-12-02
 
 Lavozimlar, ruxsatlar va ish vaqti.

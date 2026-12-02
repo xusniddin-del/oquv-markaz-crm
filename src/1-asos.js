@@ -7,7 +7,7 @@
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.9.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.10.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -172,7 +172,7 @@ function litsenziyaHolati() {
    Dastur faqat Ombor.yoz / ochir / davomatYoz / sozYoz orqali yozadi.
    ===================================================================== */
 const KOLLEKSIYALAR = ["xodimlar", "oqituvchilar", "xonalar", "guruhlar", "oquvchilar", "tolovlar", "lidlar", "xarajatlar",
-  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar"];
+  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar", "cheklar"];
 
 function boshDB() {
   return {
