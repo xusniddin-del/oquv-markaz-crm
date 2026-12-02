@@ -775,6 +775,11 @@ pre.kod-blok { background: var(--surface-2); border: 1px solid var(--line); bord
 .sms-qator { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .sms-vaqt { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sms-vaqt select { min-width: 0; }
+
+.imp-jadval { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.imp-jadval .mini-jadval { margin: 0; }
+.imp-jadval th { position: sticky; top: 0; background: var(--surface); }
+.imp-jadval td:nth-child(2) { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -788,7 +793,7 @@ pre.kod-blok { background: var(--surface-2); border: 1px solid var(--line); bord
 <nav class="pastki" id="pastki" aria-label="Asosiy bo‘limlar"></nav>
 <div class="toast-joy" id="toast" aria-live="polite"></div>
 <input type="file" id="fayl-tikla" accept=".json,application/json" hidden>
-<input type="file" id="fayl-import" accept=".csv,.txt,text/csv" hidden>
+<input type="file" id="fayl-import" accept=".xlsx,.xlsm,.xls,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <script>
 "use strict";
 
@@ -799,7 +804,7 @@ pre.kod-blok { background: var(--surface-2); border: 1px solid var(--line); bord
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.5.1",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.6.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -2004,7 +2009,7 @@ function renderGuruhlar() {
         ${t ? `<span class="pill bad">To‘qnashuv: ${t.map(z => `${esc(z.bilan.nomi)} (${z.sabab.join(", ")})`).join("; ")}</span>` : ""}
         ${g.holat === "yopilgan" ? `<span class="pill">Yopilgan</span>` : ""}
         <div class="gk-pas"><a class="link" href="#oquvchilar" data-act="guruh-oquvchilari" data-id="${g.id}">${n} ta ${T.oquvchi}${guruhSigimi(g) ? ` / ${guruhSigimi(g)} o‘rin` : ""}</a>
-          <div><button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
+          <div>${direktorMi() || rol() === "admin" ? `<button class="icon-btn tekis" data-act="import-guruh" data-id="${g.id}" aria-label="Excel’dan ${T.oquvchi} qo‘shish" title="Excel’dan ${T.oquvchi} qo‘shish">${icon("upload", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="guruh-tahrir" data-id="${g.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button>
           ${direktorMi() ? `<button class="icon-btn tekis" data-act="guruh-ochir" data-id="${g.id}" aria-label="O‘chirish">${icon("trash", 20)}</button>` : ""}</div></div>
       </article>`;
     }).join("")}</div>` : `<p class="bosh-matn">Bu holatda ${T.guruh} yo‘q.</p>`);
@@ -3481,15 +3486,15 @@ function qabulRoyxati() {
 }
 function renderQabulxona() {
   const oq = oqituvchiMi(), q = UI.qb;
-  if (!OQ().length && !oq) return boshHolat({ ic: "users", sarlavha: `Hali ${T.oquvchi} yo‘q`, matn: `Yangi ${T.oquvchi} qo‘shing yoki eski ro‘yxatni Excel (CSV) fayldan import qiling.`,
-    tugma: `<div class="amal-qator" style="justify-content:center"><button class="btn btn-primary" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button><button class="btn btn-ghost" data-act="import">${icon("upload", 18)} Import</button></div>` });
+  if (!OQ().length && !oq) return boshHolat({ ic: "users", sarlavha: `Hali ${T.oquvchi} yo‘q`, matn: `Yangi ${T.oquvchi} qo‘shing yoki eski ro‘yxatni Excel fayldan yuklang.`,
+    tugma: `<div class="amal-qator" style="justify-content:center"><button class="btn btn-primary" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button><button class="btn btn-ghost" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button></div>` });
   const sanoq = k => { const eski = q.tab; q.tab = k; const n = qabulRoyxati().length; q.tab = eski; return n; };
   const tablar = oq ? [] : [["hammasi", "Barchasi"], ["tolashi", "To‘lov qilishi kerak"], ["otgan", "Muddati o‘tgan to‘lovlar"], ["xavf", "Yo‘qotish ehtimoli"]];
   return `<div class="qator-orasi">
       <div class="chiplar tab-chiplar">${tablar.map(([k, n]) => `<button class="chip" data-act="qb-tab" data-v="${k}" aria-pressed="${q.tab === k}">${n} <span class="son">${sanoq(k)}</span></button>`).join("")}</div>
       ${oq ? "" : `<div class="amal-qator"><a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>
-        <button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Import</button>
-        <button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Excel</button>
+        <button class="btn btn-ghost btn-sm" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button>
+        <button class="btn btn-ghost btn-sm" data-act="csv" data-tur="oquvchilar">${icon("file", 18)} Eksport</button>
         <button class="btn btn-primary btn-sm" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button></div>`}
     </div>
     <section class="card">
@@ -3529,47 +3534,11 @@ function qabulJadval() {
     <button class="icon-btn tekis" data-act="qb-sahifa" data-n="1" ${q.sahifa >= sahifalar ? "disabled" : ""} aria-label="Keyingi sahifa">${icon("chevR", 18)}</button></div></div>`;
 }
 // CSV import: Ism; Telefon; Ota-ona telefoni; Guruh; Qo‘shilgan sana
-function importTahlil(matn) {
-  const qatorlar = matn.replace(/^﻿/, "").split(/\r?\n/).filter(x => x.trim());
-  if (!qatorlar.length) return [];
-  const ajr = [";", "\t", ","].map(a => [a, qatorlar[0].split(a).length]).sort((a, b) => b[1] - a[1])[0][0];
-  const bol = q => { const r = []; let cur = "", qq = false; for (const c of q) { if (c === '"') qq = !qq; else if (c === ajr && !qq) { r.push(cur.trim()); cur = ""; } else cur += c; } r.push(cur.trim()); return r; };
-  let rows = qatorlar.map(bol), ustun = { ism: 0, tel: 1, ota: 2, guruh: 3, sana: 4 };
-  const sar = rows[0].map(x => x.toLowerCase());
-  if (sar.some(x => /ism|name|f\.?i\.?o/.test(x))) {
-    const top = re => sar.findIndex(x => re.test(x));
-    ustun = { ism: top(/ism|name|f\.?i\.?o/), tel: top(/^tel|telefon|phone/), ota: top(/ota|ona|parent/), guruh: top(/guruh|group|sinf/),
-      tug: top(/tug|birth/), sana: sar.findIndex(x => /sana|date/.test(x) && !/tug|birth/.test(x)) };
-    rows = rows.slice(1);
-  }
-  const gNom = new Map(GR().map(g => [g.nomi.toLowerCase().trim(), g.id]));
-  return rows.map(r => ({ ism: r[ustun.ism] || "", tel: ustun.tel >= 0 ? r[ustun.tel] || "" : "", otaTel: ustun.ota >= 0 ? r[ustun.ota] || "" : "",
-    guruhId: ustun.guruh >= 0 ? gNom.get((r[ustun.guruh] || "").toLowerCase().trim()) || "" : "", guruhNomi: ustun.guruh >= 0 ? r[ustun.guruh] || "" : "",
-    tugilgan: ustun.tug >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(r[ustun.tug] || "") ? r[ustun.tug] : "",
-    sana: ustun.sana >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(r[ustun.sana] || "") ? r[ustun.sana] : bugun() })).filter(x => x.ism);
-}
 // Guruh nomidan dars kunlari va vaqtni o‘qiydi: «Kids 1 (Du-Ch-Ju, 08:00–10:00)»
 function nomdanJadval(nom) {
   const kunlar = KUNLAR.map(k => k.k).filter(k => new RegExp(`(^|[^\\p{L}])${k}`, "u").test(nom));
   const v = nom.match(/(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})/);
   return { kunlar, boshlanish: v ? `${pad2(+v[1])}:${v[2]}` : "", tugash: v ? `${pad2(+v[3])}:${v[4]}` : "" };
-}
-function importOyna(matn) {
-  const l = importTahlil(matn), bor = new Set(DB.oquvchilar.map(o => (o.ism + "|" + (o.tel || "").replace(/\D/g, "")).toLowerCase()));
-  const yangi = l.filter(x => !bor.has((x.ism + "|" + x.tel.replace(/\D/g, "")).toLowerCase()));
-  UI.importlar = yangi;
-  const yoq = [...new Set(yangi.filter(x => !x.guruhId && x.guruhNomi).map(x => x.guruhNomi.trim()))];
-  Modal.och(`<h2 class="sheet-h">Import</h2>
-    ${l.length ? `<p class="sheet-p">${l.length} ta qator topildi. ${yangi.length} tasi yangi${l.length - yangi.length ? `, ${l.length - yangi.length} tasi bazada bor (o‘tkazib yuboriladi)` : ""}. ${yangi.filter(x => x.guruhId || x.guruhNomi).length} tasi ${T.guruh}ga biriktiriladi.</p>
-      <table class="mini-jadval"><thead><tr><th>Ism</th><th>Telefon</th><th>${katta(T.guruh)}</th></tr></thead><tbody>${yangi.slice(0, 8).map(x => `<tr><td>${esc(x.ism)}</td><td>${esc(x.tel)}</td><td>${x.guruhId ? esc(guruh(x.guruhId).nomi) : x.guruhNomi ? `${esc(x.guruhNomi)} <span class="muted sm">(yangi)</span>` : "—"}</td></tr>`).join("")}</tbody></table>
-      ${yangi.length > 8 ? `<p class="muted sm">…va yana ${yangi.length - 8} ta</p>` : ""}
-      ${yoq.length ? `<div class="info-quti"><label class="toggle"><input type="checkbox" id="imp-guruh" checked> Topilmagan ${yoq.length} ta ${T.guruh}ni ochish</label>
-        <div class="kunlar">${yoq.map(n => `<span class="pill primary">${esc(n)}</span>`).join("")}</div>
-        <label class="maydon"><span>Bu ${T.guruhlar} narxi (oylik), ${SOZLAMALAR.valyuta}</span><input id="imp-narx" inputmode="numeric" data-pul placeholder="400 000" autocomplete="off"></label>
-        <p class="muted sm" style="margin:0">Nomda kunlar (Du-Ch-Ju) va vaqt (08:00–10:00) bo‘lsa, jadvalga o‘zi qo‘yiladi.</p></div>` : ""}
-      <p class="xato" id="imp-xato" hidden></p>`
-    : `<p class="sheet-p">Faylda ma’lumot topilmadi. Ustunlar tartibi: Ism; Telefon; ${katta(T.otaOna)} telefoni; ${katta(T.guruh)}; Qo‘shilgan sana (YYYY-MM-DD).</p>`}
-    <div class="sheet-actions"><button class="btn btn-ghost" data-act="modal-yop">Bekor qilish</button>${yangi.length ? `<button class="btn btn-primary" data-act="import-tasdiq">${yangi.length} tasini qo‘shish</button>` : ""}</div>`);
 }
 
 /* =====================================================================
@@ -3588,7 +3557,7 @@ function renderKurslar() {
         <div class="k"><b>${s.dav.foiz ?? "—"}${s.dav.foiz === null ? "" : "%"}</b><span>Davomat</span></div><div><b>${s.qoldi ?? "—"}${s.qoldi === null ? "" : "%"}</b><span>Saqlanish</span></div></div>
       <div class="iq-top"><span class="muted">Tushum (30 kun)</span><b>${pulS(s.tushum)}</b></div>
       <div class="kunlar">${s.gs.filter(g => g.holat !== "yopilgan").map(g => `<span class="pill primary">${esc(g.nomi)}</span>`).join("")}</div>
-      ${qosh ? `<div class="gk-pas"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
+      ${qosh ? `<div class="gk-pas"><div class="amal-qator" style="margin:0;gap:6px"><button class="btn btn-soft btn-sm" data-act="guruh-kursga" data-id="${k.id}">${icon("plus", 16)} ${katta(T.guruh)} ochish</button><button class="btn btn-ghost btn-sm" data-act="import-kurs" data-id="${k.id}">${icon("upload", 16)} Excel’dan ${T.oquvchi}</button></div><button class="icon-btn tekis" data-act="kurs-tahrir" data-id="${k.id}" aria-label="Tahrirlash">${icon("edit", 20)}</button></div>` : ""}
     </article>`).join("")}</div>
     ${kurssiz.length ? `<section class="card"><div class="card-h"><h2>Kursga biriktirilmagan ${T.guruhlar}</h2></div><div class="kunlar">${kurssiz.map(g => `<button class="chip" data-act="guruh-tahrir" data-id="${g.id}">${esc(g.nomi)}</button>`).join("")}</div></section>` : ""}`;
 }
@@ -3790,26 +3759,6 @@ Object.assign(AMALLAR, {
   "qb-holat": el => { UI.qb.holat = el.dataset.v; UI.qb.sahifa = 1; render(); },
   "qb-sahifa": el => { UI.qb.sahifa = Math.max(1, UI.qb.sahifa + +el.dataset.n); $("#qb-royxat").innerHTML = qabulJadval(); },
   "qb-tozala": () => { Object.assign(UI.qb, { tab: "hammasi", qidiruv: "", guruh: "", oqit: "", holat: "hammasi", sahifa: 1 }); render(); },
-  "import": () => $("#fayl-import").click(),
-  "import-tasdiq": () => {
-    const l = UI.importlar || [], och = $("#imp-guruh") && $("#imp-guruh").checked;
-    const lx = limitXato(l.filter(x => x.guruhId || (och && x.guruhNomi)).length);
-    if (lx) return xatoKorsat("#imp-xato", lx);
-    if (och) {
-      const narx = raqam($("#imp-narx").value);
-      if (!narx) return xatoKorsat("#imp-xato", `Yangi ${T.guruhlar} uchun oylik narxni kiriting.`);
-      const yangiG = new Map();
-      l.filter(x => !x.guruhId && x.guruhNomi).forEach(x => {
-        const nom = x.guruhNomi.trim();
-        if (!yangiG.has(nom)) yangiG.set(nom, Ombor.yoz("guruhlar", { id: yangiId(), nomi: nom, fan: "", oqituvchiId: "", xonaId: "", ...nomdanJadval(nom), narxTuri: "oylik", narx,
-          holat: "faol", ochilgan: bugun(), kursId: "", mavsumId: "", filialId: joriyFilial(), sigim: "", tugashSana: "" }).id);
-        x.guruhId = yangiG.get(nom);
-      });
-    }
-    l.forEach(x => Ombor.yoz("oquvchilar", { id: yangiId(), ism: x.ism, tel: x.tel, otaTel: x.otaTel, tugilgan: x.tugilgan || "", manba: "", izoh: "Import", yaratildi: Date.now(), filialId: joriyFilial(),
-      azolik: x.guruhId ? [{ guruhId: x.guruhId, qoshilgan: x.sana, chiqqan: "", chegirma: 0, chegirmaId: "" }] : [] }));
-    UI.importlar = null; Modal.yop(); render(); toast(`${l.length} ta ${T.oquvchi} qo‘shildi`);
-  },
   // Kurslar
   "kurs-yangi": () => kursForma(),
   "kurs-tahrir": el => kursForma(byId("kurslar").get(el.dataset.id)),
@@ -3922,7 +3871,7 @@ document.addEventListener("change", e => {
     case "st-qadam": UI.st.qadam = t.value; render(); break;
     case "st-kun": if (t.value) { UI.st.kun = t.value; render(); } break;
     case "st-mavsum": { const m = byId("mavsumlar").get(t.value); UI.st.mavsum = t.value; if (m) { UI.st.dan = m.boshlanish; UI.st.gacha = m.tugash; UI.st.qadam = kunFarqi(m.boshlanish, m.tugash) > 92 ? "oylik" : "haftalik"; } render(); break; }
-    case "fayl-import": { const f = t.files && t.files[0]; if (!f) break; const r = new FileReader(); r.onload = () => importOyna(String(r.result)); r.readAsText(f); t.value = ""; break; }
+    case "fayl-import": { const f = t.files && t.files[0]; if (!f) break; importFayl(f); t.value = ""; break; }
   }
 });
 
@@ -4698,6 +4647,253 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   if (e.target.id === "sms-matn") { const p = $("#sms-qism"); if (p) p.textContent = smsQismMatn(smsQismlar(e.target.value)); }
+});
+
+
+/* =====================================================================
+   16. EXCEL / CSV DAN O‘QUVCHI IMPORTI
+   .xlsx to‘g‘ridan-to‘g‘ri o‘qiladi (kutubxonasiz: ZIP + XML, brauzerning
+   o‘z DecompressionStream’i bilan). Ustunlar sarlavhadan topiladi:
+   Familiya / Ism / Otasining ismi / ФИО / Telefon / Ota-ona telefoni / Guruh.
+   Kurs yoki guruh kartasidan yuklansa — hammasi o‘sha guruhga qo‘shiladi.
+   Telefoni yo‘qlar ham qo‘shiladi.
+   ===================================================================== */
+
+// ---------- .xlsx o‘qish ----------
+async function xlsxVaraqlar(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder("utf-8");
+  let e = u8.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("Bu fayl Excel (.xlsx) emas.");
+  const fayllar = {}, n = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), kl = dv.getUint16(p + 32, true);
+    fayllar[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { usul: dv.getUint16(p + 10, true), hajm: dv.getUint32(p + 20, true), lh: dv.getUint32(p + 42, true) };
+    p += 46 + nl + xl + kl;
+  }
+  const oqi = async nom => {
+    const f = fayllar[nom.replace(/^\//, "")];
+    if (!f) return "";
+    const bosh = f.lh + 30 + dv.getUint16(f.lh + 26, true) + dv.getUint16(f.lh + 28, true), d = u8.subarray(bosh, bosh + f.hajm);
+    if (f.usul === 0) return td.decode(d);
+    if (f.usul !== 8) throw new Error("Fayl siqish usuli tanilmadi. Excel’da qayta saqlab ko‘ring.");
+    if (typeof DecompressionStream === "undefined") throw new Error("Brauzeringiz eski. Chrome’ni yangilang yoki faylni Excel’da «CSV UTF-8» qilib saqlab yuklang.");
+    return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  };
+  const xml = s => new DOMParser().parseFromString(s, "application/xml");
+  const teg = (el, nom) => Array.from(el.getElementsByTagNameNS("*", nom));
+  // Umumiy matnlar
+  const ss = teg(xml(await oqi("xl/sharedStrings.xml") || "<a/>"), "si").map(si => teg(si, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join(""));
+  // Varaqlar ro‘yxati: workbook.xml + rels
+  const rels = {};
+  teg(xml(await oqi("xl/_rels/workbook.xml.rels") || "<a/>"), "Relationship").forEach(r => { rels[r.getAttribute("Id")] = r.getAttribute("Target"); });
+  const varaqlar = teg(xml(await oqi("xl/workbook.xml") || "<a/>"), "sheet").filter(s => s.getAttribute("state") !== "hidden").map(s => {
+    const rid = s.getAttribute("r:id") || Array.from(s.attributes).filter(a => a.localName === "id").map(a => a.value)[0];
+    let t = rels[rid] || "";
+    t = t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, "");
+    return { nom: s.getAttribute("name") || "Varaq", yol: t };
+  });
+  if (!varaqlar.length) varaqlar.push({ nom: "Varaq1", yol: "xl/worksheets/sheet1.xml" });
+  const ustunRaqam = r => { let n = 0; for (const c of r.replace(/\d+/g, "")) n = n * 26 + c.charCodeAt(0) - 64; return n - 1; };
+  const natija = [];
+  for (const v of varaqlar) {
+    const s = await oqi(v.yol);
+    if (!s) continue;
+    const qatorlar = teg(xml(s), "row").map(row => {
+      const q = [];
+      teg(row, "c").forEach((c, i) => {
+        const r = c.getAttribute("r"), j = r ? ustunRaqam(r) : i, t = c.getAttribute("t"), vEl = teg(c, "v")[0];
+        let val = vEl ? vEl.textContent : "";
+        if (t === "s") val = ss[+val] || "";
+        else if (t === "inlineStr") val = teg(c, "t").map(x => x.textContent).join("");
+        else if (t !== "str" && t !== "b" && val !== "" && /e/i.test(val) && isFinite(+val)) val = Number(val).toLocaleString("fullwide", { useGrouping: false });
+        q[j] = val;
+      });
+      return Array.from(q, x => (x === undefined ? "" : String(x).trim()));
+    });
+    natija.push({ nom: v.nom, qatorlar });
+  }
+  return natija;
+}
+
+// ---------- CSV ----------
+function csvQatorlar(matn) {
+  const qatorlar = matn.replace(/^﻿/, "").split(/\r?\n/).filter(x => x.trim());
+  if (!qatorlar.length) return [];
+  const ajr = [";", "\t", ","].map(a => [a, qatorlar[0].split(a).length]).sort((a, b) => b[1] - a[1])[0][0];
+  return qatorlar.map(q => { const r = []; let cur = "", qq = false; for (const c of q) { if (c === '"') qq = !qq; else if (c === ajr && !qq) { r.push(cur.trim()); cur = ""; } else cur += c; } r.push(cur.trim()); return r; });
+}
+
+// ---------- Qatorlarni o‘quvchiga aylantirish ----------
+const impTel = s => {
+  const r = String(s || "").replace(/\D/g, "");
+  if (!r) return "";
+  const n = r.length === 9 ? "998" + r : r.length === 12 && r.startsWith("998") ? r : "";
+  return n ? `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8, 10)} ${n.slice(10)}` : String(s).trim();
+};
+const impSana = s => {
+  s = String(s || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  if (m) return `${m[3]}-${pad2(+m[2])}-${pad2(+m[1])}`;
+  if (/^\d{4,5}(\.\d+)?$/.test(s) && +s > 1000 && +s < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5).toISOString().slice(0, 10);   // Excel sana raqami
+  return "";
+};
+const impIsm = s => String(s || "").replace(/\s+/g, " ").trim();
+const telMi = s => String(s || "").replace(/\D/g, "").length >= 9 && !/[a-zа-яё]/i.test(String(s));
+
+function importTahlil(rows) {
+  rows = (rows || []).filter(r => r && r.some(x => String(x || "").trim()));
+  if (!rows.length) return [];
+  // Sarlavha qatori: birinchi 5 qatordan ustun nomi bor birinchisi
+  const SAR = /^(ism|ismi|имя|name|first name|full name|f\.?\s?i\.?\s?o\.?|фио|ф\.и\.о\.?|familiya|фамилия|surname|o.quvchi|ученик|talaba|студент|tel|telefon|телефон|phone|raqam|номер)(?![a-zа-яё])/i;
+  let si = rows.slice(0, 5).findIndex(r => r.some(x => String(x || "").length <= 40 && SAR.test(String(x || "").trim())) && !r.some(telMi));
+  let u = {};
+  if (si >= 0) {
+    const sar = rows[si].map(x => String(x || "").toLowerCase().trim());
+    const top = (re, yoq) => sar.findIndex(x => x && re.test(x) && !(yoq && yoq.test(x)));
+    const ota = /ota|ona|родит|parent|мама|папа|otasi|onasi/;
+    u = {
+      otch: top(/otasining ismi|отчество|sharifi/),
+      fam: top(/familiya|фамилия|surname|last name/),
+      ism: top(/^ism|ismi|^имя|first name|^name|f\.?\s?i\.?\s?o|фио|o.quvchi|ученик|talaba|студент|full name/, /otasining|отчество|guruh|группа/),
+      tel: top(/tel|телефон|phone|raqam|номер|mobil/, ota),
+      ota: top(ota),
+      guruh: top(/guruh|группа|group|sinf|класс/),
+      tug: top(/tug|рожд|birth/),
+      sana: top(/sana|дата|date|qo.shil/, /tug|рожд|birth/),
+    };
+    if (u.ism === u.fam) u.ism = -1;
+    rows = rows.slice(si + 1);
+  } else {
+    // Sarlavhasiz: harfli ustunlar — ism (ketma-ket 2–3 tasi qo‘shiladi), raqamli — telefon
+    const namuna = rows.slice(0, 20), ustunlar = Math.max(...namuna.map(r => r.length));
+    const harfli = j => namuna.filter(r => /[a-zа-яёʻ'’‘]/i.test(String(r[j] || "")) && !/\d/.test(String(r[j] || ""))).length >= namuna.length * 0.6;
+    const telUst = Array.from({ length: ustunlar }, (_, j) => j).filter(j => namuna.filter(r => telMi(r[j])).length >= namuna.length * 0.3);
+    const ismUst = Array.from({ length: ustunlar }, (_, j) => j).filter(harfli);
+    if (!ismUst.length) return [];
+    u = { ism: ismUst[0] ?? 0, fam: -1, otch: -1, tel: telUst[0] ?? -1, ota: telUst[1] ?? -1, guruh: -1, tug: -1, sana: -1, qoshimcha: ismUst.slice(1, 3).filter(j => j === ismUst[0] + 1 || j === ismUst[0] + 2) };
+  }
+  const ol = (r, j) => (j >= 0 ? String(r[j] || "").trim() : "");
+  const gNom = new Map(GR().map(g => [g.nomi.toLowerCase().trim(), g.id]));
+  return rows.map(r => {
+    const ism = impIsm([ol(r, u.fam), ol(r, u.ism), ...(u.qoshimcha || []).map(j => ol(r, j)), ol(r, u.otch)].filter(Boolean).join(" "));
+    const gn = ol(r, u.guruh);
+    return { ism, tel: impTel(ol(r, u.tel)), otaTel: impTel(ol(r, u.ota)), guruhNomi: gn, guruhId: gn ? gNom.get(gn.toLowerCase()) || "" : "",
+      tugilgan: impSana(ol(r, u.tug)), sana: impSana(ol(r, u.sana)) || bugun() };
+  }).filter(x => x.ism && /[a-zа-яёʻ'’‘]/i.test(x.ism) && !/^(jami|итого|всего|total|hammasi)(?![a-zа-яё])/i.test(x.ism));
+}
+
+// Bazadagi o‘quvchini topish: telefon bo‘lsa ism+telefon, bo‘lmasa — ismi bitta odamga to‘g‘ri kelsa
+function importMos(x) {
+  const k = x.ism.toLowerCase(), t9 = x.tel.replace(/\D/g, "").slice(-9);
+  const bir = DB.oquvchilar.filter(o => impIsm(o.ism).toLowerCase() === k);
+  if (t9) return bir.find(o => (o.tel || "").replace(/\D/g, "").slice(-9) === t9) || bir.find(o => !(o.tel || "").replace(/\D/g, "")) || null;
+  return bir.length === 1 ? bir[0] : null;
+}
+const azoMi = (o, gid) => (o.azolik || []).some(a => a.guruhId === gid && !a.chiqqan);
+
+// ---------- Fayl tanlash ----------
+async function importFayl(f) {
+  const nom = (f.name || "").toLowerCase();
+  try {
+    if (/\.xls$/.test(nom)) throw new Error("Eski Excel formati (.xls). Faylni Excel’da oching va «Сохранить как → Книга Excel (.xlsx)» qilib saqlang.");
+    if (/\.(xlsx|xlsm)$/.test(nom)) {
+      const v = await xlsxVaraqlar(await f.arrayBuffer());
+      if (!v.length) throw new Error("Faylda varaq topilmadi.");
+      const sonlar = v.map(x => importTahlil(x.qatorlar).length);
+      UI.impVaraqlar = v; UI.impVaraq = sonlar.indexOf(Math.max(...sonlar));   // eng ko‘p o‘quvchi bor varaq
+    } else {
+      UI.impVaraqlar = [{ nom: f.name, qatorlar: csvQatorlar(await f.text()) }]; UI.impVaraq = 0;
+    }
+    importOyna();
+  } catch (e) { toast(e.message || "Fayl o‘qilmadi", "warn"); }
+}
+
+function importOyna() {
+  const v = UI.impVaraqlar || [], m = UI.importMaqsad || {}, l0 = importTahlil((v[UI.impVaraq] || {}).qatorlar);
+  // Fayl ichidagi takrorlar bitta
+  const kor = new Set(), l = l0.filter(x => { const k = x.ism.toLowerCase() + "|" + x.tel.replace(/\D/g, "").slice(-9); if (kor.has(k)) return false; kor.add(k); return true; });
+  const kurs = m.kursId && byId("kurslar").get(m.kursId);
+  const kursG = kurs ? GR().filter(g => g.kursId === kurs.id && g.holat !== "yopilgan").sort(ismBoyicha) : [];
+  if (kurs && UI.impGuruh === undefined) UI.impGuruh = kursG.length ? kursG[0].id : "";
+  const gid = m.guruhId || (kurs ? UI.impGuruh : "");
+  // Har qator holati
+  l.forEach(x => { x.bor = importMos(x); x.holat = !x.bor ? "yangi" : gid && !azoMi(x.bor, gid) ? "qoshiladi" : "bor"; });
+  UI.importlar = l;
+  const yangi = l.filter(x => x.holat === "yangi").length, qoshiladi = l.filter(x => x.holat === "qoshiladi").length, bor = l.filter(x => x.holat === "bor").length;
+  const telsiz = l.filter(x => x.holat === "yangi" && !x.tel).length;
+  const yoq = gid ? [] : [...new Set(l.filter(x => x.holat === "yangi" && !x.guruhId && x.guruhNomi).map(x => x.guruhNomi.trim()))];
+  const maqsadNom = m.guruhId ? `«${esc(guruh(m.guruhId).nomi)}» ${T.guruh}iga` : kurs ? `«${esc(kurs.nomi)}» kursiga` : "";
+  const HOL = { yangi: ["Yangi", "ok"], qoshiladi: [`${katta(T.guruh)}ga qo‘shiladi`, "primary"], bor: ["Bazada bor", ""] };
+  const html = `<div id="imp-oyna"><h2 class="sheet-h">Excel’dan ${T.oquvchi} qo‘shish</h2>
+    ${maqsadNom ? `<p class="sheet-p" style="margin-top:-6px">${maqsadNom} yuklanadi</p>` : ""}
+    ${v.length > 1 ? `<label class="maydon"><span>Varaq</span><select id="imp-varaq">${v.map((x, i) => `<option value="${i}" ${i === UI.impVaraq ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></label>` : ""}
+    ${kurs ? `<label class="maydon"><span>${katta(T.guruh)}</span><select id="imp-kurs-guruh">${kursG.map(g => `<option value="${g.id}" ${g.id === UI.impGuruh ? "selected" : ""}>${esc(g.nomi)}</option>`).join("")}<option value="" ${!UI.impGuruh ? "selected" : ""}>+ Yangi ${T.guruh} ochish</option></select></label>
+      ${!UI.impGuruh ? `<div class="ikki"><label class="maydon"><span>Yangi ${T.guruh} nomi</span><input id="imp-yangi-nom" value="${esc(kurs.nomi + (kursG.length ? " " + (kursG.length + 1) : ""))}" autocomplete="off"></label>
+        <label class="maydon"><span>Oylik narx, ${SOZLAMALAR.valyuta}</span><input id="imp-yangi-narx" inputmode="numeric" data-pul value="${kurs.narx ? pul(kurs.narx, " ") : ""}" placeholder="400 000" autocomplete="off"></label></div>` : ""}` : ""}
+    ${l.length ? `<p class="sheet-p">${l.length} ta ${T.oquvchi} topildi: <b>${yangi}</b> ta yangi${qoshiladi ? `, <b>${qoshiladi}</b> tasi bazada bor — ${T.guruh}ga qo‘shiladi` : ""}${bor ? `, ${bor} tasi ${gid ? `allaqachon shu ${T.guruh}da` : "bazada bor"} (o‘tkazib yuboriladi)` : ""}.</p>
+      ${telsiz ? `<div class="info-quti"><span class="matn">${telsiz} tasida telefon raqami yo‘q — baribir qo‘shiladi. Raqamni keyin ${T.oquvchi} sahifasida kiritasiz.</span></div>` : ""}
+      <div class="imp-jadval"><table class="mini-jadval"><thead><tr><th>Ism familiya</th><th>Telefon</th><th></th></tr></thead><tbody>${l.slice(0, 50).map(x => `<tr><td>${esc(x.ism)}</td><td>${x.tel ? esc(x.tel) : `<span class="muted">—</span>`}</td><td><span class="pill ${HOL[x.holat][1]}">${HOL[x.holat][0]}</span></td></tr>`).join("")}</tbody></table></div>
+      ${l.length > 50 ? `<p class="muted sm">…va yana ${l.length - 50} ta</p>` : ""}
+      ${yoq.length ? `<div class="info-quti"><label class="toggle"><input type="checkbox" id="imp-guruh" checked> Topilmagan ${yoq.length} ta ${T.guruh}ni ochish</label>
+        <div class="kunlar">${yoq.map(n => `<span class="pill primary">${esc(n)}</span>`).join("")}</div>
+        <label class="maydon"><span>Bu ${T.guruhlar} narxi (oylik), ${SOZLAMALAR.valyuta}</span><input id="imp-narx" inputmode="numeric" data-pul placeholder="400 000" autocomplete="off"></label></div>` : ""}
+      <p class="xato" id="imp-xato" hidden></p>`
+    : `<p class="sheet-p">Bu varaqda ${T.oquvchi} topilmadi. Birinchi qatorda ustun nomlari bo‘lsin: <b>Familiya</b>, <b>Ism</b> (yoki <b>F.I.O</b>), <b>Telefon</b>. Faqat ism ustuni bo‘lsa ham yetadi.</p>`}
+    <div class="sheet-actions"><button class="btn btn-ghost" data-act="modal-yop">Bekor qilish</button>${yangi + qoshiladi ? `<button class="btn btn-primary" data-act="import-tasdiq">${yangi + qoshiladi} tasini qo‘shish</button>` : ""}</div></div>`;
+  const ochiq = Modal.ochiq && Modal.ochiq.querySelector("#imp-oyna");
+  if (ochiq) ochiq.parentNode.innerHTML = html; else Modal.och(html, { keng: true });
+}
+
+Object.assign(AMALLAR, {
+  "import": () => { UI.importMaqsad = UI.bolim === "oquvchilar" && UI.oq && UI.oq.guruh ? { guruhId: UI.oq.guruh } : {}; UI.impGuruh = undefined; $("#fayl-import").click(); },
+  "import-kurs": el => { UI.importMaqsad = { kursId: el.dataset.id }; UI.impGuruh = undefined; $("#fayl-import").click(); },
+  "import-guruh": el => { UI.importMaqsad = { guruhId: el.dataset.id }; UI.impGuruh = undefined; $("#fayl-import").click(); },
+  "import-tasdiq": () => {
+    const l = (UI.importlar || []).filter(x => x.holat !== "bor"), m = UI.importMaqsad || {}, och = $("#imp-guruh") && $("#imp-guruh").checked;
+    const kurs = m.kursId && byId("kurslar").get(m.kursId);
+    let gid = m.guruhId || (kurs ? UI.impGuruh : "");
+    const lx = limitXato(l.filter(x => gid || kurs || x.guruhId || (och && x.guruhNomi)).length);
+    if (lx) return xatoKorsat("#imp-xato", lx);
+    const yangiGuruh = (nom, narx, kursId) => Ombor.yoz("guruhlar", { id: yangiId(), nomi: nom, fan: kurs ? kurs.nomi : "", oqituvchiId: "", xonaId: "", ...nomdanJadval(nom), narxTuri: "oylik", narx,
+      holat: "faol", ochilgan: bugun(), kursId: kursId || "", mavsumId: "", filialId: joriyFilial(), sigim: "", tugashSana: "" }).id;
+    if (kurs && !gid) {
+      const nom = impIsm(($("#imp-yangi-nom") || {}).value), narx = raqam(($("#imp-yangi-narx") || {}).value);
+      if (!nom) return xatoKorsat("#imp-xato", `Yangi ${T.guruh} nomini yozing.`);
+      if (!narx) return xatoKorsat("#imp-xato", `Yangi ${T.guruh} uchun oylik narxni kiriting.`);
+      gid = yangiGuruh(nom, narx, kurs.id);
+    }
+    if (!gid && och) {
+      const narx = raqam($("#imp-narx").value);
+      if (!narx) return xatoKorsat("#imp-xato", `Yangi ${T.guruhlar} uchun oylik narxni kiriting.`);
+      const yg = new Map();
+      l.filter(x => !x.guruhId && x.guruhNomi).forEach(x => { const nom = x.guruhNomi.trim(); if (!yg.has(nom)) yg.set(nom, yangiGuruh(nom, narx, "")); x.guruhId = yg.get(nom); });
+    }
+    const g = gid && guruh(gid);
+    let yangi = 0, qoshildi = 0;
+    l.forEach(x => {
+      const tg = gid || x.guruhId, azo = tg ? { guruhId: tg, qoshilgan: x.sana, chiqqan: "", chegirma: 0, chegirmaId: "" } : null;
+      if (x.bor) {
+        const o = { ...x.bor, azolik: [...(x.bor.azolik || []), ...(azo ? [azo] : [])] };
+        if (!o.tel && x.tel) o.tel = x.tel;
+        if (!o.otaTel && x.otaTel) o.otaTel = x.otaTel;
+        Ombor.yoz("oquvchilar", o); qoshildi++;
+      } else {
+        Ombor.yoz("oquvchilar", { id: yangiId(), ism: x.ism, tel: x.tel, otaTel: x.otaTel, tugilgan: x.tugilgan || "", manba: "", izoh: "Excel’dan import", yaratildi: Date.now(),
+          filialId: (g && g.filialId) || joriyFilial(), azolik: azo ? [azo] : [] });
+        yangi++;
+      }
+    });
+    UI.importlar = null; UI.impVaraqlar = null; Modal.yop(); render();
+    toast(`${yangi} ta yangi ${T.oquvchi} qo‘shildi${qoshildi ? `, ${qoshildi} tasi ${T.guruh}ga biriktirildi` : ""}${g ? ` — «${g.nomi}»` : ""}`);
+  },
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "imp-varaq") { UI.impVaraq = +t.value; importOyna(); }
+  else if (t.id === "imp-kurs-guruh") { UI.impGuruh = t.value; importOyna(); }
 });
 
 

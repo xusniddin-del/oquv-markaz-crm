@@ -294,3 +294,8 @@ pre.kod-blok { background: var(--surface-2); border: 1px solid var(--line); bord
 .sms-qator { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .sms-vaqt { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sms-vaqt select { min-width: 0; }
+
+.imp-jadval { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.imp-jadval .mini-jadval { margin: 0; }
+.imp-jadval th { position: sticky; top: 0; background: var(--surface); }
+.imp-jadval td:nth-child(2) { white-space: nowrap; }
