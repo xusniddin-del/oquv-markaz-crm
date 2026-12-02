@@ -1,5 +1,9 @@
 # Versiyalar tarixi
 
+## 1.13.1 — 2026-12-03
+- Chekni chop etish (80 mm chek printer yoki oddiy printer).
+- O‘quvchilar ro‘yxatida har qatorda 🧾 chek belgisi: o‘quvchining cheklari ochiladi.
+
 ## 1.13.0 — 2026-12-03
 - To‘lov saqlangach muzlatiladi: o‘zgartirish, o‘chirish va pul qaytarish faqat direktorda (lavozim sozlamasidan qat’i nazar).
 - Direktor to‘lovni tahrirlashi mumkin: chek raqami o‘zgarmaydi, avvalgi summa chekda «Direktor o‘zgartirgan» bo‘lib qoladi.

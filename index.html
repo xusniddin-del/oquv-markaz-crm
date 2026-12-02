@@ -824,6 +824,20 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
 .chek-tarix { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.3); display: grid; gap: 2px; }
 .bild-tab { display: flex; gap: 6px; margin: 4px 0 10px; }
 .bild-qator.oqilgan { opacity: .75; }
+
+.qb-amal { display: inline-flex; gap: 2px; justify-content: flex-end; }
+#chop-joy { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  body.chop-rejim { background: #fff !important; }
+  body.chop-rejim > *:not(#chop-joy) { display: none !important; }
+  body.chop-rejim #chop-joy { display: block !important; width: 72mm; margin: 0 auto; color: #000; font: 12px/1.4 system-ui, sans-serif; }
+  body.chop-rejim #chop-joy .chek { background: none !important; border: 1px dashed #000 !important; padding: 8px !important; }
+  body.chop-rejim #chop-joy .ch-q { display: flex; justify-content: space-between; gap: 8px; }
+  body.chop-rejim #chop-joy * { color: #000 !important; box-shadow: none !important; }
+  body.chop-rejim #chop-joy .chek-tarix { background: none !important; border: 1px solid #000 !important; margin-top: 6px; padding: 6px; }
+  body.chop-rejim .chop-oxir { text-align: center; margin-top: 8px; }
+}
 </style>
 </head>
 <body>
@@ -848,7 +862,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.13.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.13.1",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -1365,6 +1379,7 @@ const ICONS = {
   lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   cloud: "M7 18.5a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.5 10a4.3 4.3 0 0 1-.5 8.5z",
   receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+  printer: "M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z",
   arrowR: "M5 12h14M13 6l6 6-6 6",
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
@@ -2297,6 +2312,7 @@ function chekOch(tid) {
     <label class="vh" for="chek-matn">Xabar matni</label>
     <textarea id="chek-matn" rows="3" style="margin-top:12px" data-xabar="chek">${esc(matn)}</textarea>
     <div class="sheet-actions">
+      <button class="btn btn-ghost" data-act="chek-chop">${icon("printer", 18)} Chop etish</button>
       <button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" id="tg-chek" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button>
@@ -3589,13 +3605,13 @@ function qabulJadval() {
       <td>${esc(o.tel || "—")}${o.otaTel ? `<div class="q-sub muted">${katta(T.otaOna)}: ${esc(o.otaTel)}</div>` : ""}</td>
       <td>${oquvchiFaol(o) ? `<span class="pill ok">Faol</span>` : `<span class="pill">Ketgan</span>`} ${x.length ? `<span class="pill bad" title="${esc(x.join(", "))}">Xavf</span>` : ""}</td>
       ${oq ? "" : `<td>${tolovHolati(h)}</td><td class="o"><b class="${h.qarz ? "qizil" : h.ortiqcha ? "yashil" : ""}">${h.qarz ? "−" + pul(h.qarz) : pul(h.ortiqcha)}</b></td>
-      <td class="o"><button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 18)}</button></td>`}</tr>`; }).join("")}</tbody></table></div>`;
+      <td class="o"><div class="qb-amal">${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 18)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov" title="To‘lov">${icon("wallet", 18)}</button></div></td>`}</tr>`; }).join("")}</tbody></table></div>`;
   const kartalar = `<div class="faqat-tor royxat">${ommaviyMumkin() ? `<div class="qator om-hammasi">${qbChkHammasi(l)}<span class="muted sm">Ro‘yxatdagi hammasini belgilash (${l.length})</span></div>` : ""}${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator${qbTan()[o.id] ? " om-tanlangan" : ""}">${qbChk(o)}
       <button class="qator-btn" data-act="profil" data-id="${o.id}"><span class="avatar">${esc(boshHarf(o.ism))}</span>
         <span class="q-mat"><span class="q-nom">${esc(o.ism)}${oquvchiFaol(o) ? "" : ` <span class="pill">Ketgan</span>`}${x.length ? ` <span class="pill bad">Xavf</span>` : ""}</span>
         <span class="q-sub">${guruhlar(o)}${o.tel ? ` · ${esc(o.tel)}` : ""}</span></span>
         ${h ? `<span class="q-ong">${balansPill(h)}</span>` : ""}</button>
-      ${oq ? "" : `<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button>`}</div>`; }).join("")}</div>`;
+      ${oq ? "" : `${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button>`}</div>`; }).join("")}</div>`;
   return jadval + kartalar + `<div class="sahifalash"><span class="muted sm">${bosh + 1}–${bosh + kor.length} / ${l.length} ta</span>
     <div class="amal-qator" style="align-items:center"><label class="muted sm">Qatorlar <select id="qb-hajm">${[15, 30, 50, 100].map(n => `<option ${n === q.hajm ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <button class="icon-btn tekis" data-act="qb-sahifa" data-n="-1" ${q.sahifa <= 1 ? "disabled" : ""} aria-label="Oldingi sahifa">${icon("chevL", 18)}</button>
@@ -5516,7 +5532,7 @@ function chekKorish(id) {
     </div>
     ${c.tarix && c.tarix.length ? tolovTarixBlok({ id: c.manbaId }) : ""}
     <textarea id="chek-matn2" rows="4" class="vh" readonly>${esc(matn)}</textarea>
-    <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
+    <div class="sheet-actions"><button class="btn btn-ghost" data-act="chek-chop">${icon("printer", 18)} Chop etish</button><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
 }
@@ -5554,6 +5570,31 @@ FORMALAR["t-tahrir-forma"] = f => {
   render(); chekOch(t.id); toast("To‘lov o‘zgartirildi");
 };
 
+/* ---------- O‘quvchining cheklari (ro‘yxatdagi 🧾 belgisi) ---------- */
+function oquvchiCheklari(oid) {
+  const o = oquvchi(oid), l = TL().filter(t => t.oquvchiId === oid).sort((a, b) => (b.sana || "").localeCompare(a.sana || "") || (b.yaratildi || 0) - (a.yaratildi || 0));
+  if (!o || !l.length) return toast("Bu o‘quvchida hali to‘lov yo‘q");
+  if (l.length === 1) return chekOch(l[0].id);
+  Modal.och(`<h2 class="sheet-h">${esc(o.ism)} — cheklar</h2>
+    <div class="royxat">${l.map(t => { const c = chekMos(t.id); return `<div class="qator"><button class="qator-btn" data-act="chek" data-id="${t.id}"><span class="avatar">${icon("receipt", 18)}</span>
+      <span class="q-mat"><span class="q-nom">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}</span><span class="q-sub">${c ? `№ ${esc(c.raqam)} · ` : ""}${esc(t.usul || "")}</span></span>
+      <b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b></button></div>`; }).join("")}</div>
+    <div class="sheet-actions"><button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
+}
+
+/* ---------- Chekni chop etish (80 mm chek printer yoki oddiy printer) ---------- */
+function chekChop() {
+  const ch = document.querySelector(".sheet .chek"); if (!ch) return;
+  let q = document.getElementById("chop-joy");
+  if (!q) { q = document.createElement("div"); q.id = "chop-joy"; document.body.appendChild(q); }
+  const tarix = document.querySelector(".sheet .chek-tarix");
+  q.innerHTML = ch.outerHTML + (tarix ? tarix.outerHTML : "") + `<div class="chop-oxir">Rahmat!</div>`;
+  document.body.classList.add("chop-rejim");
+  const tozala = () => { document.body.classList.remove("chop-rejim"); q.innerHTML = ""; window.removeEventListener("afterprint", tozala); };
+  window.addEventListener("afterprint", tozala);
+  setTimeout(() => { window.print(); setTimeout(tozala, 1000); }, 50);
+}
+
 function chekExcel(dan, gacha, nom) {
   const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : c.tarix && c.tarix.length ? `O‘zgartirilgan (avval ${pul(c.tarix[0].summa, " ")})` : ""];
   const sar = ["Chek №", "Sana", "Vaqt", "Turi", "Kimga / o‘quvchi", "Guruh / kategoriya", `Summa (${SOZLAMALAR.valyuta})`, "Usul", "Kim kiritdi", "Izoh", "Holat"];
@@ -5572,6 +5613,8 @@ function chekExcel(dan, gacha, nom) {
 }
 
 Object.assign(AMALLAR, {
+  "oq-cheklar": el => oquvchiCheklari(el.dataset.id),
+  "chek-chop": () => chekChop(),
   "t-tahrir": el => (direktorMi() ? tolovTahrirForma(el.dataset.id) : toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn")),
   "bolim-ot": el => ot(el.dataset.v),
   "chek-tur": el => { UI.chek.tur = el.dataset.v; UI.chek.kun = ""; render(); },

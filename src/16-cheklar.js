@@ -186,7 +186,7 @@ function chekKorish(id) {
     </div>
     ${c.tarix && c.tarix.length ? tolovTarixBlok({ id: c.manbaId }) : ""}
     <textarea id="chek-matn2" rows="4" class="vh" readonly>${esc(matn)}</textarea>
-    <div class="sheet-actions"><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
+    <div class="sheet-actions"><button class="btn btn-ghost" data-act="chek-chop">${icon("printer", 18)} Chop etish</button><button class="btn btn-ghost" data-act="nusxa" data-target="chek-matn2">${icon("copy", 18)} Nusxalash</button>
       <a class="btn btn-soft" href="${esc(tgHavola(matn))}" target="_blank" rel="noopener">${icon("send", 18)} Telegram</a>
       <button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
 }
@@ -224,6 +224,31 @@ FORMALAR["t-tahrir-forma"] = f => {
   render(); chekOch(t.id); toast("To‘lov o‘zgartirildi");
 };
 
+/* ---------- O‘quvchining cheklari (ro‘yxatdagi 🧾 belgisi) ---------- */
+function oquvchiCheklari(oid) {
+  const o = oquvchi(oid), l = TL().filter(t => t.oquvchiId === oid).sort((a, b) => (b.sana || "").localeCompare(a.sana || "") || (b.yaratildi || 0) - (a.yaratildi || 0));
+  if (!o || !l.length) return toast("Bu o‘quvchida hali to‘lov yo‘q");
+  if (l.length === 1) return chekOch(l[0].id);
+  Modal.och(`<h2 class="sheet-h">${esc(o.ism)} — cheklar</h2>
+    <div class="royxat">${l.map(t => { const c = chekMos(t.id); return `<div class="qator"><button class="qator-btn" data-act="chek" data-id="${t.id}"><span class="avatar">${icon("receipt", 18)}</span>
+      <span class="q-mat"><span class="q-nom">${sanaMatn(t.sana)}${t.guruhId && guruh(t.guruhId) ? ` · ${esc(guruh(t.guruhId).nomi)}` : ""}</span><span class="q-sub">${c ? `№ ${esc(c.raqam)} · ` : ""}${esc(t.usul || "")}</span></span>
+      <b class="${t.qaytarish ? "qizil" : ""}">${t.qaytarish ? "−" : ""}${pulS(t.summa)}</b></button></div>`; }).join("")}</div>
+    <div class="sheet-actions"><button class="btn btn-primary" data-act="modal-yop">Yopish</button></div>`);
+}
+
+/* ---------- Chekni chop etish (80 mm chek printer yoki oddiy printer) ---------- */
+function chekChop() {
+  const ch = document.querySelector(".sheet .chek"); if (!ch) return;
+  let q = document.getElementById("chop-joy");
+  if (!q) { q = document.createElement("div"); q.id = "chop-joy"; document.body.appendChild(q); }
+  const tarix = document.querySelector(".sheet .chek-tarix");
+  q.innerHTML = ch.outerHTML + (tarix ? tarix.outerHTML : "") + `<div class="chop-oxir">Rahmat!</div>`;
+  document.body.classList.add("chop-rejim");
+  const tozala = () => { document.body.classList.remove("chop-rejim"); q.innerHTML = ""; window.removeEventListener("afterprint", tozala); };
+  window.addEventListener("afterprint", tozala);
+  setTimeout(() => { window.print(); setTimeout(tozala, 1000); }, 50);
+}
+
 function chekExcel(dan, gacha, nom) {
   const qator = c => [c.raqam, sanaNuqta(c.sana), chekSoat(c), CHEK_TUR[c.tur], c.kimga || "", c.guruh || c.kategoriya || "", c.tur === "qaytarish" ? -c.summa : c.summa, c.usul || "", c.xodimIsm || "", c.izoh || "", c.bekor ? `Bekor: ${sanaNuqta(c.bekor.sana)}` : c.tarix && c.tarix.length ? `O‘zgartirilgan (avval ${pul(c.tarix[0].summa, " ")})` : ""];
   const sar = ["Chek №", "Sana", "Vaqt", "Turi", "Kimga / o‘quvchi", "Guruh / kategoriya", `Summa (${SOZLAMALAR.valyuta})`, "Usul", "Kim kiritdi", "Izoh", "Holat"];
@@ -242,6 +267,8 @@ function chekExcel(dan, gacha, nom) {
 }
 
 Object.assign(AMALLAR, {
+  "oq-cheklar": el => oquvchiCheklari(el.dataset.id),
+  "chek-chop": () => chekChop(),
   "t-tahrir": el => (direktorMi() ? tolovTahrirForma(el.dataset.id) : toast("Saqlangan to‘lovni faqat direktor o‘zgartira oladi.", "warn")),
   "bolim-ot": el => ot(el.dataset.v),
   "chek-tur": el => { UI.chek.tur = el.dataset.v; UI.chek.kun = ""; render(); },

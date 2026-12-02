@@ -490,13 +490,13 @@ function qabulJadval() {
       <td>${esc(o.tel || "—")}${o.otaTel ? `<div class="q-sub muted">${katta(T.otaOna)}: ${esc(o.otaTel)}</div>` : ""}</td>
       <td>${oquvchiFaol(o) ? `<span class="pill ok">Faol</span>` : `<span class="pill">Ketgan</span>`} ${x.length ? `<span class="pill bad" title="${esc(x.join(", "))}">Xavf</span>` : ""}</td>
       ${oq ? "" : `<td>${tolovHolati(h)}</td><td class="o"><b class="${h.qarz ? "qizil" : h.ortiqcha ? "yashil" : ""}">${h.qarz ? "−" + pul(h.qarz) : pul(h.ortiqcha)}</b></td>
-      <td class="o"><button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 18)}</button></td>`}</tr>`; }).join("")}</tbody></table></div>`;
+      <td class="o"><div class="qb-amal">${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 18)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov" title="To‘lov">${icon("wallet", 18)}</button></div></td>`}</tr>`; }).join("")}</tbody></table></div>`;
   const kartalar = `<div class="faqat-tor royxat">${ommaviyMumkin() ? `<div class="qator om-hammasi">${qbChkHammasi(l)}<span class="muted sm">Ro‘yxatdagi hammasini belgilash (${l.length})</span></div>` : ""}${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator${qbTan()[o.id] ? " om-tanlangan" : ""}">${qbChk(o)}
       <button class="qator-btn" data-act="profil" data-id="${o.id}"><span class="avatar">${esc(boshHarf(o.ism))}</span>
         <span class="q-mat"><span class="q-nom">${esc(o.ism)}${oquvchiFaol(o) ? "" : ` <span class="pill">Ketgan</span>`}${x.length ? ` <span class="pill bad">Xavf</span>` : ""}</span>
         <span class="q-sub">${guruhlar(o)}${o.tel ? ` · ${esc(o.tel)}` : ""}</span></span>
         ${h ? `<span class="q-ong">${balansPill(h)}</span>` : ""}</button>
-      ${oq ? "" : `<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button>`}</div>`; }).join("")}</div>`;
+      ${oq ? "" : `${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button>`}</div>`; }).join("")}</div>`;
   return jadval + kartalar + `<div class="sahifalash"><span class="muted sm">${bosh + 1}–${bosh + kor.length} / ${l.length} ta</span>
     <div class="amal-qator" style="align-items:center"><label class="muted sm">Qatorlar <select id="qb-hajm">${[15, 30, 50, 100].map(n => `<option ${n === q.hajm ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <button class="icon-btn tekis" data-act="qb-sahifa" data-n="-1" ${q.sahifa <= 1 ? "disabled" : ""} aria-label="Oldingi sahifa">${icon("chevL", 18)}</button>
