@@ -862,6 +862,44 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
   body.chop-rejim #chop-joy .ch-namuna { display: none; }
   body.chop-rejim #chop-joy .ch-logo img { filter: grayscale(1); }
 }
+
+/* ---------- Tartiblash (1.15) ---------- */
+/* Ismlar harfma-harf sinmasin: so‘z butun qoladi, faqat juda uzun bo‘lsa bo‘linadi */
+.q-nom, .q-sub { overflow-wrap: break-word; word-break: normal; }
+.qator-amal { display: flex; align-items: center; gap: 2px; flex: none; }
+@media (max-width: 600px) { .qator-amal { flex-direction: column; gap: 0; } .qator-amal .icon-btn { width: 38px; height: 38px; min-height: 38px; } }
+/* Tepada: orqaga tugmasi bo‘lsa telefonda logo yashiriladi — sarlavhaga joy */
+@media (max-width: 600px) {
+  .brend { gap: 8px; }
+  .brend .orqaga-btn + .logo { display: none; }
+  .orqaga-btn { width: 40px; height: 40px; }
+  .top .men-chip .mc-mat { display: none; }
+}
+/* Segment tugmalari ikki qatorga bo‘linmasin */
+.seg { overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg > * { flex: 1 1 auto; }
+.seg button, .seg label > span { white-space: nowrap; }
+/* Karta sarlavhasi: joy yetmasa tugmalar pastga tushadi */
+.card-h { flex-wrap: wrap; }
+.card-h > h2, .card-h > div:first-child { flex: 1 1 auto; }
+/* Menyu: kompyuterda ixcham to‘r */
+@media (min-width: 900px) {
+  .menyu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .menyu-k { padding: 14px 16px; gap: 6px; }
+}
+/* Yon menyu ixchamroq: hamma bo‘lim sig‘sin */
+@media (min-width: 900px) {
+  .yon { gap: 2px; }
+  .yon a { min-height: 40px; }
+  .yon-sar { padding: 10px 12px 2px; }
+}
+.q-pill { display: block; margin-top: 4px; }
+.q-mat > .q-sub { display: block; }
+@media (max-width: 420px) {
+  .filial-sel { max-width: 86px; font-size: 12.5px; padding: 6px 6px; }
+  .sarlavha { font-size: 17px; }
+}
 </style>
 </head>
 <body>
@@ -886,7 +924,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.14.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.15.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -2584,13 +2622,8 @@ function renderSozlamalar() {
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
       <span class="q-sub"><b>${esc(x.login || "")}</b> · ${esc(rolNomi(x.rol))}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
       ${x.faol === false ? `<span class="pill">O‘chirilgan</span>` : `<span class="pill ok">Faol</span>`}</button></div>`).join("")}</div></section>
-    <section class="card"><div class="card-h"><h2>Lavozimlar nimani ko‘radi</h2></div><table class="mini-jadval"><tbody>
-      <tr><td><b>Direktor</b></td><td>Hamma bo‘limlar, foyda, oyliklar, xodimlar, sozlamalar, o‘chirish</td></tr>
-      <tr><td><b>Administrator</b></td><td>Qabulxona, lidlar, so‘rovlar, kurslar, ${T.guruhlar}, jadval, davomat, uy vazifalari, to‘lov, qarzdorlar, xabarlar, xarajat kiritish, diqqat</td></tr>
-      <tr><td><b>Sotuv menejeri</b></td><td>Lidlar, so‘rovlar, xabarlar, qabulxona, kurslar, jadval</td></tr>
-      <tr><td><b>Kassir</b></td><td>To‘lov qabul qilish, qarzdorlar, kassa (xarajat), qabulxona, xabarlar</td></tr>
-      <tr><td><b>${katta(T.oqituvchi)}</b></td><td>Faqat o‘z ${T.guruhlar}i: jadval, davomat, uy vazifalari, ${T.oquvchilar} ro‘yxati</td></tr>
-      <tr><td><b>Filial</b></td><td>Xodimga filial biriktirilsa, u faqat o‘sha filial ma’lumotlarini ko‘radi</td></tr></tbody></table></section>`;
+    <section class="card forma"><div class="qator-orasi"><div><b>Kim nimani ko‘radi va qila oladi</b><div class="muted sm">Har bir lavozim uchun bo‘limlar, amallar va kirish vaqti alohida belgilanadi.</div></div>
+      ${direktorMi() ? `<button class="btn btn-soft btn-sm" data-act="soz-tab" data-v="lavozimlar">${icon("sliders", 16)} Lavozimlarni sozlash</button>` : ""}</div></section>`;
 
   if (t === "xonalar") return h + bolimBosh(`${DB.xonalar.length} ta xona`, `<button class="btn btn-primary" data-act="xona-yangi">${icon("plus", 18)} Xona qo‘shish</button>`) +
     (DB.xonalar.length ? `<section class="card"><div class="royxat">${DB.xonalar.slice().sort(ismBoyicha).map(x => {
@@ -3619,9 +3652,8 @@ function qabulJadval() {
   const kartalar = `<div class="faqat-tor royxat">${ommaviyMumkin() ? `<div class="qator om-hammasi">${qbChkHammasi(l)}<span class="muted sm">Ro‘yxatdagi hammasini belgilash (${l.length})</span></div>` : ""}${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator${qbTan()[o.id] ? " om-tanlangan" : ""}">${qbChk(o)}
       <button class="qator-btn" data-act="profil" data-id="${o.id}"><span class="avatar">${esc(boshHarf(o.ism))}</span>
         <span class="q-mat"><span class="q-nom">${esc(o.ism)}${oquvchiFaol(o) ? "" : ` <span class="pill">Ketgan</span>`}${x.length ? ` <span class="pill bad">Xavf</span>` : ""}</span>
-        <span class="q-sub">${guruhlar(o)}${o.tel ? ` · ${esc(o.tel)}` : ""}</span></span>
-        ${h ? `<span class="q-ong">${balansPill(h)}</span>` : ""}</button>
-      ${oq ? "" : `${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button>`}</div>`; }).join("")}</div>`;
+        <span class="q-sub">${guruhlar(o)}</span>${o.tel ? `<span class="q-sub">${esc(o.tel)}</span>` : ""}${h && (h.qarz || h.ortiqcha) ? `<span class="q-pill">${balansPill(h)}</span>` : ""}</span></button>
+      ${oq ? "" : `<div class="qator-amal">${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button></div>`}</div>`; }).join("")}</div>`;
   return jadval + kartalar + `<div class="sahifalash"><span class="muted sm">${bosh + 1}–${bosh + kor.length} / ${l.length} ta</span>
     <div class="amal-qator" style="align-items:center"><label class="muted sm">Qatorlar <select id="qb-hajm">${[15, 30, 50, 100].map(n => `<option ${n === q.hajm ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <button class="icon-btn tekis" data-act="qb-sahifa" data-n="-1" ${q.sahifa <= 1 ? "disabled" : ""} aria-label="Oldingi sahifa">${icon("chevL", 18)}</button>
@@ -6097,8 +6129,9 @@ function chekSozKarta() {
         <p class="muted sm" style="margin:0">Chek raqami, ${T.oquvchi} va summa har doim chiqadi.</p></fieldset>
       <div class="maydon"><span>Qog‘oz o‘lchami</span>${segTugmalar("cs-qogoz", [["58", "58 mm"], ["80", "80 mm"], ["a4", "A4"]], U.qogoz)}</div>
       <div class="maydon"><span>Yozuv o‘lchami</span>${segTugmalar("cs-shrift", [["kichik", "Kichik"], ["orta", "O‘rta"], ["katta", "Katta"]], U.shrift)}</div>
-      <div class="ikki"><label class="maydon"><span>Nusxalar soni</span><select data-cs="nusxa">${[1, 2, 3].map(n => `<option value="${n}" ${+U.nusxa === n ? "selected" : ""}>${n} ta</option>`).join("")}</select></label>
-        <label class="toggle" style="align-self:end;min-height:44px"><input type="checkbox" data-cs="avtoChop" ${U.avtoChop ? "checked" : ""}> To‘lov saqlanganda darhol chop etilsin</label></div>
+      <div class="ikki"><label class="maydon"><span>Bir to‘lovga nechta chek chiqsin</span><select data-cs="nusxa">${[1, 2, 3].map(n => `<option value="${n}" ${+U.nusxa === n ? "selected" : ""}>${n} ta</option>`).join("")}</select></label>
+        <span></span></div>
+      <label class="toggle"><input type="checkbox" data-cs="avtoChop" ${U.avtoChop ? "checked" : ""}> To‘lov saqlanganda chek darhol chop etilsin</label>
       <p class="xato" id="cs-xato" hidden></p>
       <div class="amal-qator"><button type="button" class="btn btn-ghost" data-act="cs-asl">Asl holatiga</button><button type="button" class="btn btn-ghost" data-act="cs-sinov">${icon("printer", 18)} Sinov chop etish</button><button class="btn btn-primary">Saqlash</button></div>
     </form></section>

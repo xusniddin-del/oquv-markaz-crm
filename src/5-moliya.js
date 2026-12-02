@@ -163,13 +163,8 @@ function renderSozlamalar() {
       <span class="avatar">${esc(boshHarf(x.ism))}</span><span class="q-mat"><span class="q-nom">${esc(x.ism)}${x.id === Sessiya.xodimId ? ` <span class="pill primary">Siz</span>` : ""}</span>
       <span class="q-sub"><b>${esc(x.login || "")}</b> · ${esc(rolNomi(x.rol))}${x.oqituvchiId && oqituvchi(x.oqituvchiId) ? ` · ${esc(oqituvchi(x.oqituvchiId).ism)}` : ""}${x.filialId && byId("filiallar").get(x.filialId) ? ` · ${esc(byId("filiallar").get(x.filialId).nomi)}` : ""}</span></span>
       ${x.faol === false ? `<span class="pill">O‘chirilgan</span>` : `<span class="pill ok">Faol</span>`}</button></div>`).join("")}</div></section>
-    <section class="card"><div class="card-h"><h2>Lavozimlar nimani ko‘radi</h2></div><table class="mini-jadval"><tbody>
-      <tr><td><b>Direktor</b></td><td>Hamma bo‘limlar, foyda, oyliklar, xodimlar, sozlamalar, o‘chirish</td></tr>
-      <tr><td><b>Administrator</b></td><td>Qabulxona, lidlar, so‘rovlar, kurslar, ${T.guruhlar}, jadval, davomat, uy vazifalari, to‘lov, qarzdorlar, xabarlar, xarajat kiritish, diqqat</td></tr>
-      <tr><td><b>Sotuv menejeri</b></td><td>Lidlar, so‘rovlar, xabarlar, qabulxona, kurslar, jadval</td></tr>
-      <tr><td><b>Kassir</b></td><td>To‘lov qabul qilish, qarzdorlar, kassa (xarajat), qabulxona, xabarlar</td></tr>
-      <tr><td><b>${katta(T.oqituvchi)}</b></td><td>Faqat o‘z ${T.guruhlar}i: jadval, davomat, uy vazifalari, ${T.oquvchilar} ro‘yxati</td></tr>
-      <tr><td><b>Filial</b></td><td>Xodimga filial biriktirilsa, u faqat o‘sha filial ma’lumotlarini ko‘radi</td></tr></tbody></table></section>`;
+    <section class="card forma"><div class="qator-orasi"><div><b>Kim nimani ko‘radi va qila oladi</b><div class="muted sm">Har bir lavozim uchun bo‘limlar, amallar va kirish vaqti alohida belgilanadi.</div></div>
+      ${direktorMi() ? `<button class="btn btn-soft btn-sm" data-act="soz-tab" data-v="lavozimlar">${icon("sliders", 16)} Lavozimlarni sozlash</button>` : ""}</div></section>`;
 
   if (t === "xonalar") return h + bolimBosh(`${DB.xonalar.length} ta xona`, `<button class="btn btn-primary" data-act="xona-yangi">${icon("plus", 18)} Xona qo‘shish</button>`) +
     (DB.xonalar.length ? `<section class="card"><div class="royxat">${DB.xonalar.slice().sort(ismBoyicha).map(x => {
