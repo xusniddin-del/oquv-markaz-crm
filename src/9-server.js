@@ -32,7 +32,17 @@ const Server = {
     Ombor.sozYoz();
   },
   stat() {
-    return { oquvchilar: DB.oquvchilar.filter(oquvchiFaol).length, guruhlar: DB.guruhlar.filter(g => g.holat !== "yopilgan").length, xodimlar: DB.xodimlar.length, versiya: SOZLAMALAR.versiya };
+    const s = { oquvchilar: DB.oquvchilar.filter(oquvchiFaol).length, guruhlar: DB.guruhlar.filter(g => g.holat !== "yopilgan").length, xodimlar: DB.xodimlar.length, versiya: SOZLAMALAR.versiya };
+    // Sotuvchi admin paneli uchun qisqa ko‘rsatkichlar (ism-familiya yo‘q, faqat raqamlar)
+    try {
+      const oy = joriyOy(), q = DB.oquvchilar.filter(oquvchiFaol).map(o => hisobHolati(o).qarz || 0).filter(x => x > 0);
+      const oyda = (l, f) => sum(l.filter(t => (t.sana || "").startsWith(oy)), f);
+      let k = 0, j = 0; const dan = sanaQosh(bugun(), -30);
+      Object.entries(DB.davomat).forEach(([kk, v]) => { if (kk.slice(-10) < dan) return; Object.values(v).forEach(x => { if (x === "sababli") return; j++; if (x === "keldi" || x === "kechikdi") k++; }); });
+      Object.assign(s, { qarz: Math.round(sum(q, x => x)), qarzdor: q.length, oyTushum: oyda(DB.tolovlar, t => (t.qaytarish ? -1 : 1) * (+t.summa || 0)), oyXarajat: oyda(DB.xarajatlar, x => +x.summa || 0),
+        dav: j ? Math.round(k * 100 / j) : null, lidOy: DB.lidlar.filter(l => l.yaratildi && sanaStr(new Date(l.yaratildi)).startsWith(oy)).length });
+    } catch (e) {}
+    return s;
   },
   async tekshir() {
     const oldin = this.holat + "|" + JSON.stringify(DB.litsenziya);

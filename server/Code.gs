@@ -15,7 +15,7 @@
 
 const VARAQ = "Markazlar";
 const USTUNLAR = ["id", "token", "nomi", "rahbar", "tel", "manzil", "hajm", "login", "royxat", "sinovTugash", "tugash",
-  "holat", "xabar", "izoh", "oxirgiKirish", "oquvchilar", "guruhlar", "xodimlar", "versiya", "tarif", "tiklash", "fayl", "smsCfg"];
+  "holat", "xabar", "izoh", "oxirgiKirish", "oquvchilar", "guruhlar", "xodimlar", "versiya", "tarif", "tiklash", "fayl", "smsCfg", "stat"];
 const TOLOV_VARAQ = "Tolovlar";
 const TOLOV_USTUNLAR = ["billId", "markazId", "markaz", "tarif", "oylar", "summa", "holat", "yaratildi", "tolandi", "usul", "havola", "muhit", "izoh"];
 const XABAR_VARAQ = "Xabarlar";   // markaz ↔ sotuvchi chati (parolni unutish va boshqa savollar)
@@ -131,7 +131,9 @@ const tel9 = t => String(t || "").replace(/\D/g, "").slice(-9);
 const prop = k => PropertiesService.getScriptProperties().getProperty(k);
 const tarifOl = k => TARIFLAR.find(t => t.k === k);
 function ochiq(o) {   // admin uchun: token va tiklash kodisiz
-  const r = {}; USTUNLAR.forEach(k => { if (k !== "token" && k !== "tiklash" && k !== "smsCfg") r[k] = o[k]; }); return r;
+  const r = {}; USTUNLAR.forEach(k => { if (k !== "token" && k !== "tiklash" && k !== "smsCfg" && k !== "stat") r[k] = o[k]; });
+  try { r.stat = o.stat ? JSON.parse(o.stat) : null; } catch (e) { r.stat = null; }
+  r.serverda = !!o.fayl; return r;
 }
 function holatJavob(o, kutilayotgan) {
   return { ok: true, id: o.id, nomi: o.nomi, holat: o.holat || "faol", sinovTugash: o.sinovTugash, tugash: o.tugash, xabar: o.xabar,
@@ -308,6 +310,7 @@ function amal(d) {
     o.oxirgiKirish = hozir();
     const s = d.stat || {};
     ["oquvchilar", "guruhlar", "xodimlar", "versiya"].forEach(k => { if (s[k] !== undefined) o[k] = String(s[k]); });
+    if (s.qarz !== undefined) o.stat = JSON.stringify({ qarz: +s.qarz || 0, qarzdor: +s.qarzdor || 0, oyTushum: +s.oyTushum || 0, oyXarajat: +s.oyXarajat || 0, dav: s.dav === null ? null : +s.dav || 0, lidOy: +s.lidOy || 0, vaqt: hozir() });
     if (d.nomi) o.nomi = String(d.nomi).trim().slice(0, 120);
     yoz(sh, o);
     return holatJavob(o, kutilayotgan);
@@ -337,6 +340,20 @@ function amal(d) {
     const s0 = +d.s || 0, chiq = [];
     Object.keys(f.ns).forEach(n => Object.keys(f.ns[n]).forEach(k => { const x = f.ns[n][k]; if (x.s > s0 && !qabul[n + "|" + k]) chiq.push({ n, k, v: x.v, t: x.t }); }));
     return { ok: true, s: f.v, ozg: chiq, nomlar: NOMLAR };
+  }
+
+  // Sotuvchi admin paneldan «Direktor bo‘lib kirish»: bir martalik kod (10 daqiqa)
+  if (d.amal === "yordam_kirish") {
+    const kesh = CacheService.getScriptCache(), kod = String(d.kod || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40), id = kod.length >= 16 ? kesh.get("yd_" + kod) : null;
+    if (!id) return { ok: false, xato: "Havola eskirgan yoki ishlatilgan. Admin paneldan qaytadan oching." };
+    kesh.remove("yd_" + kod);
+    const o = qatorlar(sh).find(x => x.id === id);
+    if (!o || !o.fayl) return { ok: false, xato: "Markaz ma’lumoti serverda topilmadi." };
+    const fl = faylOl(sh, o), ozg = [], xd = nsQator(fl.f, "xodimlar");
+    const dir = xd.find(x => x.rol === "direktor" && x.faol !== false) || xd.find(x => x.rol === "direktor");
+    if (!dir) return { ok: false, xato: "Markazda direktor topilmadi." };
+    Object.keys(fl.f.ns).forEach(n => Object.keys(fl.f.ns[n]).forEach(k => { const x = fl.f.ns[n][k]; if (x.v !== null) ozg.push({ n, k, v: x.v, t: x.t }); }));
+    return Object.assign(holatJavob(o), { token: o.token, xodimId: dir.id, s: fl.f.v, ozg, yordam: true });
   }
 
   // Istalgan qurilmadan kirish: login + parol xeshi. Markaz topilsa, uning butun ma’lumoti qaytadi
@@ -479,6 +496,51 @@ function amal(d) {
       ["xabar", "izoh", "nomi", "rahbar", "tel", "manzil"].forEach(k => { if (m[k] !== undefined) o[k] = String(m[k]).slice(0, 500); });
       yoz(sh, o);
       return { ok: true, bugun: bugun(), markaz: ochiq(o) };
+    }
+    // Markaz ichi: sozlamalar, xodimlar, lavozimlar va statistika (markaz faylidan)
+    if (d.amal === "admin_markaz") {
+      if (!o.fayl) return { ok: true, yuklanmagan: true };
+      return Object.assign({ ok: true }, adminMarkaz(faylOl(sh, o).f));
+    }
+    // Sozlamalarni masofadan o‘zgartirish: markaz qurilmalari keyingi sinxronda oladi
+    if (d.amal === "admin_soz") {
+      if (!o.fayl) return { ok: false, xato: "Markaz ma’lumoti hali serverga yuklanmagan." };
+      const m = d.soz || {}, fl = faylOl(sh, o), obj = (fl.f.ns._obj = fl.f.ns._obj || {}), cur = (obj.sozlamalar || {}).v || {}, yangi = Object.assign({}, cur);
+      ["markazNomi", "markazTel", "manzil"].forEach(k => { if (m[k] !== undefined) yangi[k] = String(m[k]).trim().slice(0, 200); });
+      if (m.logo !== undefined) { const l = String(m.logo || ""); if (l && (!/^data:image\/(png|jpeg|webp);base64,/.test(l) || l.length > 150000)) return { ok: false, xato: "Logo rasm noto‘g‘ri yoki juda katta." }; yangi.logo = l; }
+      if (m.chek !== undefined) { if (typeof m.chek !== "object" || JSON.stringify(m.chek).length > 4000) return { ok: false, xato: "Chek sozlamasi noto‘g‘ri." }; yangi.chek = m.chek; }
+      if (m.lavozimlar !== undefined) { if (!Array.isArray(m.lavozimlar) || JSON.stringify(m.lavozimlar).length > 30000) return { ok: false, xato: "Lavozimlar noto‘g‘ri." }; yangi.lavozimlar = m.lavozimlar; }
+      faylgaYoz(fl, "_obj", "sozlamalar", yangi, o);
+      if (m.markazNomi) { o.nomi = String(m.markazNomi).trim().slice(0, 120); yoz(sh, o); }
+      return Object.assign({ ok: true, markaz: ochiq(o) }, adminMarkaz(fl.f));
+    }
+    // Xodim: yangi parol, kirishni yoqish/o‘chirish, login
+    if (d.amal === "admin_xodim") {
+      if (!o.fayl) return { ok: false, xato: "Markaz ma’lumoti hali serverga yuklanmagan." };
+      const fl = faylOl(sh, o), xd = fl.f.ns.xodimlar || {}, k = Object.keys(xd).find(z => xd[z].v && (xd[z].v.id === d.xodimId || z === d.xodimId));
+      if (!k) return { ok: false, xato: "Xodim topilmadi." };
+      const x = Object.assign({}, xd[k].v);
+      if (d.parol !== undefined) {
+        const p = String(d.parol);
+        if (x.rol === "direktor" ? p.length < 8 || p.length > 64 : !/^\d{8}$/.test(p)) return { ok: false, xato: x.rol === "direktor" ? "Rahbar paroli 8–64 belgi bo‘lsin." : "Xodim paroli aynan 8 ta raqam bo‘lsin." };
+        x.pinXesh = parolXesh(p);
+      }
+      if (d.faol !== undefined) { if (x.rol === "direktor" && !d.faol) return { ok: false, xato: "Direktorning kirishini o‘chirib bo‘lmaydi." }; x.faol = !!d.faol; }
+      if (d.login !== undefined) {
+        const l = String(d.login).trim().toLowerCase();
+        if (!/^[a-z0-9._]{3,40}$/.test(l)) return { ok: false, xato: "Login: 3–40 belgi, kichik lotin harf, raqam, nuqta yoki pastki chiziq." };
+        if (qatorlarOl(loginVaraq(), LOGIN_USTUNLAR, "markazId").some(r => r.login === l && r.xodimId !== x.id)) return { ok: false, xato: "Bu login band." };
+        x.login = l;
+      }
+      faylgaYoz(fl, "xodimlar", k, x, o); loginIndeks(o.id, fl.f);
+      return Object.assign({ ok: true }, adminMarkaz(fl.f));
+    }
+    // «Direktor bo‘lib kirish»: bir martalik havola (10 daqiqa)
+    if (d.amal === "admin_yordam") {
+      if (!o.fayl) return { ok: false, xato: "Markaz ma’lumoti hali serverga yuklanmagan: markaz saytni internet bilan bir marta ochishi kerak." };
+      const kod = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
+      CacheService.getScriptCache().put("yd_" + kod, o.id, 600);
+      return { ok: true, kod, havola: CRM_MANZIL + "?yordam=" + kod };
     }
     // Naqd yoki kartaga o‘tkazilgan to‘lovni qo‘lda yozish: muddat uzayadi, tushumga qo‘shiladi
     if (d.amal === "admin_tolov_qosh") {
@@ -1249,6 +1311,25 @@ function zipBaytlar(fayllar) {
 }
 
 /* ---------- Hisob-kitob (markaz faylidan) ---------- */
+// Admin panel uchun markaz ichi: sozlamalar, xodimlar, oylik tushum va asosiy ko‘rsatkichlar
+function adminMarkaz(f) {
+  const M = botMalumot(f), b = bugun(), oy = b.slice(0, 7), soz = M.soz || {};
+  const faol = o => (o.azolik || []).some(a => !a.chiqqan || a.chiqqan > b);
+  const oylar = []; for (let i = 5; i >= 0; i--) oylar.push(oyQosh(oy + "-01", -i).slice(0, 7));
+  const summa = (l, m) => l.filter(t => (t.sana || "").slice(0, 7) === m).reduce((s, t) => s + (t.qaytarish ? -1 : 1) * (+t.summa || 0), 0);
+  let keldi = 0, jami = 0; const dan = sanaQosh(b, -30);
+  Object.keys(M.davomat).forEach(k => { const s = k.slice(-10); if (s < dan) return; const v = M.davomat[k]; Object.keys(v).forEach(id => { if (v[id] === "sababli") return; jami++; if (v[id] === "keldi" || v[id] === "kechikdi") keldi++; }); });
+  return {
+    soz: { markazNomi: soz.markazNomi || "", markazTel: soz.markazTel || "", manzil: soz.manzil || "", logo: soz.logo || "", chek: soz.chek || null, lavozimlar: soz.lavozimlar || null },
+    xodimlar: M.xodimlar.map(x => ({ id: x.id, ism: x.ism || "", login: x.login || "", rol: x.rol || "", faol: x.faol !== false, tel: x.tel || "" })),
+    oqituvchilar: M.oqit.map(t => ({ id: t.id, ism: t.ism || "" })),
+    korsatkich: { oquvchi: M.oquvchilar.filter(faol).length, oquvchiJami: M.oquvchilar.length, guruh: M.guruhlar.filter(g => g.holat !== "yopilgan").length, oqituvchi: M.oqit.length,
+      lidOy: M.lidlar.filter(l => l.yaratildi && Utilities.formatDate(new Date(+l.yaratildi), VAQT_ZONA, "yyyy-MM") === oy).length, filial: M.filiallar.length,
+      dav: jami ? Math.round(keldi * 100 / jami) : null, oyTushum: summa(M.tolovlar, oy), oyXarajat: summa(M.xarajatlar, oy), tolovSoni: M.tolovlar.length },
+    oylar: oylar.map(m => ({ oy: m, tushum: summa(M.tolovlar, m), xarajat: summa(M.xarajatlar, m),
+      yangi: M.oquvchilar.filter(o => (o.azolik || []).some(a => (a.qoshilgan || "").slice(0, 7) === m)).length })),
+  };
+}
 function botMalumot(f) {
   const ol = n => nsQator(f, n), obj = k => (((f.ns || {})._obj || {})[k] || {}).v || {};
   const davomat = {}, bekorlar = {};

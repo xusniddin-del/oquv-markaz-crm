@@ -1,5 +1,13 @@
 # Versiyalar tarixi
 
+## 1.16.0 — 2026-12-03
+- Admin panel qayta yozildi: yon menyu, bosh panel (tushum va yangi markazlar grafigi, muddati tugayotgan va uzoq kirmagan markazlar), markazlar ro‘yxatida shu oy tushumi va qarz.
+- Har markaz uchun alohida sahifa: Umumiy (ko‘rsatkichlar, grafiklar), Obuna va to‘lov, Sozlamalar (nom, logo, chek), Xodimlar (yangi parol, login, kirish), Lavozimlar, Chat, Boshqaruv.
+- «Direktor bo‘lib kirish» (yordam rejimi): bir martalik havola, alohida xotira, markaz direktoriga 🔔 xabar.
+- Admin panelda brauzer/telefon «orqaga» tugmasi ishlaydi.
+- CRM serverga qisqa ko‘rsatkichlar yuboradi (qarz, shu oy tushum/xarajat, davomat) — faqat raqamlar.
+- Server: admin_markaz, admin_soz, admin_xodim, admin_yordam, yordam_kirish; Markazlar varag‘iga «stat» ustuni.
+
 ## 1.15.0 — 2026-12-03
 - Telefonda O‘quvchilar ro‘yxati: ismlar endi harfma-harf sinmaydi, telefon va qarz alohida qatorda, chek va to‘lov tugmalari ustun bo‘lib.
 - Tepada orqaga tugmasi bo‘lsa telefonda logo yashiriladi — sarlavha to‘liq ko‘rinadi.
