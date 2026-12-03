@@ -1,5 +1,9 @@
 # Versiyalar tarixi
 
+## 1.18.1 — 2026-12-03
+- Bot «Read timeout expired» xatosi: bot xabarlari endi CRM sinxroni navbatini kutmaydi (alohida qulf). Markaz fayliga yozadigan joylar (ariza, /qabul) umumiy qulfni faqat qisqa vaqtga oladi.
+- CRM: bot xatosi faqat yangi bo‘lsa ko‘rsatiladi (10 daqiqa, navbat bo‘lsa 1 soat); kechikish xatosi uchun tushunarli matn.
+
 ## 1.18.0 — 2026-12-03
 - Telegram bot: har rolga o‘z menyusi va buyruqlari. Mehmon — Ro‘yxatdan o‘tish, Ota-ona, Xodimlar uchun (Ustoz/Administrator/Direktor). Ota-ona — davomat, to‘lovlar va qarz, dars jadvali, farzandlar, markaz bilan aloqa. Ustoz — bugungi darslar, haftalik jadval, olinmagan davomat, guruhlari, guruhidagi qarzdorlar. Administrator — qabul, arizalar, qarzdorlar, bugungi darslar, tushum. Direktor — qabul, kunlik va oylik hisobot (so‘ralganda), qarzdorlar, arizalar, botdagi xodimlar. Telegram «Menu» ro‘yxati ham har chatga rolga qarab. Chiqishda tasdiq so‘raladi.
 - «Internet yo‘q» xatosi: server bir marta javob bermasa dastur yopilmaydi — tepada kichik eslatma chiqadi va o‘zi qayta urinadi (5 s, 15 s, 30 s…). Oxirgi 3 kun ichida tekshirilgan bo‘lsa ishlash davom etadi. So‘rov 45 soniya kutadi va uzilsa bir marta qayta yuboriladi. Internet bor bo‘lsa «Server bilan aloqa yo‘q» deb aniq yoziladi.

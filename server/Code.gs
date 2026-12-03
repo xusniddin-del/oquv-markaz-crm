@@ -1071,6 +1071,12 @@ function botHolatJavob(b, toliq) {
 }
 
 /* ---------- Webhook ---------- */
+// Markaz fayliga yozish CRM sinxroni bilan bir vaqtda bo‘lmasin: umumiy qulf faqat shu qisqa ish uchun
+function fayldaYoz(fn) {
+  const l = LockService.getScriptLock();
+  l.waitLock(25000);
+  try { return fn(); } finally { l.releaseLock(); }
+}
 function botWebhook(e) {
   const mid = String(e.parameter.bot || ""), b = botTop(mid);
   if (!b || b.kalit !== String(e.parameter.k || "")) return;
@@ -1078,9 +1084,11 @@ function botWebhook(e) {
   const kesh = CacheService.getScriptCache(), dk = "tgu_" + mid + "_" + u.update_id;
   if (kesh.get(dk)) return;   // takror kelgan update
   kesh.put(dk, "1", 21600);
-  const lock = LockService.getScriptLock();
-  try { lock.waitLock(20000); } catch (x) { return; }
-  try { botIshla(b, u); } catch (x) { console.error(x); } finally { lock.releaseLock(); }
+  // Bot o‘z navbatida ishlaydi — CRM sinxronini kutmaydi (Telegram 1 daqiqadan oshsa «Read timeout» beradi).
+  // Markaz fayliga yozadigan joylar (ariza, qabul) alohida fayldaYoz() bilan umumiy qulfni oladi.
+  let lock = null; try { lock = LockService.getDocumentLock(); } catch (x) {}
+  if (lock) { try { lock.waitLock(15000); } catch (x) { lock = null; } }
+  try { botIshla(b, u); } catch (x) { console.error(x); } finally { if (lock) lock.releaseLock(); }
 }
 
 // Har rolga o‘z tugmalari: mehmon, ota-ona, ustoz, administrator, direktor
@@ -1247,10 +1255,10 @@ function botIshla(b, upd) {
   if (u.holat === "r_vaqt") {
     if (!text) return;
     data.vaqt = text.replace(/^[^\wА-Яа-яЎўҚқҒғҲҳ]+/, "").slice(0, 60);
-    const fl = faylOl(sh, o), id = "bot" + Date.now().toString(36);
+    const id = "bot" + Date.now().toString(36);
     const lid = { id, ism: data.ism, tel: data.tel, qiziqish: [data.kurs, data.vaqt].filter(Boolean).join(" · "), manba: "Telegram bot", holat: "yangi",
       sinovSana: "", keyingiAloqa: bugun(), izoh: `Telegram botdan ro‘yxatdan o‘tdi. Qulay vaqt: ${data.vaqt}`, yaratildi: Date.now(), oquvchiId: "", filialId: "", tgChat: chat };
-    faylgaYoz(fl, "lidlar", id, lid, o);
+    fayldaYoz(() => faylgaYoz(faylOl(sh, o), "lidlar", id, lid, o));
     tozala(); u.ism = data.ism; u.tel = u.tel || data.tel; if (!u.rol) u.rol = ""; botfSaqla(u);
     const ism1 = data.ism.split(" ").slice(-1)[0] || data.ism;
     smsQosh(o, data.tel, `${nomi}: ${ism1}, ro'yxatdan o'tganingiz uchun rahmat! Tez orada siz bilan bog'lanamiz.${o.tel ? " Tel: " + telKor(o.tel) : ""}`, id);
@@ -1416,20 +1424,25 @@ function botQabul(b, o, sh, u, data, text, y) {
   if (u.holat === "q_tasdiq") {
     if (text === "✏️ Qaytadan") { saqla("q_ism", {}); return y("1/4. O‘quvchining ism-familiyasini yozing:", qabulTugma()); }
     if (text !== "✅ Qabul qilish") return y("«✅ Qabul qilish» yoki «✏️ Qaytadan» ni bosing.", qabulTugma(["✅ Qabul qilish", "✏️ Qaytadan"]));
-    const fl = faylOl(sh, o), f = fl.f, b0 = bugun();
-    // Tarif limiti: faol o‘quvchilar soni
-    const tarif = TARIFLAR.find(t => t.k === o.tarif), faol = nsQator(f, "oquvchilar").filter(x => (x.azolik || []).some(a => !a.chiqqan || a.chiqqan > b0)).length;
-    if (tarif && tarif.limit && faol >= tarif.limit) { u.holat = ""; u.data = "{}"; botfSaqla(u); return y(`❌ «${tarif.nom}» tarifida eng ko‘pi ${tarif.limit} ta faol o‘quvchi. Tarifni oshiring yoki ketgan o‘quvchilarni chiqaring.`, botMenyu(u)); }
-    const g = nsQator(f, "guruhlar").find(x => x.id === data.g.id);
-    if (!g) { u.holat = ""; u.data = "{}"; botfSaqla(u); return y("Guruh topilmadi (o‘chirilgan bo‘lishi mumkin). Qaytadan: /qabul", botMenyu(u)); }
-    const id = "bq" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
-    const yangi = { id, yaratildi: Date.now(), filialId: g.filialId || "", ism: data.ism, tel: data.tel || "", otaTel: data.otaTel || "", tugilgan: "", manba: "Telegram bot",
-      izoh: `Botdan qabul qildi: ${u.ism || ROL_BOT[u.rol]}`, azolik: [{ guruhId: g.id, qoshilgan: b0, chiqqan: "", chegirmaId: "", chegirma: 0 }] };
-    faylgaYoz(fl, "oquvchilar", id, yangi, o);
-    // Shu telefon bilan lid bo‘lsa — «Yozildi»
-    const t9 = [data.tel, data.otaTel].filter(Boolean).map(tel9);
-    nsQator(f, "lidlar").filter(l => l.holat !== "yozildi" && !l.oquvchiId && t9.indexOf(tel9(l.tel)) >= 0).slice(0, 3)
-      .forEach(l => faylgaYoz(fl, "lidlar", l.id, Object.assign({}, l, { holat: "yozildi", oquvchiId: id }), o));
+    const b0 = bugun(), id = "bq" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    const r = fayldaYoz(() => {
+      const fl = faylOl(sh, o), f = fl.f;
+      // Tarif limiti: faol o‘quvchilar soni
+      const tarif = TARIFLAR.find(t => t.k === o.tarif), faol = nsQator(f, "oquvchilar").filter(x => (x.azolik || []).some(a => !a.chiqqan || a.chiqqan > b0)).length;
+      if (tarif && tarif.limit && faol >= tarif.limit) return { xato: `❌ «${tarif.nom}» tarifida eng ko‘pi ${tarif.limit} ta faol o‘quvchi. Tarifni oshiring yoki ketgan o‘quvchilarni chiqaring.` };
+      const g = nsQator(f, "guruhlar").find(x => x.id === data.g.id);
+      if (!g) return { xato: "Guruh topilmadi (o‘chirilgan bo‘lishi mumkin). Qaytadan: /qabul" };
+      const yangi = { id, yaratildi: Date.now(), filialId: g.filialId || "", ism: data.ism, tel: data.tel || "", otaTel: data.otaTel || "", tugilgan: "", manba: "Telegram bot",
+        izoh: `Botdan qabul qildi: ${u.ism || ROL_BOT[u.rol]}`, azolik: [{ guruhId: g.id, qoshilgan: b0, chiqqan: "", chegirmaId: "", chegirma: 0 }] };
+      faylgaYoz(fl, "oquvchilar", id, yangi, o);
+      // Shu telefon bilan lid bo‘lsa — «Yozildi»
+      const t9 = [data.tel, data.otaTel].filter(Boolean).map(tel9);
+      nsQator(f, "lidlar").filter(l => l.holat !== "yozildi" && !l.oquvchiId && t9.indexOf(tel9(l.tel)) >= 0).slice(0, 3)
+        .forEach(l => faylgaYoz(fl, "lidlar", l.id, Object.assign({}, l, { holat: "yozildi", oquvchiId: id }), o));
+      return { g };
+    });
+    if (r.xato) { u.holat = ""; u.data = "{}"; botfSaqla(u); return y(r.xato, botMenyu(u)); }
+    const g = r.g;
     u.holat = ""; u.data = "{}"; botfSaqla(u);
     const nomi = o.nomi || b.nomi, ism1 = data.ism.split(" ").slice(-1)[0] || data.ism;
     const smsTel = data.otaTel || data.tel;
