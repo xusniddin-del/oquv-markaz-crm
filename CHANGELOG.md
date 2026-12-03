@@ -1,5 +1,9 @@
 # Versiyalar tarixi
 
+## 1.17.0 — 2026-12-03
+- Telegram bot: /qabul (yoki «➕ O‘quvchi qabul qilish» tugmasi) — faqat botga ulangan admin va direktor. Ism → telefon → ota-ona telefoni → guruh → tasdiqlash. O‘quvchi CRM’ga tushadi, shu telefon bilan lid bo‘lsa «Yozildi» bo‘ladi, ota-onaga xush kelibsiz SMS, direktor/adminga botda xabar. Tarif limiti va guruh sig‘imi tekshiriladi, o‘xshash o‘quvchi bo‘lsa ogohlantiradi.
+- Bot buyruqlari menyusi eski ulangan botlarda ham avtomatik yangilanadi.
+
 ## 1.16.0 — 2026-12-03
 - Admin panel qayta yozildi: yon menyu, bosh panel (tushum va yangi markazlar grafigi, muddati tugayotgan va uzoq kirmagan markazlar), markazlar ro‘yxatida shu oy tushumi va qarz.
 - Har markaz uchun alohida sahifa: Umumiy (ko‘rsatkichlar, grafiklar), Obuna va to‘lov, Sozlamalar (nom, logo, chek), Xodimlar (yangi parol, login, kirish), Lavozimlar, Chat, Boshqaruv.

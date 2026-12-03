@@ -64,6 +64,9 @@ Code.gs ni yangilab, **New version** bilan Deploy qiling (`sozlash` ni qayta Run
 - **Umumiy** — o‘quvchilar, tushum/xarajat grafigi, qarz, davomat.
 O‘zgarishlar markaz qurilmalariga 1–2 daqiqada yetadi. Qarz ko‘rsatkichi markaz CRM 1.16+ da bir marta ochilgandan keyin chiqadi.
 
+## 10. Botda o‘quvchi qabul qilish (1.17)
+Code.gs ni yangilab, **New version** bilan Deploy qiling. Admin va direktor botda /qabul yozadi (avval /admin yoki /direktor bilan ulangan bo‘lishi kerak).
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.
