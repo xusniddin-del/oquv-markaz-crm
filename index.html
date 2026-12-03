@@ -924,7 +924,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.18.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.18.1",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -5748,7 +5748,9 @@ function botKarta() {
   return `<div class="ikki-ustun"><section class="card forma">
       <div class="card-h" style="margin:0"><div><h2>${icon("send", 20)} ${esc(j.nomi || "Bot")}</h2><a class="link" href="${esc(j.link)}" target="_blank" rel="noopener">@${esc(j.username)}</a></div>
         <a class="btn btn-soft btn-sm" href="${esc(j.link)}" target="_blank" rel="noopener">Botni ochish</a></div>
-      ${w && w.xato && Date.now() / 1000 - w.xatoVaqt < 3600 ? `<div class="banner xavf" style="margin:0">${icon("alert")}<div class="b-mat"><b>Bot xabarlarni qabul qilishda xato:</b> ${esc(w.xato)}. Serverdagi Code.gs yangi versiyada «Deploy» qilinganini tekshiring.</div></div>` : `<div class="muted sm">${icon("check2", 16)} Bot ishlayapti${w && w.kutmoqda ? ` · navbatda ${w.kutmoqda} ta xabar` : ""}</div>`}
+      ${w && w.xato && Date.now() / 1000 - w.xatoVaqt < (w.kutmoqda ? 3600 : 600) ? (/timeout|timed out/i.test(w.xato)
+        ? `<div class="banner" style="margin:0">${icon("alert")}<div class="b-mat"><b>Bot javobi kechikdi</b> (Google serveri sekin javob berdi). Xabarlar yo‘qolmaydi — Telegram ularni qayta yuboradi.${w.kutmoqda ? ` Navbatda: ${w.kutmoqda} ta.` : ""}</div></div>`
+        : `<div class="banner xavf" style="margin:0">${icon("alert")}<div class="b-mat"><b>Bot xabarlarni qabul qilishda xato:</b> ${esc(w.xato)}. Serverdagi Code.gs yangi versiyada «Deploy» qilinganini tekshiring.</div></div>`) : `<div class="muted sm">${icon("check2", 16)} Bot ishlayapti${w && w.kutmoqda ? ` · navbatda ${w.kutmoqda} ta xabar` : ""}</div>`}
       <div class="tilelar">${[["direktor", "Direktor"], ["admin", "Admin"], ["ustoz", "Ustoz"], ["otaona", "Ota-ona"]].map(([k, n]) => tile(n, son[k] || 0, "ulangan", k === "otaona" ? "users" : "user")).join("")}</div>
       ${telsiz.length ? `<div class="info-quti"><span class="matn">${telsiz.length} ta xodimning telefoni yozilmagan: ${telsiz.slice(0, 5).map(x => esc(x.ism)).join(", ")}${telsiz.length > 5 ? "…" : ""}. Botga ulanishi uchun Sozlamalar → Xodimlar’da telefonini kiriting.</span></div>` : ""}
       <div class="amal-qator"><button class="btn btn-ghost btn-sm" data-act="bot-yangila">${icon("refresh", 16)} Yangilash</button><button class="btn btn-ghost btn-sm btn-qizil-matn" data-act="bot-uzish">Botni uzish</button></div></section>
