@@ -1,5 +1,12 @@
 # Versiyalar tarixi
 
+## 1.18.0 — 2026-12-03
+- Telegram bot: har rolga o‘z menyusi va buyruqlari. Mehmon — Ro‘yxatdan o‘tish, Ota-ona, Xodimlar uchun (Ustoz/Administrator/Direktor). Ota-ona — davomat, to‘lovlar va qarz, dars jadvali, farzandlar, markaz bilan aloqa. Ustoz — bugungi darslar, haftalik jadval, olinmagan davomat, guruhlari, guruhidagi qarzdorlar. Administrator — qabul, arizalar, qarzdorlar, bugungi darslar, tushum. Direktor — qabul, kunlik va oylik hisobot (so‘ralganda), qarzdorlar, arizalar, botdagi xodimlar. Telegram «Menu» ro‘yxati ham har chatga rolga qarab. Chiqishda tasdiq so‘raladi.
+- «Internet yo‘q» xatosi: server bir marta javob bermasa dastur yopilmaydi — tepada kichik eslatma chiqadi va o‘zi qayta urinadi (5 s, 15 s, 30 s…). Oxirgi 3 kun ichida tekshirilgan bo‘lsa ishlash davom etadi. So‘rov 45 soniya kutadi va uzilsa bir marta qayta yuboriladi. Internet bor bo‘lsa «Server bilan aloqa yo‘q» deb aniq yoziladi.
+- Server band bo‘lsa ham holat so‘roviga javob beradi (faqat o‘qib).
+- Ochiq turganda sinxron har 20 soniyada (avval 60).
+- «Markaz topilmadi» oynasida markaz ID va «Login bilan kirish» — serverdagi markaz ma’lumotlari yuklanadi.
+
 ## 1.17.0 — 2026-12-03
 - Telegram bot: /qabul (yoki «➕ O‘quvchi qabul qilish» tugmasi) — faqat botga ulangan admin va direktor. Ism → telefon → ota-ona telefoni → guruh → tasdiqlash. O‘quvchi CRM’ga tushadi, shu telefon bilan lid bo‘lsa «Yozildi» bo‘ladi, ota-onaga xush kelibsiz SMS, direktor/adminga botda xabar. Tarif limiti va guruh sig‘imi tekshiriladi, o‘xshash o‘quvchi bo‘lsa ogohlantiradi.
 - Bot buyruqlari menyusi eski ulangan botlarda ham avtomatik yangilanadi.

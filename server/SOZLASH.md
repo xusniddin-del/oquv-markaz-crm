@@ -67,6 +67,9 @@ O‘zgarishlar markaz qurilmalariga 1–2 daqiqada yetadi. Qarz ko‘rsatkichi m
 ## 10. Botda o‘quvchi qabul qilish (1.17)
 Code.gs ni yangilab, **New version** bilan Deploy qiling. Admin va direktor botda /qabul yozadi (avval /admin yoki /direktor bilan ulangan bo‘lishi kerak).
 
+## 11. Rollar menyusi va barqaror aloqa (1.18)
+Code.gs ni yangilab, **New version** bilan Deploy qiling. Bot menyusi har foydalanuvchida keyingi xabarida o‘zi yangilanadi.
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.
