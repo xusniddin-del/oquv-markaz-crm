@@ -6,39 +6,62 @@
 <title>Markazlar boshqaruvi</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0F1B2D">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1B2D'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='24' fill='white' text-anchor='middle'%3EOM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1B2D'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EOM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  --bg: #EEF1F6; --surface: #FFFFFF; --s2: #F4F6FA; --line: #E1E6EF; --text: #0F1B2D; --muted: #5A6880;
-  --primary: #2563EB; --primary-soft: #E7EEFD; --ok: #047857; --ok-soft: #E3F5EE; --warn: #B45309; --warn-soft: #FDF1E2;
-  --bad: #C81E1E; --bad-soft: #FCE8E8; --ink: #0F1B2D; --on-ink: #FFFFFF;
-  --r: 16px; --shadow: 0 1px 2px rgb(16 30 60 / .06), 0 8px 24px -12px rgb(16 30 60 / .16);
+  --bg: #F1F4F9; --surface: #FFFFFF; --s2: #F5F7FB; --line: #E3E8F0; --text: #0F1B2D; --muted: #5E6B82;
+  --primary: #2563EB; --primary-soft: #E8EFFE; --ok: #047857; --ok-soft: #E3F5EE; --warn: #B45309; --warn-soft: #FDF1E2;
+  --bad: #C81E1E; --bad-soft: #FCE8E8; --ink: #0F1B2D; --on-ink: #FFFFFF; --side: #0F1B2D; --side-t: #A9B6CC;
+  --r: 18px; --shadow: 0 1px 2px rgb(16 30 60 / .05), 0 10px 30px -18px rgb(16 30 60 / .25);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0A1120; --surface: #121B2C; --s2: #19243A; --line: #24314A; --text: #E7EDF7; --muted: #97A5BC;
   --primary: #6B9BFF; --primary-soft: #1B2A4A; --ok: #34D399; --ok-soft: #12302A; --warn: #FBBF24; --warn-soft: #33270F;
-  --bad: #F87171; --bad-soft: #3A1A1D; --ink: #E7EDF7; --on-ink: #0A1120; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -12px rgb(0 0 0 / .5);
-  color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #0A1120; --surface: #121B2C; --s2: #19243A; --line: #24314A; --text: #E7EDF7; --muted: #97A5BC;
-  --primary: #6B9BFF; --primary-soft: #1B2A4A; --ok: #34D399; --ok-soft: #12302A; --warn: #FBBF24; --warn-soft: #33270F;
-  --bad: #F87171; --bad-soft: #3A1A1D; --ink: #E7EDF7; --on-ink: #0A1120; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -12px rgb(0 0 0 / .5);
-  color-scheme: dark; }
+  --bad: #F87171; --bad-soft: #3A1A1D; --ink: #E7EDF7; --on-ink: #0A1120; --side: #070D19; --side-t: #8796AF;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px -18px rgb(0 0 0 / .6); color-scheme: dark; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Onest, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 button, input, textarea, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
-.sahifa { max-width: 1400px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 18px; }
-header.bosh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.logo { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; letter-spacing: .02em; flex: none; }
-header.bosh h1 { font-size: 20px; margin: 0; line-height: 1.2; text-wrap: balance; }
-header.bosh .ost { color: var(--muted); font-size: 13px; }
-header.bosh .o { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-.btn { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+svg.ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Karkas: yon menyu + asosiy ---------- */
+.karkas { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+.yon { display: none; }
+.ust-q { min-width: 0; display: flex; flex-direction: column; }
+.top { position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.top h1 { font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .ost { font-size: 12.5px; color: var(--muted); }
+.top .o { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.ichi { padding: 4px max(16px, env(safe-area-inset-right, 0px)) 96px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; max-width: 1360px; width: 100%; }
+.pastki { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pastki button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; position: relative; }
+.pastki button[aria-current="page"] { color: var(--primary); }
+@media (min-width: 980px) {
+  .karkas { grid-template-columns: 248px 1fr; }
+  .yon { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; background: var(--side); color: var(--side-t); padding: 20px 14px; }
+  .yon .brend { display: flex; gap: 10px; align-items: center; padding: 0 6px 18px; color: #fff; }
+  .yon .brend b { display: block; font-size: 15px; } .yon .brend span { font-size: 12px; color: var(--side-t); }
+  .yon button.nav { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+  .yon button.nav:hover { background: rgb(255 255 255 / .06); color: #fff; }
+  .yon button.nav[aria-current="page"] { background: rgb(255 255 255 / .1); color: #fff; }
+  .yon .nav .son { margin-left: auto; }
+  .yon .pas { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+  .pastki { display: none; }
+  .top { padding: 20px 32px 14px; } .top h1 { font-size: 24px; }
+  .ichi { padding: 4px 32px 48px; }
+}
+.logo { width: 40px; height: 40px; border-radius: 12px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; letter-spacing: .02em; flex: none; overflow: hidden; }
+.logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.logo.katta { width: 56px; height: 56px; border-radius: 16px; font-size: 18px; }
+
+/* ---------- Tugma, maydon ---------- */
+.btn { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-decoration: none; color: var(--text); }
 .btn:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.asosiy { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -47,90 +70,128 @@ header.bosh .o { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .btn.xavfli-t { background: var(--bad); border-color: var(--bad); color: #fff; }
 .btn.ok-t { background: var(--ok); border-color: var(--ok); color: #fff; }
 .btn.kichik { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
-.btn:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible, tr:focus-visible, .kart:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }
-svg.ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.ikon { width: 40px; padding: 0; }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .chip:focus-visible, tr:focus-visible, .kart:focus-visible, .tab:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }
+label.maydon { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
+input, textarea, select { background: var(--s2); border: 1.5px solid var(--line); border-radius: 12px; min-height: 44px; padding: 10px 12px; width: 100%; }
+textarea { min-height: 80px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--primary); flex: none; }
+.belgi { display: flex; gap: 10px; align-items: center; font-weight: 500; cursor: pointer; min-height: 34px; }
+.xato { color: var(--bad); font-weight: 600; font-size: 14px; margin: 0; }
+.ikki { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.qator { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.muted { color: var(--muted); } .sm { font-size: 13px; }
 
-/* Kirish */
+/* ---------- Kirish ---------- */
 .kirish { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .kirish form { width: min(400px, 100%); background: var(--surface); border-radius: 22px; padding: 28px 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
-.kirish h1 { margin: 0; font-size: 22px; } .kirish p { margin: 0; color: var(--muted); }
-label.maydon { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-input, textarea { background: var(--s2); border: 1.5px solid var(--line); border-radius: 12px; min-height: 44px; padding: 10px 12px; width: 100%; }
-textarea { min-height: 80px; resize: vertical; }
-input:focus, textarea:focus { outline: none; border-color: var(--primary); }
-.xato { color: var(--bad); font-weight: 600; font-size: 14px; margin: 0; }
+.kirish h1 { font-size: 22px; } .kirish p { margin: 0; color: var(--muted); }
 
-/* Ko‘rsatkichlar */
-.plitkalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.plitka { background: var(--surface); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; border: 0; text-align: left; cursor: pointer; }
-.plitka b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+/* ---------- Kartalar, ko‘rsatkichlar ---------- */
+.karta { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.blok { background: var(--surface); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); min-width: 0; }
+.blok-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.blok h3 { font-size: 16px; }
+.plitkalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 46%), 1fr)); gap: 12px; }
+.plitka { background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; border: 0; text-align: left; cursor: pointer; min-width: 0; }
+.plitka.statik { cursor: default; }
+.plitka .pi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); margin-bottom: 4px; }
+.plitka b { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
 .plitka span { color: var(--muted); font-size: 13px; }
-.plitka[aria-pressed="true"] { outline: 2px solid var(--primary); }
 .plitka.ok b { color: var(--ok); } .plitka.warn b { color: var(--warn); } .plitka.bad b { color: var(--bad); }
+.plitka.ok .pi { background: var(--ok-soft); color: var(--ok); } .plitka.warn .pi { background: var(--warn-soft); color: var(--warn); } .plitka.bad .pi { background: var(--bad-soft); color: var(--bad); }
+.plitka[aria-pressed="true"] { outline: 2px solid var(--primary); }
+.panjara { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .panjara.ikki-u { grid-template-columns: 1.4fr 1fr; } .panjara.teng { grid-template-columns: 1fr 1fr; } }
 
-/* Asboblar */
+/* Grafik */
+.grafik { width: 100%; height: auto; max-height: 260px; display: block; }
+.grafik text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.grafik .ust { fill: var(--text); font-weight: 700; font-size: 11px; }
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* Asboblar, chiplar */
 .asboblar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .qidiruv { flex: 1 1 260px; position: relative; }
 .qidiruv input { padding-left: 38px; background: var(--surface); }
 .qidiruv svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
 .chiplar { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .chip .son { opacity: .7; font-variant-numeric: tabular-nums; }
+.tablar { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tablar::-webkit-scrollbar { display: none; }
+.tab { flex: none; border: 0; background: none; padding: 10px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 6px; align-items: center; }
+.tab[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
 
 /* Jadval */
-.karta { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 .jadval-q { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-tbody tr { cursor: pointer; } tbody tr:hover { background: var(--s2); }
+tbody tr[data-id], tbody tr[data-m] { cursor: pointer; } tbody tr[data-id]:hover, tbody tr[data-m]:hover { background: var(--s2); }
 tbody tr:last-child td { border-bottom: 0; }
-td.raq { text-align: right; font-variant-numeric: tabular-nums; }
+td.raq, th.raq { text-align: right; font-variant-numeric: tabular-nums; }
 .id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+.nom { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.nom .logo { width: 34px; height: 34px; border-radius: 10px; font-size: 12px; }
 .nom b { display: block; } .nom span { color: var(--muted); font-size: 13px; }
-.pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--s2); color: var(--muted); }
 .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.sinov { background: var(--primary-soft); color: var(--primary); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.bad { background: var(--bad-soft); color: var(--bad); }
-.muted { color: var(--muted); } .sm { font-size: 13px; }
 .bosh-holat { padding: 40px 20px; text-align: center; color: var(--muted); }
 .kartalar { display: none; }
-@media (max-width: 760px) {
-  .jadval-q { display: none; }
+@media (max-width: 860px) {
+  .jadval-q.moslash { display: none; }
   .kartalar { display: flex; flex-direction: column; }
   .kart { padding: 14px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; width: 100%; }
   .kart:last-child { border-bottom: 0; }
-  header.bosh .o { margin-left: 0; width: 100%; }
 }
+.royxat-q { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.royxat-q:first-child { border-top: 0; }
+.royxat-q .mat { flex: 1; min-width: 0; }
+.royxat-q .mat b { display: block; }
 
-/* Panel */
-.parda { position: fixed; inset: 0; background: rgb(8 14 28 / .45); z-index: 20; display: flex; justify-content: flex-end; }
-.panel { width: min(520px, 100%); height: 100%; background: var(--bg); overflow-y: auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: -12px 0 40px -12px rgb(0 0 0 / .3); }
-.panel-bosh { display: flex; align-items: flex-start; gap: 12px; }
-.panel-bosh h2 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; }
-.panel-bosh .yop { margin-left: auto; }
-.blok { background: var(--surface); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
-.blok h3 { margin: 0; font-size: 14px; }
+/* Markaz sahifasi */
+.m-bosh { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.m-bosh .mat { flex: 1 1 240px; min-width: 0; }
+.m-bosh h2 { font-size: 22px; }
+.m-bosh .amal { display: flex; gap: 8px; flex-wrap: wrap; }
 .malumot { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; margin: 0; }
 .malumot dt { color: var(--muted); } .malumot dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.qator { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tasdiq { background: var(--bad-soft); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.yangi-parol { background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
+.yangi-parol code { font-size: 18px; letter-spacing: .08em; color: var(--text); background: var(--surface); padding: 4px 10px; border-radius: 8px; }
+.lav { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.lav-chk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 2px 14px; }
+.kunlar { display: flex; gap: 6px; flex-wrap: wrap; }
+.kunlar label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.chek-k { border: 1px dashed var(--line); background: var(--s2); border-radius: 14px; padding: 14px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; max-width: 300px; margin: 0 auto; width: 100%; }
+.chek-k .c { text-align: center; } .chek-k .q { display: flex; justify-content: space-between; gap: 8px; }
+.chek-k img { max-width: 80px; max-height: 56px; display: block; margin: 0 auto; }
+
+/* Qo‘ng‘iroqcha, chat */
 .qongiroq-t { position: relative; }
 .badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
-.bild-oyna { position: fixed; top: 72px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(400px, calc(100% - 32px)); max-height: min(70vh, 560px); overflow-y: auto; background: var(--surface); border-radius: var(--r); box-shadow: 0 16px 48px -12px rgb(0 0 0 / .35); z-index: 15; border: 1px solid var(--line); }
-.bild-oyna h3 { margin: 0; padding: 14px 16px; font-size: 15px; border-bottom: 1px solid var(--line); }
+.bild-oyna { position: fixed; top: 72px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(400px, calc(100% - 32px)); max-height: min(70vh, 560px); overflow-y: auto; background: var(--surface); border-radius: 16px; box-shadow: 0 20px 50px -20px rgb(0 0 0 / .45); z-index: 30; border: 1px solid var(--line); }
+.bild-oyna h3 { padding: 14px 16px; font-size: 15px; border-bottom: 1px solid var(--line); }
 .bild { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; width: 100%; cursor: pointer; }
 .bild:hover { background: var(--s2); } .bild:last-child { border-bottom: 0; }
 .bild.yangi { background: color-mix(in srgb, var(--primary-soft) 70%, transparent); }
-.chat-r { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; padding: 10px; background: var(--s2); border-radius: 12px; }
+.chat-r { display: flex; flex-direction: column; gap: 8px; height: min(52vh, 420px); overflow-y: auto; padding: 12px; background: var(--s2); border-radius: 12px; }
 .cx { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .cx.m { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
 .cx.a { align-self: flex-end; background: var(--primary); color: #fff; }
 .cx .v { font-size: 11px; opacity: .75; }
 .cx.sorov { border: 2px solid var(--warn); }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 40; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 50; max-width: calc(100% - 32px); box-shadow: 0 10px 30px -10px rgb(0 0 0 / .5); }
+@media (min-width: 980px) { .toast { bottom: 28px; } }
 .aylana { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: a .8s linear infinite; display: inline-block; }
 @keyframes a { to { transform: rotate(360deg); } }
+.skelet { height: 120px; border-radius: var(--r); background: linear-gradient(90deg, var(--surface), var(--s2), var(--surface)); background-size: 200% 100%; animation: sk 1.2s infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
 </style>
 </head>
 <body>
@@ -139,34 +200,74 @@ td.raq { text-align: right; font-variant-numeric: tabular-nums; }
 <script>
 "use strict";
 /* =====================================================================
-   O‘quv Markaz CRM — sotuvchining admin sayti
-   Barcha markazlarni ko‘rish, bloklash, muddatini uzaytirish, xabar yuborish.
-   Ma’lumot Google Sheets serveridan keladi; parol serverda tekshiriladi.
+   O‘quv Markaz CRM — sotuvchining admin paneli
+   Bosh panel (grafiklar), markazlar, to‘lovlar, Avto-SMS.
+   Har markaz sahifasi: umumiy ko‘rsatkichlar, obuna, sozlamalar (nom,
+   logo, chek), xodimlar (parol, login, kirish), lavozimlar, chat,
+   boshqaruv va «Direktor bo‘lib kirish» (yordam rejimi).
+   Ma’lumot Google Apps Script serveridan keladi; parol serverda tekshiriladi.
    ===================================================================== */
 const SERVER = "https://script.google.com/macros/s/AKfycbxZshxNSq_BtBGPIpcSw9VXBvwhGCeLPrf4T0P6W2O8w_sPSbLNEAPHC2O91DiuXwAE/exec";   // Google Apps Script veb-ilova manzili (CRM dagi SOZLAMALAR.server bilan bir xil)
 
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const OY_QISQA = ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"];
 const sanaMatn = s => { if (!s) return "—"; const [y, m, d] = s.slice(0, 10).split("-").map(Number); return `${d}-${OYLAR[m - 1]} ${y}`; };
 const kunFarqi = (a, b) => Math.round((Date.UTC(...b.split("-").map((x, i) => i === 1 ? x - 1 : +x)) - Date.UTC(...a.split("-").map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
 const sanaQosh = (s, kun) => { const p = s.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + kun)).toISOString().slice(0, 10); };
 const oyQosh = (s, n) => { const p = s.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1 + n, 1)), oxir = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(p[2], oxir)).padStart(2, "0")}`; };
-const son = n => String(+n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const son = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const qisqaSon = n => { n = +n || 0; const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace(".0", "") + " mlrd" : a >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "") + " mln" : a >= 1e3 ? Math.round(n / 1e3) + " ming" : String(n); };
+const boshHarf = s => String(s || "?").replace(/o‘quv|markazi?|o'quv/gi, " ").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
 const IC = {
   qidir: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5", yangila: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7", chiq: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
   x: "M6 6l12 12M18 6L6 18", nusxa: "M9 9h11v11H9zM5 15H4V4h11v1", qulf: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", ochiq: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2",
-  xabar: "M4 5h16v11H8l-4 4z", qongiroq: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0", kalit: "M14.5 9.5a4 4 0 1 0-3.9 4.9L9 16v2H7v2H4v-3l6.1-6.1A4 4 0 0 0 14.5 9.5z", tel: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2", tar: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14", oy: "M12 3a9 9 0 1 0 9 9", kun: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
+  xabar: "M4 5h16v11H8l-4 4z", qongiroq: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0", kalit: "M14.5 9.5a4 4 0 1 0-3.9 4.9L9 16v2H7v2H4v-3l6.1-6.1A4 4 0 0 0 14.5 9.5z",
+  tel: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2", tar: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14", kun: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
+  uy: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", bino: "M4 21V5l8-3 8 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4", hamyon: "M4 7h16v12H4zM4 7l12-3v3M16 13h2",
+  sms: "M4 5h16v11H8l-4 4zM8 10h8", orqa: "M15 18l-6-6 6-6", kirish: "M10 4H6v16h4M14 8l4 4-4 4M18 12H8", foydalanuvchi: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0",
+  sozla: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4", grafik: "M4 20V10M10 20V4M16 20v-8M22 20H2", chek: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+  ogoh: "M12 4l9 16H3zM12 10v4M12 17v.5", ok: "M5 12l5 5 9-10", yuklash: "M12 16V4M7 9l5-5 5 5M5 20h14", tahrir: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", guruh: "M4 7h16M4 12h16M4 17h10",
 };
-const ic = (n, s = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const ic = (n, s = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${IC[n] || IC.x}"/></svg>`;
+
+// CRM dagi lavozim tahrirlash uchun bo‘lim va amal nomlari (CRM 15-lavozim.js bilan bir xil)
+const BOLIM_NOMI = { statistika: "Statistika", oquvchilar: "Qabulxona", davomat: "Davomat", diqqat: "Diqqat", xabarlar: "Xabarlar", avtosms: "Avto-SMS", sorovlar: "So‘rovlar", lidlar: "Lidlar",
+  kurslar: "Kurslar", guruhlar: "Guruhlar", jadval: "Dars jadvali", vazifalar: "Uy vazifalari", tolov: "To‘lovlar", qarzdorlar: "Qarzdorlar", cheklar: "Cheklar", kassa: "Kassa",
+  chegirmalar: "Chegirmalar", mavsumlar: "Mavsumlar", oqituvchilar: "O‘qituvchilar" };
+const AMAL_NOMI = { tolovQabul: "To‘lov qabul qilish", moliyaKorish: "Tushum, qarzlar va hisobotlarni ko‘rish", xarajat: "Xarajat kiritish", oylikTolash: "O‘qituvchilarga oylik berish",
+  oylikKorish: "O‘z oyligini ko‘rish", davomat: "Davomat olish va darsni bekor qilish", oquvchiQosh: "O‘quvchi qo‘shish va tahrirlash", oquvchiOchir: "O‘quvchini o‘chirish",
+  importExcel: "Excel’dan yuklash va ommaviy amallar", kursGuruh: "Kurs va guruh ochish, tahrirlash", eksport: "Ma’lumotni Excel’ga yuklab olish" };
+const HUQUQ = { admin: ["bosh", "oquvchilar", "davomat", "diqqat", "xabarlar", "avtosms", "sorovlar", "lidlar", "kurslar", "guruhlar", "jadval", "vazifalar", "tolov", "qarzdorlar", "kassa", "chegirmalar", "menyu"],
+  menejer: ["bosh", "lidlar", "sorovlar", "xabarlar", "oquvchilar", "kurslar", "jadval", "menyu"], kassir: ["bosh", "tolov", "qarzdorlar", "kassa", "oquvchilar", "xabarlar", "menyu"],
+  oqituvchi: ["bosh", "jadval", "davomat", "vazifalar", "oquvchilar", "menyu"] };
+const HAMMA_AMAL = Object.fromEntries(Object.keys(AMAL_NOMI).map(k => [k, true]));
+const vaqtAsl = () => ({ yoqilgan: false, dan: "08:00", gacha: "20:00", kunlar: [1, 2, 3, 4, 5, 6] });
+const LAVOZIM_ASL = () => [
+  { id: "admin", nom: "Administrator", turi: "xodim", bolimlar: HUQUQ.admin, amallar: { ...HAMMA_AMAL, oylikTolash: false, oylikKorish: false, oquvchiOchir: false }, vaqt: vaqtAsl() },
+  { id: "menejer", nom: "Sotuv menejeri", turi: "xodim", bolimlar: HUQUQ.menejer, amallar: { oquvchiQosh: true }, vaqt: vaqtAsl() },
+  { id: "kassir", nom: "Kassir", turi: "xodim", bolimlar: HUQUQ.kassir, amallar: { tolovQabul: true, moliyaKorish: true, xarajat: true }, vaqt: vaqtAsl() },
+  { id: "oqituvchi", nom: "O‘qituvchi", turi: "oqituvchi", bolimlar: HUQUQ.oqituvchi, amallar: { davomat: true, oylikKorish: true }, vaqt: vaqtAsl() },
+];
+const KUN_QISQA = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
+const CHEK_QATOR = { guruh: "Guruh", sana: "Sana va vaqt", usul: "To‘lov usuli", xodim: "Qabul qilgan xodim", balans: "Joriy balans", izoh: "Izoh", tel: "Markaz telefoni", manzil: "Markaz manzili" };
+const chekAsl = () => ({ logo: true, yuqori: "", pastki: "Rahmat! Bilim — eng yaxshi sarmoya.", qator: { guruh: true, sana: true, usul: true, xodim: true, balans: true, izoh: true, tel: true, manzil: false }, qogoz: "80", avtoChop: false, nusxa: 1, shrift: "orta" });
 
 const H = {
   parol: "",   // faqat kirish paytida; keyin server bergan sessiya kaliti ishlatiladi
   sessiya: (() => { try { return sessionStorage.getItem("om-admin-s") || ""; } catch (e) { return ""; } })(),
   markazlar: [], tolovlar: [], tariflar: [], oylar: [1, 3, 6, 12], tolovYoqilgan: true, bugun: "", yuklanmoqda: false, xato: "",
-  filtr: "hammasi", qidiruv: "", tanlangan: "", tasdiq: "", korinish: "markazlar", naqd: null,
+  filtr: "hammasi", qidiruv: "", tartib: "yangi", tasdiq: "", naqd: null,
   bildirish: { soni: 0, suhbatlar: [] }, qongiroq: false, chat: null, parolTaklif: "",
+  // Yo‘l: #bosh | #markazlar | #tolovlar | #sms | #m/M0001/tab
+  bolim: "bosh", tanlangan: "", mtab: "umumiy",
+  mi: {},          // markaz ichi: { [id]: { yuk, xato, d } }
+  yangiParol: null, // { xodimId, parol }
+  lavTahrir: null,  // lavozimlar nusxasi (tahrirlanmoqda)
+  chekTahrir: null, logoYangi: undefined,
 };
 
 async function sorov(amal, d = {}) {
@@ -177,89 +278,165 @@ async function sorov(amal, d = {}) {
     if (!r.ok) throw new Error("Server javobi: " + r.status);
     const j = await r.json();
     if (!j.ok && (j.kod === "parol" || j.kod === "blok")) { chiqish(j.xato); throw new Error(j.xato); }
+    if (!j.ok && /Noma.lum amal/.test(j.xato || "")) throw new Error("Server eski versiyada: Code.gs ni yangilab, qayta Deploy qiling.");
     return j;
   } catch (e) { throw e.name === "AbortError" ? new Error("Server javob bermadi.") : e; }
   finally { clearTimeout(t); }
 }
-function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+function toast(m, uzoq) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, uzoq ? 7000 : 2800); }
 
 // Markaz holati: bloklangan > tugagan > obuna > sinov
 function tur(m) {
   const tugash = [m.sinovTugash, m.tugash].filter(Boolean).sort().pop() || "";
-  const qoldi = tugash ? kunFarqi(H.bugun, tugash) : -1;
+  const qoldi = tugash && H.bugun ? kunFarqi(H.bugun, tugash) : -1;
   if (m.holat === "bloklangan") return { k: "bloklangan", n: "Bloklangan", c: "bad", tugash, qoldi };
   if (qoldi < 0) return { k: "tugagan", n: "Muddati tugagan", c: "warn", tugash, qoldi };
   if (m.tugash && m.tugash >= (m.sinovTugash || "")) return { k: "obuna", n: "Obuna", c: "ok", tugash, qoldi };
   return { k: "sinov", n: "Bepul sinov", c: "sinov", tugash, qoldi };
 }
-const FILTRLAR = [["hammasi", "Hammasi"], ["obuna", "Obuna"], ["sinov", "Bepul sinov"], ["arafa", "7 kunda tugaydi"], ["tugagan", "Muddati tugagan"], ["bloklangan", "Bloklangan"]];
-const mos = (m, f) => { const t = tur(m); return f === "hammasi" || t.k === f || (f === "arafa" && (t.k === "obuna" || t.k === "sinov") && t.qoldi <= 7); };
+const FILTRLAR = [["hammasi", "Hammasi"], ["obuna", "Obuna"], ["sinov", "Bepul sinov"], ["arafa", "7 kunda tugaydi"], ["tugagan", "Muddati tugagan"], ["bloklangan", "Bloklangan"], ["nofaol", "7+ kun kirmagan"]];
+const kirmaganKun = m => (m.oxirgiKirish && H.bugun ? kunFarqi(m.oxirgiKirish.slice(0, 10), H.bugun) : 999);
+const mos = (m, f) => { const t = tur(m); return f === "hammasi" || t.k === f || (f === "arafa" && (t.k === "obuna" || t.k === "sinov") && t.qoldi <= 7) || (f === "nofaol" && t.k !== "bloklangan" && kirmaganKun(m) >= 7); };
 const oxirgiMatn = s => { if (!s) return "—"; const kun = kunFarqi(s.slice(0, 10), H.bugun); return kun <= 0 ? `bugun, ${s.slice(11, 16)}` : kun === 1 ? "kecha" : `${kun} kun oldin`; };
-
 const tarifNom = k => (H.tariflar.find(t => t.k === k) || {}).nom || "";
 const USUL = { click: "Click", payme: "Payme", uzcard: "Uzcard", humo: "Humo", naqd: "Naqd", karta: "Kartaga o‘tkazma" };
 const usulNom = u => USUL[u] || (u ? u.charAt(0).toUpperCase() + u.slice(1) : "—");
 const tolanganlar = () => H.tolovlar.filter(t => t.holat === "tolandi");
 const oyTushum = oy => tolanganlar().filter(t => (t.tolandi || "").slice(0, 7) === oy).reduce((s, t) => s + (+t.summa || 0), 0);
+const markaz = id => H.markazlar.find(x => x.id === id);
+const mLogo = (m, cls = "logo") => { const i = H.mi[m.id] && H.mi[m.id].d && H.mi[m.id].d.soz && H.mi[m.id].d.soz.logo; return `<span class="${cls}">${i ? `<img src="${esc(i)}" alt="">` : esc(boshHarf(m.nomi))}</span>`; };
+
+/* ---------- Grafik (SVG ustunlar) ---------- */
+// qatorlar: [{ l: "Dek", q: [qiymat1, qiymat2?] }], ranglar: ["var(--primary)", ...]
+function ustunGrafik(qatorlar, ranglar, { b = 200, ust = true } = {}) {
+  const W = 560, H0 = b, chap = 8, past = 22, tepa = 18, n = qatorlar.length, k = ranglar.length;
+  const max = Math.max(1, ...qatorlar.flatMap(r => r.q.map(v => Math.max(0, +v || 0))));
+  const kenglik = (W - chap * 2) / n, ustun = Math.min(34, (kenglik - 14) / k);
+  const y = v => tepa + (H0 - tepa - past) * (1 - Math.max(0, v) / max);
+  let s = `<svg class="grafik" viewBox="0 0 ${W} ${H0}" role="img">`;
+  [0.5, 1].forEach(f => { const yy = y(max * f); s += `<line x1="${chap}" x2="${W - chap}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 4"/>`; });
+  qatorlar.forEach((r, i) => {
+    const x0 = chap + i * kenglik + (kenglik - ustun * k - 4 * (k - 1)) / 2;
+    r.q.forEach((v, j) => {
+      const x = x0 + j * (ustun + 4), yy = y(v), h = Math.max(2, H0 - past - yy);
+      s += `<rect x="${x}" y="${H0 - past - h}" width="${ustun}" height="${h}" rx="5" fill="${ranglar[j]}" opacity="${i === n - 1 ? 1 : .78}"><title>${esc(r.l)}: ${son(v)}</title></rect>`;
+      if (ust && j === 0 && v > 0) s += `<text class="ust" x="${x + ustun / 2}" y="${H0 - past - h - 5}" text-anchor="middle">${qisqaSon(v)}</text>`;
+    });
+    s += `<text x="${chap + i * kenglik + kenglik / 2}" y="${H0 - 6}" text-anchor="middle">${esc(r.l)}</text>`;
+  });
+  return s + "</svg>";
+}
+const oxirgiOylar = (n = 6) => { const b = (H.bugun || new Date().toISOString().slice(0, 10)).slice(0, 7) + "-01"; return Array.from({ length: n }, (_, i) => oyQosh(b, i - n + 1).slice(0, 7)); };
+const oyQ = m => OY_QISQA[+m.slice(5, 7) - 1];
 
 /* ---------- Chizish ---------- */
+const NAV = [["bosh", "Bosh panel", "uy"], ["markazlar", "Markazlar", "bino"], ["tolovlar", "To‘lovlar", "hamyon"], ["sms", "Avto-SMS", "sms"]];
 function chiz() {
   const ilova = $("#ilova");
   if (!H.sessiya) { ilova.innerHTML = kirishOyna(); setTimeout(() => $("#parol") && $("#parol").focus(), 30); return; }
-  const l = H.markazlar, b = H.bugun;
-  const sana = t => l.filter(m => mos(m, t)).length;
-  const qidir = H.qidiruv.trim().toLowerCase(), qd = qidir.replace(/\D/g, "");
-  const royxat = l.filter(m => mos(m, H.filtr) && (!qidir || [m.nomi, m.rahbar, m.id, m.manzil, m.login].some(x => String(x || "").toLowerCase().includes(qidir)) || (qd.length >= 3 && String(m.tel).replace(/\D/g, "").includes(qd))))
-    .sort((a, c) => (c.royxat || "").localeCompare(a.royxat || "") || c.id.localeCompare(a.id));
-  const oyYangi = l.filter(m => (m.royxat || "").slice(0, 7) === (b || "").slice(0, 7)).length;
-  const oquvchi = l.filter(m => tur(m).k !== "bloklangan").reduce((s, m) => s + (+m.oquvchilar || 0), 0);
-  const plitka = (f, n, cls, matn) => `<button class="plitka ${cls}" data-filtr="${f}" aria-pressed="${H.filtr === f}"><b>${son(n)}</b><span>${matn}</span></button>`;
-  ilova.innerHTML = `<div class="sahifa">
-    <header class="bosh"><div class="logo">OM</div><div><h1>Markazlar boshqaruvi</h1><div class="ost">O‘quv Markaz CRM · ${b ? sanaMatn(b) : ""}</div></div>
-      <div class="o"><button class="btn qongiroq-t" data-a="qongiroq" aria-label="Bildirishnomalar${H.bildirish.soni ? `: ${H.bildirish.soni} ta yangi` : ""}" aria-expanded="${H.qongiroq}">${ic("qongiroq")}<span id="badge" class="badge" ${H.bildirish.soni ? "" : "hidden"}>${H.bildirish.soni}</span></button>
-        <button class="btn" data-a="yangila" ${H.yuklanmoqda ? "disabled" : ""}>${H.yuklanmoqda ? `<span class="aylana"></span>` : ic("yangila")} Yangilash</button>
-        <button class="btn" data-a="chiqish">${ic("chiq")} Chiqish</button></div></header>
-    ${H.xato ? `<p class="xato">${esc(H.xato)}</p>` : ""}
-    <div class="plitkalar">
-      ${plitka("hammasi", l.length, "", "Jami markaz")}${plitka("obuna", sana("obuna"), "ok", "Obunada")}${plitka("sinov", sana("sinov"), "", "Bepul sinovda")}
-      ${plitka("arafa", sana("arafa"), "warn", "7 kunda tugaydi")}${plitka("tugagan", sana("tugagan"), "warn", "Muddati tugagan")}${plitka("bloklangan", sana("bloklangan"), "bad", "Bloklangan")}
-      <div class="plitka" style="cursor:default"><b>${son(oyYangi)}</b><span>Shu oy ro‘yxatdan o‘tgan</span></div>
-      <div class="plitka" style="cursor:default"><b>${son(oquvchi)}</b><span>Jami faol o‘quvchi</span></div>
-      <button class="plitka ok" data-a="korinish" data-k="tolovlar"><b>${son(oyTushum((b || "").slice(0, 7)))}</b><span>Shu oy tushum, so‘m</span></button>
-      <div class="plitka" style="cursor:default"><b>${son(oyTushum(b ? oyQosh(b.slice(0, 8) + "01", -1).slice(0, 7) : ""))}</b><span>O‘tgan oy tushum, so‘m</span></div>
-    </div>
-    ${H.tolovYoqilgan ? "" : `<p class="xato" style="font-weight:500">Online to‘lov ulanmagan: Apps Script’da TEZCHECK_KALIT qo‘yilmagan. Markazlar faqat sizga murojaat qilib to‘lay oladi.</p>`}
-    <div class="chiplar" role="tablist">${[["markazlar", "Markazlar"], ["tolovlar", "To‘lovlar"], ["sms", "Avto-SMS"]].map(([k, n]) => `<button class="chip" data-a="korinish" data-k="${k}" aria-pressed="${H.korinish === k}">${n}</button>`).join("")}</div>
-    ${H.korinish === "sms" ? smsKorinish() : H.korinish === "tolovlar" ? tolovlarJadval() : `
-    ${H.korinish === "tolovlar" ? "" : `<div class="asboblar"><label class="qidiruv">${ic("qidir")}<span hidden>Qidiruv</span><input id="qidiruv" type="search" placeholder="Nomi, telefon, rahbar yoki ID" value="${esc(H.qidiruv)}" autocomplete="off"></label>
-      <div class="chiplar">${FILTRLAR.map(([k, n]) => `<button class="chip" data-filtr="${k}" aria-pressed="${H.filtr === k}">${n} <span class="son">${sana(k)}</span></button>`).join("")}</div></div>`}
-    <section class="karta">${royxat.length ? `
-      <div class="jadval-q"><table><thead><tr><th>ID</th><th>Markaz</th><th>Telefon</th><th>Holat</th><th>Tarif</th><th>Tugashi</th><th style="text-align:right">O‘quvchi</th><th>Oxirgi kirish</th><th>Ro‘yxat</th></tr></thead>
-        <tbody>${royxat.map(m => { const t = tur(m); return `<tr data-id="${esc(m.id)}" tabindex="0">
-          <td class="id">${esc(m.id)}</td><td class="nom"><b>${esc(m.nomi)}</b><span>${esc(m.rahbar)}${m.manzil ? " · " + esc(m.manzil) : ""}</span></td>
-          <td>${esc(m.tel)}</td><td><span class="pill ${t.c}">${t.n}</span></td><td>${esc(tarifNom(m.tarif) || "—")}</td>
-          <td>${sanaMatn(t.tugash)}<div class="muted sm">${t.qoldi < 0 ? `${-t.qoldi} kun o‘tdi` : `${t.qoldi} kun qoldi`}</div></td>
-          <td class="raq">${son(m.oquvchilar)}</td><td class="muted">${oxirgiMatn(m.oxirgiKirish)}</td><td class="muted">${sanaMatn(m.royxat)}</td></tr>`; }).join("")}</tbody></table></div>
-      <div class="kartalar">${royxat.map(m => { const t = tur(m); return `<button class="kart" data-id="${esc(m.id)}">
-          <div class="nom"><b>${esc(m.nomi)}</b><span>${esc(m.tel)} · ${esc(m.rahbar)}</span></div><span class="pill ${t.c}">${t.n}</span>
-          <span class="muted sm">${esc(m.id)}${m.tarif ? " · " + esc(tarifNom(m.tarif)) : ""} · ${son(m.oquvchilar)} o‘quvchi · ${oxirgiMatn(m.oxirgiKirish)}</span><span class="muted sm">${t.qoldi < 0 ? "tugagan" : t.qoldi + " kun"}</span></button>`; }).join("")}</div>`
-      : `<div class="bosh-holat">${l.length ? "Bu filtr bo‘yicha markaz yo‘q." : H.yuklanmoqda ? "Yuklanmoqda…" : "Hali birorta markaz ro‘yxatdan o‘tmagan. Markaz CRM’da ro‘yxatdan o‘tishi bilan shu yerda paydo bo‘ladi."}</div>`}
-    </section>`}</div>${H.qongiroq ? bildOyna() : ""}${H.tanlangan ? panel() : ""}`;
+  const fokus = document.activeElement && document.activeElement.id, kursor = fokus && "selectionStart" in document.activeElement ? document.activeElement.selectionStart : null;
+  const m = H.tanlangan && markaz(H.tanlangan);
+  const sarlavha = m ? m.nomi : (NAV.find(n => n[0] === H.bolim) || NAV[0])[1];
+  const joriy = m ? "markazlar" : H.bolim;
+  ilova.innerHTML = `<div class="karkas">
+    <aside class="yon"><div class="brend"><span class="logo" style="background:#fff;color:var(--side)">OM</span><div><b>Markazlar</b><span>O‘quv Markaz CRM</span></div></div>
+      ${NAV.map(([k, n, i]) => `<button class="nav" data-a="nav" data-k="${k}" ${joriy === k ? `aria-current="page"` : ""}>${ic(i, 20)} ${n}${k === "markazlar" ? `<span class="son sm">${H.markazlar.length}</span>` : ""}</button>`).join("")}
+      <div class="pas"><button class="nav" data-a="mavzu">${ic("oy", 20)} Mavzu</button><button class="nav" data-a="chiqish">${ic("chiq", 20)} Chiqish</button></div></aside>
+    <div class="ust-q">
+      <header class="top">${m || H.bolim !== "bosh" ? `<button class="btn ikon" data-a="orqaga" aria-label="Orqaga">${ic("orqa", 20)}</button>` : ""}
+        <div style="min-width:0"><h1>${esc(sarlavha)}</h1><div class="ost">${m ? esc(m.id) + " · " + esc(m.rahbar || "") : H.bugun ? sanaMatn(H.bugun) : ""}</div></div>
+        <div class="o"><button class="btn ikon qongiroq-t" data-a="qongiroq" aria-label="Bildirishnomalar${H.bildirish.soni ? `: ${H.bildirish.soni} ta yangi` : ""}" aria-expanded="${H.qongiroq}">${ic("qongiroq")}<span id="badge" class="badge" ${H.bildirish.soni ? "" : "hidden"}>${H.bildirish.soni}</span></button>
+          <button class="btn ikon" data-a="yangila" aria-label="Yangilash" ${H.yuklanmoqda ? "disabled" : ""}>${H.yuklanmoqda ? `<span class="aylana"></span>` : ic("yangila")}</button></div></header>
+      <main class="ichi">${H.xato ? `<p class="xato">${esc(H.xato)}</p>` : ""}${m ? markazSahifa(m) : H.bolim === "markazlar" ? markazlarSahifa() : H.bolim === "tolovlar" ? tolovlarJadval() : H.bolim === "sms" ? smsKorinish() : boshPanel()}</main>
+    </div></div>
+    <nav class="pastki">${NAV.map(([k, n, i]) => `<button data-a="nav" data-k="${k}" ${joriy === k ? `aria-current="page"` : ""}>${ic(i, 22)}${n.split(" ")[0]}</button>`).join("")}</nav>
+    ${H.qongiroq ? bildOyna() : ""}`;
+  if (fokus) { const el = document.getElementById(fokus); if (el) { el.focus(); if (kursor !== null) try { el.setSelectionRange(kursor, kursor); } catch (e) {} } }
+  const r = $("#chat-r"); if (r) r.scrollTop = r.scrollHeight;
 }
 
+/* ---------- Bosh panel ---------- */
+function boshPanel() {
+  const l = H.markazlar, b = H.bugun || "";
+  if (!l.length && H.yuklanmoqda) return `<div class="skelet"></div><div class="skelet"></div>`;
+  const sana = f => l.filter(m => mos(m, f)).length;
+  const oquvchi = l.filter(m => tur(m).k !== "bloklangan").reduce((s, m) => s + (+m.oquvchilar || 0), 0);
+  const oylar = oxirgiOylar(6);
+  const plitka = (f, n, cls, matn, i) => `<button class="plitka ${cls}" data-a="filtrga" data-f="${f}"><span class="pi">${ic(i)}</span><b>${son(n)}</b><span>${matn}</span></button>`;
+  const arafa = l.filter(m => mos(m, "arafa")).sort((a, c) => tur(a).qoldi - tur(c).qoldi);
+  const nofaol = l.filter(m => mos(m, "nofaol")).sort((a, c) => kirmaganKun(c) - kirmaganKun(a));
+  const top = l.filter(m => tur(m).k !== "bloklangan").sort((a, c) => (+c.oquvchilar || 0) - (+a.oquvchilar || 0)).slice(0, 6);
+  const qatorM = (m, o) => `<div class="royxat-q" data-m="${esc(m.id)}" style="cursor:pointer">${mLogo(m)}<div class="mat"><b>${esc(m.nomi)}</b><span class="muted sm">${esc(m.tel || "")}</span></div>${o}</div>`;
+  return `<div class="plitkalar">
+      ${plitka("hammasi", l.length, "", "Jami markaz", "bino")}${plitka("obuna", sana("obuna"), "ok", "Obunada", "ok")}${plitka("sinov", sana("sinov"), "", "Bepul sinovda", "kun")}
+      ${plitka("arafa", sana("arafa"), "warn", "7 kunda tugaydi", "ogoh")}${plitka("tugagan", sana("tugagan"), "warn", "Muddati tugagan", "ogoh")}${plitka("bloklangan", sana("bloklangan"), "bad", "Bloklangan", "qulf")}
+      <div class="plitka statik"><span class="pi">${ic("foydalanuvchi")}</span><b>${son(oquvchi)}</b><span>Jami faol o‘quvchi</span></div>
+      <button class="plitka ok" data-a="nav" data-k="tolovlar"><span class="pi">${ic("hamyon")}</span><b>${qisqaSon(oyTushum(b.slice(0, 7)))}</b><span>Shu oy tushum, so‘m</span></button>
+    </div>
+    ${H.tolovYoqilgan ? "" : `<p class="xato" style="font-weight:500">Online to‘lov ulanmagan: Apps Script’da TEZCHECK_KALIT qo‘yilmagan. Markazlar faqat sizga murojaat qilib to‘lay oladi.</p>`}
+    <div class="panjara teng">
+      <section class="blok"><div class="blok-h"><h3>Tushum</h3><span class="muted sm">Oxirgi 6 oy, so‘m</span></div>
+        ${ustunGrafik(oylar.map(o => ({ l: oyQ(o), q: [oyTushum(o)] })), ["var(--primary)"])}</section>
+      <section class="blok"><div class="blok-h"><h3>Yangi markazlar</h3><span class="muted sm">Oxirgi 6 oy</span></div>
+        ${ustunGrafik(oylar.map(o => ({ l: oyQ(o), q: [l.filter(m => (m.royxat || "").slice(0, 7) === o).length, l.filter(m => (m.royxat || "").slice(0, 7) === o && tur(m).k === "obuna").length] })), ["var(--primary)", "var(--ok)"])}
+        <div class="legend"><span><i style="background:var(--primary)"></i>Ro‘yxatdan o‘tgan</span><span><i style="background:var(--ok)"></i>Hozir obunada</span></div></section>
+    </div>
+    <div class="panjara teng">
+      <section class="blok"><div class="blok-h"><h3>Muddati tugayapti</h3><button class="btn kichik" data-a="filtrga" data-f="arafa">Hammasi</button></div>
+        ${arafa.length ? `<div>${arafa.slice(0, 6).map(m => qatorM(m, `<span class="pill ${tur(m).qoldi <= 2 ? "bad" : "warn"}">${tur(m).qoldi} kun</span>`)).join("")}</div>` : `<p class="muted sm" style="margin:0">7 kun ichida tugaydigan markaz yo‘q.</p>`}</section>
+      <section class="blok"><div class="blok-h"><h3>Uzoq kirmagan</h3><button class="btn kichik" data-a="filtrga" data-f="nofaol">Hammasi</button></div>
+        ${nofaol.length ? `<div>${nofaol.slice(0, 6).map(m => qatorM(m, `<span class="muted sm">${kirmaganKun(m) >= 999 ? "hech qachon" : kirmaganKun(m) + " kun"}</span>`)).join("")}</div>` : `<p class="muted sm" style="margin:0">Hamma markaz oxirgi haftada kirgan.</p>`}</section>
+    </div>
+    <section class="blok"><div class="blok-h"><h3>Eng katta markazlar</h3><span class="muted sm">Faol o‘quvchilar soni</span></div>
+      ${top.length ? `<div>${top.map(m => qatorM(m, `<b>${son(m.oquvchilar)}</b>`)).join("")}</div>` : `<p class="muted sm" style="margin:0">Hali markaz yo‘q.</p>`}</section>`;
+}
+
+/* ---------- Markazlar ro‘yxati ---------- */
+function markazlarSahifa() {
+  const l = H.markazlar;
+  const sana = t => l.filter(m => mos(m, t)).length;
+  const qidir = H.qidiruv.trim().toLowerCase(), qd = qidir.replace(/\D/g, "");
+  const TARTIB = { yangi: (a, c) => (c.royxat || "").localeCompare(a.royxat || "") || c.id.localeCompare(a.id), katta: (a, c) => (+c.oquvchilar || 0) - (+a.oquvchilar || 0),
+    tugash: (a, c) => tur(a).qoldi - tur(c).qoldi, faol: (a, c) => (c.oxirgiKirish || "").localeCompare(a.oxirgiKirish || "") };
+  const royxat = l.filter(m => mos(m, H.filtr) && (!qidir || [m.nomi, m.rahbar, m.id, m.manzil, m.login].some(x => String(x || "").toLowerCase().includes(qidir)) || (qd.length >= 3 && String(m.tel).replace(/\D/g, "").includes(qd))))
+    .sort(TARTIB[H.tartib] || TARTIB.yangi);
+  return `<div class="asboblar"><label class="qidiruv">${ic("qidir")}<span hidden>Qidiruv</span><input id="qidiruv" type="search" placeholder="Nomi, telefon, rahbar yoki ID" value="${esc(H.qidiruv)}" autocomplete="off"></label>
+      <select id="tartib" style="width:auto;min-height:40px" aria-label="Tartib">${[["yangi", "Yangi ro‘yxatdan"], ["katta", "O‘quvchi ko‘p"], ["tugash", "Muddati yaqin"], ["faol", "Oxirgi kirgan"]].map(([k, n]) => `<option value="${k}" ${H.tartib === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="chiplar">${FILTRLAR.map(([k, n]) => `<button class="chip" data-filtr="${k}" aria-pressed="${H.filtr === k}">${n} <span class="son">${sana(k)}</span></button>`).join("")}</div>
+    <section class="karta">${royxat.length ? `
+      <div class="jadval-q moslash"><table><thead><tr><th>Markaz</th><th>Telefon</th><th>Holat</th><th>Tarif</th><th>Tugashi</th><th class="raq">O‘quvchi</th><th class="raq">Shu oy tushumi</th><th class="raq">Qarz</th><th>Oxirgi kirish</th></tr></thead>
+        <tbody>${royxat.map(m => { const t = tur(m), s = m.stat || {}; return `<tr data-m="${esc(m.id)}" tabindex="0">
+          <td><div class="nom">${mLogo(m)}<div><b>${esc(m.nomi)}</b><span>${esc(m.id)} · ${esc(m.rahbar)}</span></div></div></td>
+          <td>${esc(m.tel)}</td><td><span class="pill ${t.c}">${t.n}</span></td><td>${esc(tarifNom(m.tarif) || "—")}</td>
+          <td>${sanaMatn(t.tugash)}<div class="muted sm">${t.qoldi < 0 ? `${-t.qoldi} kun o‘tdi` : `${t.qoldi} kun qoldi`}</div></td>
+          <td class="raq">${son(m.oquvchilar)}</td><td class="raq">${s.oyTushum !== undefined ? son(s.oyTushum) : "—"}</td><td class="raq" style="${s.qarz ? "color:var(--bad)" : ""}">${s.qarz !== undefined ? son(s.qarz) : "—"}</td>
+          <td class="muted">${oxirgiMatn(m.oxirgiKirish)}</td></tr>`; }).join("")}</tbody></table></div>
+      <div class="kartalar">${royxat.map(m => { const t = tur(m); return `<button class="kart" data-m="${esc(m.id)}">
+          <div class="nom">${mLogo(m)}<div><b>${esc(m.nomi)}</b><span>${esc(m.tel)} · ${esc(m.rahbar)}</span></div></div><span class="pill ${t.c}">${t.n}</span>
+          <span class="muted sm">${esc(m.id)}${m.tarif ? " · " + esc(tarifNom(m.tarif)) : ""} · ${son(m.oquvchilar)} o‘quvchi · ${oxirgiMatn(m.oxirgiKirish)}</span><span class="muted sm">${t.qoldi < 0 ? "tugagan" : t.qoldi + " kun"}</span></button>`; }).join("")}</div>`
+      : `<div class="bosh-holat">${l.length ? "Bu filtr bo‘yicha markaz yo‘q." : H.yuklanmoqda ? "Yuklanmoqda…" : "Hali birorta markaz ro‘yxatdan o‘tmagan. Markaz CRM’da ro‘yxatdan o‘tishi bilan shu yerda paydo bo‘ladi."}</div>`}
+    </section>`;
+}
+
+/* ---------- To‘lovlar ---------- */
 const TOLOV_HOLAT = { tolandi: ["To‘langan", "ok"], kutilmoqda: ["Kutilmoqda", "sinov"], bekor: ["Bekor", "bad"], eskirdi: ["Eskirgan", "warn"] };
 function tolovQator(t, markazUstun = true) {
   const [hn, hc] = TOLOV_HOLAT[t.holat] || [t.holat, "sinov"];
-  return `<tr ${markazUstun ? `data-id="${esc(t.markazId)}" tabindex="0"` : ""}><td class="muted sm">${esc((t.tolandi || t.yaratildi || "").replace(" ", ", "))}</td>
-    ${markazUstun ? `<td class="nom"><b>${esc(t.markaz)}</b><span>${esc(t.markazId)}</span></td>` : ""}
+  return `<tr ${markazUstun ? `data-m="${esc(t.markazId)}" tabindex="0"` : ""}><td class="muted sm">${esc((t.tolandi || t.yaratildi || "").replace(" ", ", "))}</td>
+    ${markazUstun ? `<td><b>${esc(t.markaz)}</b><div class="id">${esc(t.markazId)}</div></td>` : ""}
     <td>${esc(tarifNom(t.tarif) || t.tarif)} · ${esc(t.oylar)} oy</td><td class="raq"><b>${son(t.summa)}</b></td>
     <td>${esc(usulNom(t.usul))}</td><td><span class="pill ${hc}">${hn}</span></td></tr>`;
 }
 function tolovlarJadval() {
   const l = H.tolovlar.slice().sort((a, c) => (c.tolandi || c.yaratildi || "").localeCompare(a.tolandi || a.yaratildi || ""));
-  const jami = tolanganlar().reduce((s, t) => s + (+t.summa || 0), 0);
-  return `<section class="karta">${l.length ? `<div style="padding:14px 16px;border-bottom:1px solid var(--line)" class="muted sm">Jami tushum: <b style="color:var(--text)">${son(jami)} so‘m</b> · ${tolanganlar().length} ta to‘lov</div>
-    <div class="jadval-q" style="display:block"><table><thead><tr><th>Sana</th><th>Markaz</th><th>Tarif</th><th style="text-align:right">Summa</th><th>Usul</th><th>Holat</th></tr></thead>
+  const jami = tolanganlar().reduce((s, t) => s + (+t.summa || 0), 0), oylar = oxirgiOylar(12);
+  return `<div class="plitkalar">
+      <div class="plitka statik ok"><span class="pi">${ic("hamyon")}</span><b>${qisqaSon(oyTushum((H.bugun || "").slice(0, 7)))}</b><span>Shu oy, so‘m</span></div>
+      <div class="plitka statik"><span class="pi">${ic("kun")}</span><b>${qisqaSon(oyTushum(oylar[10]))}</b><span>O‘tgan oy, so‘m</span></div>
+      <div class="plitka statik"><span class="pi">${ic("grafik")}</span><b>${qisqaSon(jami)}</b><span>Jami tushum, so‘m</span></div>
+      <div class="plitka statik"><span class="pi">${ic("chek")}</span><b>${son(tolanganlar().length)}</b><span>To‘lovlar soni</span></div></div>
+    <section class="blok"><div class="blok-h"><h3>Oylar bo‘yicha tushum</h3><span class="muted sm">Oxirgi 12 oy</span></div>${ustunGrafik(oylar.map(o => ({ l: oyQ(o), q: [oyTushum(o)] })), ["var(--primary)"], { b: 220 })}</section>
+    <section class="karta">${l.length ? `<div class="jadval-q"><table><thead><tr><th>Sana</th><th>Markaz</th><th>Tarif</th><th class="raq">Summa</th><th>Usul</th><th>Holat</th></tr></thead>
     <tbody>${l.map(t => tolovQator(t)).join("")}</tbody></table></div>`
     : `<div class="bosh-holat">Hali to‘lov yo‘q. Markaz CRM’da tarif tanlab to‘lasa yoki siz naqd to‘lov qo‘shsangiz, shu yerda ko‘rinadi.</div>`}</section>`;
 }
@@ -270,41 +447,242 @@ function smsKorinish() {
   if (!s) { if (!H.smsYuk) smsYukla(); return `<section class="karta"><div class="bosh-holat">${H.smsXato ? esc(H.smsXato) : "Yuklanmoqda…"}</div></section>`; }
   const g = s.global, j = s.jami, q = s.qurilmalar.slice().sort((a, c) => (c.online - a.online) || (c.bugun - a.bugun));
   return `<div class="plitkalar">
-      <div class="plitka" style="cursor:default"><b>${son(q.length)}</b><span>Ulangan telefon</span></div>
-      <div class="plitka ok" style="cursor:default"><b>${son(j.onlayn)}</b><span>Hozir onlayn</span></div>
-      <div class="plitka ok" style="cursor:default"><b>${son(j.bugun)}</b><span>Bugun yuborildi</span></div>
-      <div class="plitka" style="cursor:default"><b>${son(j.navbatda)}</b><span>Navbatda</span></div>
-      <div class="plitka bad" style="cursor:default"><b>${son(j.xato)}</b><span>Bugun xato</span></div></div>
+      <div class="plitka statik"><b>${son(q.length)}</b><span>Ulangan telefon</span></div>
+      <div class="plitka statik ok"><b>${son(j.onlayn)}</b><span>Hozir onlayn</span></div>
+      <div class="plitka statik ok"><b>${son(j.bugun)}</b><span>Bugun yuborildi</span></div>
+      <div class="plitka statik"><b>${son(j.navbatda)}</b><span>Navbatda</span></div>
+      <div class="plitka statik bad"><b>${son(j.xato)}</b><span>Bugun xato</span></div></div>
     ${g.off ? `<p class="xato">Avto-SMS hamma markazlar uchun o‘chirilgan. Telefonlar SMS yubormaydi.</p>` : ""}
-    <section class="karta">${q.length ? `<div class="jadval-q" style="display:block"><table><thead><tr><th>Markaz</th><th>Telefon</th><th>SIM</th><th>Holat</th><th>Versiya</th><th style="text-align:right">Bugun</th><th style="text-align:right">Xato</th><th style="text-align:right">Navbatda</th></tr></thead>
-      <tbody>${q.map(x => `<tr data-id="${esc(x.acc)}" tabindex="0"><td class="nom"><b>${esc(x.markaz)}</b><span>${esc(x.acc)}${x.auto ? " · avtomatik eslatma yoqilgan" : ""}</span></td>
+    <section class="karta">${q.length ? `<div class="jadval-q"><table><thead><tr><th>Markaz</th><th>Telefon</th><th>SIM</th><th>Holat</th><th>Versiya</th><th class="raq">Bugun</th><th class="raq">Xato</th><th class="raq">Navbatda</th></tr></thead>
+      <tbody>${q.map(x => `<tr data-m="${esc(x.acc)}" tabindex="0"><td><b>${esc(x.markaz)}</b><div class="muted sm">${esc(x.acc)}${x.auto ? " · avtomatik eslatma yoqilgan" : ""}</div></td>
         <td>${esc(x.model || "—")}</td><td>${esc(x.sim || "—")}</td>
         <td>${x.online ? `<span class="pill ok">Onlayn</span>` : `<span class="pill bad">Onlayn emas</span><div class="muted sm">${x.lastPing ? vaqtM(x.lastPing) : "—"}</div>`}</td>
         <td>${esc(x.appVer || "—")}</td><td class="raq">${son(x.bugun)}<div class="muted sm">limit ${son(x.limit)}</div></td><td class="raq" style="${x.xato ? "color:var(--bad)" : ""}">${son(x.xato)}</td><td class="raq">${son(x.navbatda)}</td></tr>`).join("")}</tbody></table></div>`
       : `<div class="bosh-holat">Hali birorta markaz telefon ulamagan. Markaz CRM’da «Avto-SMS» bo‘limidan ulaydi.</div>`}</section>
-    <section class="karta" style="padding:16px;display:grid;gap:14px;max-width:640px"><h2 style="margin:0;font-size:17px">Umumiy sozlamalar</h2>
-      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="sms-off" ${g.off ? "checked" : ""} style="width:20px;height:20px"> Hamma uchun o‘chirish</label>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-        <label style="display:grid;gap:6px"><span class="muted sm">Standart kunlik limit (yangi markazlar)</span><input id="sms-limit" type="number" min="10" max="150" value="${+g.limit || 50}"></label>
-        <label style="display:grid;gap:6px"><span class="muted sm">SMS oralig‘i, soniya</span><input id="sms-gap" type="number" min="5" max="300" value="${+g.gap || 25}"></label></div>
-      <div style="display:grid;gap:6px"><span class="muted sm">Qaysi tariflarda ishlaydi (bepul sinovda hamma uchun ochiq)</span>
+    <section class="blok" style="max-width:680px"><h3>Umumiy sozlamalar</h3>
+      <label class="belgi" style="font-weight:600"><input type="checkbox" id="sms-off" ${g.off ? "checked" : ""}> Hamma uchun o‘chirish</label>
+      <div class="ikki">
+        <label class="maydon">Standart kunlik limit (yangi markazlar)<input id="sms-limit" type="number" min="10" max="150" value="${+g.limit || 50}"></label>
+        <label class="maydon">SMS oralig‘i, soniya<input id="sms-gap" type="number" min="5" max="300" value="${+g.gap || 25}"></label></div>
+      <div class="maydon" style="display:grid;gap:6px"><span class="muted sm">Qaysi tariflarda ishlaydi (bepul sinovda hamma uchun ochiq)</span>
         <div class="chiplar">${(s.tariflar || H.tariflar).map(t => `<label class="chip"><input type="checkbox" name="sms-tarif" value="${esc(t.k)}" ${g.tariflar.includes(t.k) ? "checked" : ""}> ${esc(t.nom)}</label>`).join("")}</div></div>
-      <div><button class="btn asosiy" data-a="sms-saqla">Saqlash</button> <button class="btn" data-a="sms-yangila">${ic("yangila")} Yangilash</button></div></section>`;
+      <div class="qator"><button class="btn asosiy" data-a="sms-saqla">Saqlash</button> <button class="btn" data-a="sms-yangila">${ic("yangila")} Yangilash</button></div></section>`;
 }
 async function smsYukla(amal = "admin_sms", d = {}) {
   H.smsYuk = true;
   try { const j = await sorov(amal, d); if (!j.ok) throw new Error(j.xato || "Xato"); H.sms = j; H.smsXato = ""; if (amal !== "admin_sms") toast("Saqlandi"); }
-  catch (e) { H.smsXato = /Noma.lum amal/.test(e.message) ? "Server eski versiyada: Code.gs ni yangilab, qayta Deploy qiling (SOZLASH.md, 7-bo‘lim)." : e.message; }
-  H.smsYuk = false; if (H.korinish === "sms") chiz();
+  catch (e) { H.smsXato = e.message; }
+  H.smsYuk = false; if (H.bolim === "sms" && !H.tanlangan) chiz();
 }
 
+/* ---------- Markaz sahifasi ---------- */
+const MTAB = [["umumiy", "Umumiy", "grafik"], ["obuna", "Obuna va to‘lov", "hamyon"], ["sozlama", "Sozlamalar", "sozla"], ["xodimlar", "Xodimlar", "foydalanuvchi"],
+  ["lavozimlar", "Lavozimlar", "kalit"], ["chat", "Chat", "xabar"], ["boshqaruv", "Boshqaruv", "qulf"]];
+function markazSahifa(m) {
+  const t = tur(m), mi = H.mi[m.id] || {};
+  const chatSoni = (H.bildirish.suhbatlar.find(g => g.markazId === m.id) || {}).oqilmagan || 0;
+  return `<section class="blok"><div class="m-bosh">${mLogo(m, "logo katta")}
+      <div class="mat"><h2>${esc(m.nomi)}</h2><div class="qator sm muted" style="margin-top:4px"><span class="pill ${t.c}">${t.n}</span><span>${esc(m.rahbar)}</span><span>${esc(m.tel)}</span>
+        <button class="btn kichik" data-a="nusxa" data-v="${esc(m.tel)}" style="min-height:26px;padding:0 8px" aria-label="Telefonni nusxalash">${ic("nusxa", 14)}</button></div></div>
+      <div class="amal"><button class="btn asosiy" data-a="yordam" ${m.serverda === false ? "disabled title=\"Ma’lumot hali serverga yuklanmagan\"" : ""}>${ic("kirish")} Direktor bo‘lib kirish</button>
+        <a class="btn" href="tel:${esc(String(m.tel).replace(/[^\d+]/g, ""))}">${ic("tel")} Qo‘ng‘iroq</a></div></div>
+    <p class="muted sm" style="margin:0">«Direktor bo‘lib kirish» markaz tizimini yangi tabda ochadi: hamma narsani o‘zingiz tuzatasiz. Markaz direktoriga «Sotuvchi tizimga kirdi» xabari boradi.</p></section>
+    <div class="tablar" role="tablist">${MTAB.map(([k, n, i]) => `<button class="tab" role="tab" data-a="mtab" data-k="${k}" aria-selected="${H.mtab === k}">${ic(i, 16)} ${n}${k === "chat" && chatSoni ? ` <span class="pill bad">${chatSoni}</span>` : ""}</button>`).join("")}</div>
+    ${(() => {
+      if (H.mtab === "obuna") return obunaTab(m);
+      if (H.mtab === "chat") return chatTab(m);
+      if (H.mtab === "boshqaruv") return boshqaruvTab(m);
+      if (mi.yuk && !mi.d) return `<div class="skelet"></div><div class="skelet"></div>`;
+      if (mi.xato) return `<section class="blok"><p class="xato">${esc(mi.xato)}</p><div><button class="btn" data-a="mi-yangila">${ic("yangila")} Qayta urinish</button></div></section>`;
+      if (!mi.d && !mi.yuk) { miYukla(m.id); return `<div class="skelet"></div>`; }
+      if (mi.d.yuklanmagan) return `<section class="blok"><b>Ma’lumot hali serverga yuklanmagan</b><p class="muted" style="margin:0">Markaz o‘z kompyuteri yoki telefonida saytni internet bilan bir marta ochsa, ma’lumotlari serverga yuklanadi va shu yerda ko‘rinadi.</p></section>`;
+      if (H.mtab === "sozlama") return sozlamaTab(m, mi.d);
+      if (H.mtab === "xodimlar") return xodimlarTab(m, mi.d);
+      if (H.mtab === "lavozimlar") return lavozimTab(m, mi.d);
+      return umumiyTab(m, mi.d);
+    })()}`;
+}
+async function miYukla(id) {
+  H.mi[id] = { ...(H.mi[id] || {}), yuk: true, xato: "" };
+  try { const j = await sorov("admin_markaz", { id }); if (!j.ok) throw new Error(j.xato); H.mi[id] = { yuk: false, d: j }; }
+  catch (e) { H.mi[id] = { yuk: false, xato: "Yuklab bo‘lmadi: " + e.message }; }
+  if (H.tanlangan === id) chiz();
+}
+
+function umumiyTab(m, d) {
+  const k = d.korsatkich || {}, s = m.stat || {};
+  const plitka = (v, n, i, cls = "") => `<div class="plitka statik ${cls}"><span class="pi">${ic(i)}</span><b>${v}</b><span>${n}</span></div>`;
+  return `<div class="plitkalar">
+      ${plitka(son(k.oquvchi), "Faol o‘quvchi", "foydalanuvchi")}${plitka(son(k.guruh), "Faol guruh", "guruh")}${plitka(son(k.oqituvchi), "O‘qituvchi", "foydalanuvchi")}
+      ${plitka(qisqaSon(k.oyTushum), "Shu oy tushum, so‘m", "hamyon", "ok")}${plitka(qisqaSon(k.oyXarajat), "Shu oy xarajat, so‘m", "chek")}
+      ${plitka(s.qarz !== undefined ? qisqaSon(s.qarz) : "—", `Qarz${s.qarzdor ? ` · ${s.qarzdor} kishi` : ""}`, "ogoh", s.qarz ? "bad" : "")}
+      ${plitka(k.dav === null || k.dav === undefined ? "—" : k.dav + "%", "Davomat (30 kun)", "ok", k.dav !== null && k.dav < 70 ? "warn" : "")}${plitka(son(k.lidOy), "Shu oy lidlar", "grafik")}</div>
+    <div class="panjara ikki-u">
+      <section class="blok"><div class="blok-h"><h3>Tushum va xarajat</h3><span class="muted sm">Oxirgi 6 oy, so‘m</span></div>
+        ${ustunGrafik((d.oylar || []).map(o => ({ l: oyQ(o.oy), q: [o.tushum, o.xarajat] })), ["var(--primary)", "var(--warn)"])}
+        <div class="legend"><span><i style="background:var(--primary)"></i>Tushum</span><span><i style="background:var(--warn)"></i>Xarajat</span></div></section>
+      <section class="blok"><h3>Ma’lumot</h3>
+        <dl class="malumot"><dt>Rahbar</dt><dd>${esc(m.rahbar)}</dd><dt>Telefon</dt><dd>${esc(m.tel)}</dd><dt>Manzil</dt><dd>${esc(m.manzil || "—")}</dd>
+          <dt>Rahbar logini</dt><dd>${esc(m.login || "—")}</dd><dt>Ro‘yxatdan</dt><dd>${sanaMatn(m.royxat)}</dd><dt>Oxirgi kirish</dt><dd>${esc(m.oxirgiKirish || "—")}</dd>
+          <dt>Xodimlar</dt><dd>${son((d.xodimlar || []).length)}</dd><dt>Filiallar</dt><dd>${son(k.filial)}</dd><dt>Jami to‘lovlar</dt><dd>${son(k.tolovSoni)}</dd><dt>Versiya</dt><dd>${esc(m.versiya || "—")}</dd></dl>
+        ${s.vaqt ? `<span class="muted sm">Qarz ma’lumoti: ${esc(s.vaqt)}</span>` : ""}</section>
+    </div>
+    <section class="blok"><div class="blok-h"><h3>Yangi o‘quvchilar</h3><span class="muted sm">Oxirgi 6 oy</span></div>
+      ${ustunGrafik((d.oylar || []).map(o => ({ l: oyQ(o.oy), q: [o.yangi] })), ["var(--ok)"], { b: 160 })}</section>`;
+}
+
+function obunaTab(m) {
+  const t = tur(m), boshi = t.tugash && t.tugash >= H.bugun ? t.tugash : H.bugun;
+  const tl = H.tolovlar.filter(x => x.markazId === m.id).sort((a, c) => (c.tolandi || c.yaratildi || "").localeCompare(a.tolandi || a.yaratildi || ""));
+  return `<div class="panjara teng">
+    <section class="blok"><h3>Muddat</h3>
+      <dl class="malumot"><dt>Bepul sinov</dt><dd>${sanaMatn(m.sinovTugash)} gacha</dd><dt>Obuna</dt><dd>${m.tugash ? sanaMatn(m.tugash) + " gacha" : "yo‘q"}</dd>
+        <dt>Holat</dt><dd>${t.qoldi < 0 ? `${sanaMatn(t.tugash)} da tugagan` : `${t.qoldi} kun qoldi`}</dd></dl>
+      <div class="muted sm">Obunani uzaytirish (${sanaMatn(boshi)} dan):</div>
+      <div class="qator">${[[1, "1 oy"], [3, "3 oy"], [6, "6 oy"], [12, "1 yil"]].map(([n, s]) => `<button class="btn yumshoq kichik" data-a="uzaytir" data-sana="${oyQosh(boshi, n)}">+${s}</button>`).join("")}
+        <button class="btn kichik" data-a="sinov7" data-sana="${sanaQosh(m.sinovTugash && m.sinovTugash >= H.bugun ? m.sinovTugash : H.bugun, 7)}">+7 kun sinov</button></div>
+      <div class="qator" style="align-items:flex-end"><label class="maydon" style="flex:1 1 180px">Yoki aniq sana<input id="p-sana" type="date" value="${esc(m.tugash || "")}"></label>
+        <button class="btn kichik" data-a="sana-saqla" style="min-height:44px">Saqlash</button></div></section>
+    <section class="blok"><h3>Tarif</h3>
+      <dl class="malumot"><dt>Joriy tarif</dt><dd>${esc(tarifNom(m.tarif) || "belgilanmagan")}</dd><dt>Faol o‘quvchi</dt><dd>${son(m.oquvchilar)}${(H.tariflar.find(x => x.k === m.tarif) || {}).limit ? " / " + (H.tariflar.find(x => x.k === m.tarif) || {}).limit : ""}</dd></dl>
+      <div class="qator">${H.tariflar.map(x => `<button class="chip" data-a="tarif" data-k="${x.k}" aria-pressed="${m.tarif === x.k}">${esc(x.nom)}</button>`).join("")}${m.tarif ? `<button class="chip" data-a="tarif" data-k="">Olib tashlash</button>` : ""}</div>
+      ${H.naqd ? `<div class="blok" style="box-shadow:none;background:var(--s2);padding:12px">
+          <div class="qator">${H.tariflar.map(x => `<button class="chip" data-a="naqd-tarif" data-k="${x.k}" aria-pressed="${H.naqd.tarif === x.k}">${esc(x.nom)} · ${son(x.narx)}</button>`).join("")}</div>
+          <div class="qator">${H.oylar.map(n => `<button class="chip" data-a="naqd-oy" data-n="${n}" aria-pressed="${H.naqd.oylar === n}">${n === 12 ? "1 yil" : n + " oy"}</button>`).join("")}</div>
+          <div class="ikki"><label class="maydon">Summa, so‘m<input id="n-summa" inputmode="numeric" value="${(H.tariflar.find(x => x.k === H.naqd.tarif) || { narx: 0 }).narx * H.naqd.oylar}"></label>
+            <label class="maydon">Usul<input id="n-usul" value="naqd" list="usullar"></label></div>
+          <datalist id="usullar"><option value="naqd"><option value="karta"><option value="click"><option value="payme"></datalist>
+          <label class="maydon">Izoh<input id="n-izoh" placeholder="Masalan: kartaga o‘tkazdi, chek bor"></label>
+          <div class="qator"><button class="btn asosiy kichik" data-a="naqd-saqla">To‘lovni qabul qilish</button><button class="btn kichik" data-a="naqd-bekor">Bekor qilish</button></div>
+          <span class="muted sm">Muddat ${sanaMatn(oyQosh([H.bugun, m.tugash || "", m.sinovTugash || ""].sort().pop(), H.naqd.oylar))} gacha uzayadi va tushumga qo‘shiladi.</span></div>`
+        : `<div><button class="btn yumshoq" data-a="naqd">+ Naqd / qo‘lda to‘lov</button></div>`}</section></div>
+    <section class="karta">${tl.length ? `<div class="jadval-q"><table><thead><tr><th>Sana</th><th>Tarif</th><th class="raq">Summa</th><th>Usul</th><th>Holat</th></tr></thead><tbody>${tl.map(x => tolovQator(x, false)).join("")}</tbody></table></div>` : `<div class="bosh-holat">To‘lovlar hali yo‘q.</div>`}</section>`;
+}
+
+function sozlamaTab(m, d) {
+  const s = d.soz || {}, c = H.chekTahrir || (H.chekTahrir = { ...chekAsl(), ...(s.chek || {}), qator: { ...chekAsl().qator, ...((s.chek || {}).qator || {}) } });
+  const logo = H.logoYangi !== undefined ? H.logoYangi : s.logo;
+  const F = H.sozForma || (H.sozForma = { nomi: s.markazNomi || m.nomi, tel: s.markazTel || "", manzil: s.manzil || "" });
+  return `<div class="panjara teng">
+    <section class="blok"><h3>Markaz ma’lumotlari</h3>
+      <label class="maydon">Markaz nomi<input id="s-nomi" data-sf="nomi" value="${esc(F.nomi)}" maxlength="120"></label>
+      <div class="ikki"><label class="maydon">Telefon<input id="s-tel" data-sf="tel" value="${esc(F.tel)}"></label><label class="maydon">Manzil<input id="s-manzil" data-sf="manzil" value="${esc(F.manzil)}"></label></div>
+      <h3 style="margin-top:6px">Logo</h3>
+      <div class="qator" style="gap:14px"><span class="logo katta" style="width:72px;height:72px">${logo ? `<img src="${esc(logo)}" alt="">` : esc(boshHarf(s.markazNomi || m.nomi))}</span>
+        <button class="btn yumshoq" data-a="logo-tanla">${ic("yuklash")} ${logo ? "Almashtirish" : "Yuklash"}</button>${logo ? `<button class="btn xavfli" data-a="logo-ochir">${ic("tar")} Olib tashlash</button>` : ""}</div>
+      <input type="file" id="logo-fayl" accept="image/png,image/jpeg,image/webp" hidden>
+      ${H.logoYangi !== undefined ? `<span class="muted sm">Logo o‘zgardi — «Saqlash» ni bosing.</span>` : ""}
+      <div><button class="btn asosiy" data-a="soz-saqla">Saqlash</button></div>
+      <span class="muted sm">Markaz qurilmalari o‘zgarishni 1–2 daqiqada oladi.</span></section>
+    <section class="blok"><h3>Chek sozlamalari</h3>
+      <label class="belgi"><input type="checkbox" data-cs="logo" ${c.logo ? "checked" : ""}> Chekda logo chiqsin</label>
+      <label class="maydon">Yuqori matn<input data-cs="yuqori" maxlength="120" value="${esc(c.yuqori)}" placeholder="Masalan: Instagram: @markaz"></label>
+      <label class="maydon">Pastki matn<input data-cs="pastki" maxlength="160" value="${esc(c.pastki)}"></label>
+      <div class="lav-chk">${Object.entries(CHEK_QATOR).map(([k, n]) => `<label class="belgi"><input type="checkbox" data-csq="${k}" ${c.qator[k] ? "checked" : ""}> ${n}</label>`).join("")}</div>
+      <div class="ikki"><label class="maydon">Qog‘oz<select data-cs="qogoz">${[["58", "58 mm"], ["80", "80 mm"], ["a4", "A4"]].map(([k, n]) => `<option value="${k}" ${c.qogoz === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label class="maydon">Yozuv o‘lchami<select data-cs="shrift">${[["kichik", "Kichik"], ["orta", "O‘rta"], ["katta", "Katta"]].map(([k, n]) => `<option value="${k}" ${c.shrift === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label class="maydon">Nusxa<select data-cs="nusxa">${[1, 2, 3].map(n => `<option value="${n}" ${+c.nusxa === n ? "selected" : ""}>${n} ta</option>`).join("")}</select></label></div>
+      <label class="belgi"><input type="checkbox" data-cs="avtoChop" ${c.avtoChop ? "checked" : ""}> To‘lov saqlanganda darhol chop etilsin</label>
+      ${chekKorinish(m, s, c, logo)}
+      <div><button class="btn asosiy" data-a="chek-saqla">Chekni saqlash</button></div></section></div>`;
+}
+function chekKorinish(m, s, c, logo) {
+  return `<div class="chek-k">${c.logo && logo ? `<img src="${esc(logo)}" alt="">` : ""}<div class="c"><b>${esc(s.markazNomi || m.nomi)}</b></div>${c.qator.tel && s.markazTel ? `<div class="c muted">${esc(s.markazTel)}</div>` : ""}
+        ${c.yuqori ? `<div class="c muted">${esc(c.yuqori)}</div>` : ""}<div class="c" style="font-size:20px;font-weight:700;margin:6px 0">400 000 so‘m</div>
+        <div class="q"><span class="muted">Chek №</span><b>261203-001</b></div><div class="q"><span class="muted">O‘quvchi</span><b>Aliyev Vali</b></div>
+        ${c.qator.guruh ? `<div class="q"><span class="muted">Guruh</span><b>Ingliz tili A1</b></div>` : ""}${c.qator.usul ? `<div class="q"><span class="muted">Usul</span><b>Naqd</b></div>` : ""}
+        ${c.qator.balans ? `<div class="q"><span class="muted">Joriy balans</span><b>0 so‘m</b></div>` : ""}${c.pastki ? `<div class="c muted" style="margin-top:6px">${esc(c.pastki)}</div>` : ""}</div>`;
+}
+function chekOqi() {
+  const c = H.chekTahrir; if (!c) return;
+  $$("[data-cs]").forEach(el => { const k = el.dataset.cs; c[k] = el.type === "checkbox" ? el.checked : k === "nusxa" ? +el.value : el.value.trim(); });
+  $$("[data-csq]").forEach(el => { c.qator[el.dataset.csq] = el.checked; });
+}
+
+const ROL = { direktor: "Direktor", admin: "Administrator", menejer: "Sotuv menejeri", kassir: "Kassir", oqituvchi: "O‘qituvchi" };
+function rolNom(d, r) { if (r === "direktor") return "Direktor"; const L = d.soz.lavozimlar && d.soz.lavozimlar.length ? d.soz.lavozimlar : LAVOZIM_ASL(); return (L.find(l => l.id === r) || {}).nom || ROL[r] || r || "—"; }
+function xodimlarTab(m, d) {
+  const l = (d.xodimlar || []).slice().sort((a, c) => (c.rol === "direktor") - (a.rol === "direktor") || a.ism.localeCompare(c.ism));
+  const yp = H.yangiParol;
+  return `<section class="blok"><div class="blok-h"><h3>Xodimlar</h3><span class="muted sm">${l.length} ta</span></div>
+    ${yp ? `<div class="yangi-parol">${ic("kalit")} ${esc(yp.ism)} uchun yangi parol: <code>${esc(yp.parol)}</code><button class="btn kichik" data-a="nusxa" data-v="${esc(yp.parol)}">${ic("nusxa", 14)} Nusxalash</button>
+      <span class="sm" style="font-weight:500;color:var(--text)">Xodimga ayting. Parol hamma qurilmada 1–2 daqiqada ishlaydi.</span></div>` : ""}
+    ${l.length ? `<div>${l.map(x => `<div class="royxat-q"><span class="logo" style="background:var(--primary-soft);color:var(--primary)">${esc(boshHarf(x.ism))}</span>
+      <div class="mat"><b>${esc(x.ism)} ${x.faol ? "" : `<span class="pill">O‘chirilgan</span>`}</b><span class="muted sm">${esc(rolNom(d, x.rol))} · login: <b style="display:inline">${esc(x.login || "—")}</b>${x.tel ? " · " + esc(x.tel) : ""}</span></div>
+      <div class="qator"><button class="btn kichik yumshoq" data-a="x-parol" data-x="${esc(x.id)}">${ic("kalit", 14)} Yangi parol</button>
+        <button class="btn kichik" data-a="x-login" data-x="${esc(x.id)}">${ic("tahrir", 14)} Login</button>
+        ${x.rol === "direktor" ? "" : `<button class="btn kichik ${x.faol ? "xavfli" : ""}" data-a="x-faol" data-x="${esc(x.id)}" data-v="${x.faol ? "0" : "1"}">${x.faol ? "O‘chirish" : "Yoqish"}</button>`}</div></div>`).join("")}</div>` : `<p class="muted">Xodim yo‘q.</p>`}
+    <span class="muted sm">Rahbar paroli kamida 8 belgi, xodimlar paroli 8 ta raqam. Yangi xodim qo‘shish va lavozim berish — «Direktor bo‘lib kirish» orqali.</span></section>`;
+}
+
+function lavozimTab(m, d) {
+  const L = H.lavTahrir || (H.lavTahrir = JSON.parse(JSON.stringify(d.soz.lavozimlar && d.soz.lavozimlar.length ? d.soz.lavozimlar : LAVOZIM_ASL())));
+  const soni = id => (d.xodimlar || []).filter(x => x.rol === id && x.faol).length;
+  const soatlar = Array.from({ length: 33 }, (_, i) => { const mm = 360 + i * 30; return `${String(Math.floor(mm / 60)).padStart(2, "0")}:${String(mm % 60).padStart(2, "0")}`; });
+  return `<section class="blok"><div class="blok-h"><h3>Lavozimlar va ruxsatlar</h3>${d.soz.lavozimlar ? "" : `<span class="pill">Standart — markaz hali o‘zgartirmagan</span>`}</div>
+    ${L.map((l, i) => { const v = { ...vaqtAsl(), ...(l.vaqt || {}) }; return `<div class="lav" data-li="${i}">
+      <div class="blok-h"><b>${esc(l.nom)} <span class="muted sm" style="font-weight:500">· ${soni(l.id)} xodim</span></b></div>
+      <div class="muted sm">Ko‘radigan bo‘limlari</div>
+      <div class="lav-chk">${Object.entries(BOLIM_NOMI).map(([k, n]) => `<label class="belgi"><input type="checkbox" data-lb="${k}" ${(l.bolimlar || []).includes(k) ? "checked" : ""}> ${n}</label>`).join("")}</div>
+      <div class="muted sm">Bajara oladigan amallari</div>
+      <div class="lav-chk">${Object.entries(AMAL_NOMI).map(([k, n]) => `<label class="belgi"><input type="checkbox" data-la="${k}" ${l.amallar && l.amallar[k] ? "checked" : ""}> ${n}</label>`).join("")}</div>
+      <label class="belgi"><input type="checkbox" data-lv="yoqilgan" ${v.yoqilgan ? "checked" : ""}> Faqat ish vaqtida kira olsin</label>
+      <div class="qator"><select data-lv="dan" style="width:auto">${soatlar.map(s => `<option ${s === v.dan ? "selected" : ""}>${s}</option>`).join("")}</select> —
+        <select data-lv="gacha" style="width:auto">${soatlar.map(s => `<option ${s === v.gacha ? "selected" : ""}>${s}</option>`).join("")}</select>
+        <div class="kunlar">${[1, 2, 3, 4, 5, 6, 0].map(k => `<label><input type="checkbox" data-lk="${k}" ${(v.kunlar || []).includes(k) ? "checked" : ""}> ${KUN_QISQA[k]}</label>`).join("")}</div></div></div>`; }).join("")}
+    <div class="qator"><button class="btn asosiy" data-a="lav-saqla">Lavozimlarni saqlash</button><button class="btn" data-a="lav-bekor">Bekor qilish</button></div>
+    <span class="muted sm">To‘lovni o‘zgartirish va o‘chirish har doim faqat direktorda. Saqlangach markaz qurilmalari 1–2 daqiqada oladi.</span></section>`;
+}
+function lavOqi() {
+  const L = H.lavTahrir; if (!L) return;
+  $$(".lav[data-li]").forEach(el => {
+    const l = L[+el.dataset.li];
+    l.bolimlar = ["bosh", "menyu", ...$$(`.lav[data-li="${el.dataset.li}"] [data-lb]`).filter(c => c.checked).map(c => c.dataset.lb)];
+    l.amallar = Object.fromEntries($$(`.lav[data-li="${el.dataset.li}"] [data-la]`).map(c => [c.dataset.la, c.checked]));
+    const q = s => el.querySelector(`[data-lv="${s}"]`);
+    l.vaqt = { yoqilgan: q("yoqilgan").checked, dan: q("dan").value, gacha: q("gacha").value, kunlar: $$(`.lav[data-li="${el.dataset.li}"] [data-lk]`).filter(c => c.checked).map(c => +c.dataset.lk) };
+  });
+}
+
+function chatTab(m) {
+  if (!H.chat || H.chat.id !== m.id) { chatOch(m.id); }
+  return `<section class="blok" style="max-width:820px"><div class="blok-h"><h3>Chat</h3><span class="muted sm">Rahbar: <b>${esc(m.rahbar)}</b> · login: <b>${esc(((H.chat && H.chat.xabarlar) || []).filter(x => x.login).map(x => x.login).pop() || m.login || "—")}</b></span></div>
+      <div class="chat-r" id="chat-r">${chatHTML()}</div>
+      <div class="qator"><input id="c-matn" placeholder="Javob yozing…" style="flex:1 1 200px" maxlength="1000" autocomplete="off"><button class="btn asosiy" data-a="chat-yoz">Yuborish</button></div>
+      <div class="qator" style="align-items:flex-end"><label class="maydon" style="flex:1 1 160px">Yangi parol (rahbar uchun)<input id="c-parol" value="${esc(H.parolTaklif)}" maxlength="64" autocomplete="off" spellcheck="false"></label>
+        <button class="btn yumshoq" data-a="parol-yubor" style="min-height:44px">${ic("kalit", 16)} Yangi parol yuborish</button></div>
+      <span class="muted sm">Avval rahbarga telefon qilib tekshiring. Yuborilgan parol markaz qurilmasida avtomatik o‘rnatiladi va chatda bir marta ko‘rinadi.</span></section>`;
+}
+
+function boshqaruvTab(m) {
+  const tasdiq = H.tasdiq;
+  return `<div class="panjara teng">
+    <section class="blok"><h3>Markazga xabar</h3>
+      <p class="muted sm" style="margin:0">Xabar markaz dasturida 🔔 bildirishnoma bo‘lib chiqadi. Bloklanganda yoki muddat tugaganda ham ko‘rinadi.</p>
+      <textarea id="p-xabar" maxlength="500" placeholder="Masalan: Obuna 1-dekabrda tugaydi, to‘lovni unutmang.">${esc(m.xabar)}</textarea>
+      <div class="qator"><button class="btn asosiy kichik" data-a="xabar">${ic("xabar")} Yuborish</button>${m.xabar ? `<button class="btn kichik" data-a="xabar-ochir">Xabarni olib tashlash</button>` : ""}</div></section>
+    <section class="blok"><h3>Izoh (faqat sizga ko‘rinadi)</h3>
+      <textarea id="p-izoh" maxlength="500" placeholder="Masalan: Naqd to‘ladi, keyingi to‘lov 1-dekabr">${esc(m.izoh)}</textarea>
+      <div class="qator"><button class="btn kichik" data-a="izoh">Saqlash</button></div></section>
+    <section class="blok"><h3>Kirish huquqi</h3>
+      ${m.holat === "bloklangan"
+        ? `<p class="muted sm" style="margin:0">Markaz bloklangan: dasturga kira olmaydi. Ma’lumotlari saqlanib turibdi.</p><div class="qator"><button class="btn ok-t" data-a="blokdan">${ic("ochiq")} Blokdan chiqarish</button></div>`
+        : tasdiq === "blok" ? `<div class="tasdiq"><b>Markazni bloklaysizmi?</b><span class="sm">Keyingi tekshiruvda (10 daqiqagacha) dastur yopiladi. Ma’lumotlari o‘chmaydi.</span>
+            <div class="qator"><button class="btn xavfli-t" data-a="blok-ha">Ha, bloklash</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
+        : `<p class="muted sm" style="margin:0">Bloklangan markaz dasturga kira olmaydi, lekin ma’lumotlari o‘chmaydi.</p><div class="qator"><button class="btn xavfli" data-a="blok">${ic("qulf")} Bloklash</button></div>`}</section>
+    <section class="blok"><h3>Ro‘yxatdan o‘chirish</h3>${tasdiq === "ochir" ? `<div class="tasdiq"><b>«${esc(m.nomi)}» ro‘yxatdan o‘chirilsinmi?</b><span class="sm">Markaz dasturi «Markaz topilmadi» deb yopiladi. Odatda bloklash yetarli. Bu amalni qaytarib bo‘lmaydi.</span>
+        <div class="qator"><button class="btn xavfli-t" data-a="ochir-ha">Ha, o‘chirish</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
+      : `<div class="qator"><button class="btn xavfli kichik" data-a="ochir">${ic("tar", 16)} Ro‘yxatdan o‘chirish</button></div>`}</section></div>`;
+}
+
+/* ---------- Qo‘ng‘iroqcha va chat ---------- */
 const vaqtM = ms => { const d = new Date(+ms), p = n => String(n).padStart(2, "0"), s = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   return `${s === H.bugun ? "" : sanaMatn(s) + ", "}${p(d.getHours())}:${p(d.getMinutes())}`; };
 function bildOyna() {
   const l = H.bildirish.suhbatlar;
   return `<div class="bild-oyna" role="dialog" aria-label="Bildirishnomalar"><h3>Bildirishnomalar</h3>
-    ${l.length ? l.map(g => { const m = H.markazlar.find(x => x.id === g.markazId) || {};
-      return `<button class="bild${g.oqilmagan ? " yangi" : ""}" data-a="suhbat" data-m="${esc(g.markazId)}">
+    ${l.length ? l.map(g => { const m = markaz(g.markazId) || {};
+      return `<button class="bild${g.oqilmagan ? " yangi" : ""}" data-a="suhbat" data-k="${esc(g.markazId)}">
         <b>${esc(g.markaz)}</b><span class="muted sm">${vaqtM(g.oxirgi.vaqt)}</span>
         <span class="sm">${g.parolSorov ? `<span class="pill warn">${ic("kalit", 12)} Parolni unutdi</span> ` : ""}${g.oxirgi.kimdan === "admin" ? "Siz: " : ""}${esc(String(g.oxirgi.turi === "parol_sorov" ? "Parolni unutdim" : g.oxirgi.turi === "parol" ? "Yangi parol yuborildi" : g.oxirgi.matn).slice(0, 80))}</span>
         ${g.oqilmagan ? `<span class="pill bad">${g.oqilmagan}</span>` : "<span></span>"}
@@ -320,8 +698,9 @@ function chatHTML() {
 }
 function chatChiz() { const r = $("#chat-r"); if (!r) return; const p = r.scrollHeight - r.scrollTop - r.clientHeight < 40; r.innerHTML = chatHTML(); if (p) r.scrollTop = r.scrollHeight; }
 function parolYasa() { const h = "abcdefghjkmnpqrstuvwxyz", r = n => Math.floor(Math.random() * n); let p = h[r(23)].toUpperCase(); for (let i = 0; i < 3; i++) p += h[r(23)]; for (let i = 0; i < 4; i++) p += r(10); return p; }
+const raqamParol = () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join("");
 async function chatOch(id) {
-  H.chat = { id, xabarlar: [], yuklanmoqda: true }; H.parolTaklif = parolYasa(); chiz();
+  H.chat = { id, xabarlar: [], yuklanmoqda: true }; H.parolTaklif = parolYasa();
   try { const j = await sorov("admin_chat_ol", { id }); if (j.ok && H.chat && H.chat.id === id) { H.chat.xabarlar = j.xabarlar; H.chat.yuklanmoqda = false; chatChiz(); const r = $("#chat-r"); if (r) r.scrollTop = r.scrollHeight; bildYangila(); } }
   catch (e) { if (H.chat) H.chat.yuklanmoqda = false; chatChiz(); }
 }
@@ -337,90 +716,28 @@ async function bildYangila() {
 
 function kirishOyna() {
   return `<div class="kirish"><form id="kirish-forma" novalidate>
-    <div class="logo">OM</div><div><h1>Markazlar boshqaruvi</h1><p>Faqat sotuvchi uchun</p></div>
+    <div class="logo katta" style="background:var(--ink);color:var(--on-ink)">OM</div><div><h1>Markazlar boshqaruvi</h1><p>Faqat sotuvchi uchun</p></div>
     <label class="maydon">Admin parol<input id="parol" type="password" autocomplete="current-password" required></label>
     <p class="xato" id="k-xato" ${H.xato ? "" : "hidden"}>${esc(H.xato)}</p>
     <button class="btn asosiy" type="submit">Kirish</button></form></div>`;
 }
 
-function panel() {
-  const m = H.markazlar.find(x => x.id === H.tanlangan); if (!m) return "";
-  const t = tur(m), boshi = t.tugash && t.tugash >= H.bugun ? t.tugash : H.bugun;
-  const tasdiq = H.tasdiq;
-  return `<div class="parda" data-a="yop"><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(m.nomi)}">
-    <div class="panel-bosh"><div><div class="id">${esc(m.id)}</div><h2>${esc(m.nomi)}</h2><span class="pill ${t.c}" style="margin-top:6px">${t.n}</span></div>
-      <button class="btn kichik yop" data-a="yop" aria-label="Yopish">${ic("x")}</button></div>
-
-    <section class="blok"><h3>Chat</h3>
-      <div class="qator sm"><span>Rahbar: <b>${esc(m.rahbar)}</b></span><span>Login: <b>${esc(((H.chat && H.chat.xabarlar) || []).filter(x => x.login).map(x => x.login).pop() || m.login || "—")}</b></span>
-        <span>${esc(m.tel)}</span><button class="btn kichik" data-a="nusxa" data-v="${esc(m.tel)}" style="min-height:28px;padding:0 8px" aria-label="Telefonni nusxalash">${ic("nusxa", 14)}</button></div>
-      <div class="chat-r" id="chat-r">${chatHTML()}</div>
-      <div class="qator"><input id="c-matn" placeholder="Javob yozing…" style="flex:1 1 200px" maxlength="1000" autocomplete="off"><button class="btn asosiy kichik" data-a="chat-yoz">Yuborish</button></div>
-      <div class="qator" style="align-items:flex-end"><label class="maydon" style="flex:1 1 160px">Yangi parol (rahbar uchun)<input id="c-parol" value="${esc(H.parolTaklif)}" maxlength="64" autocomplete="off" spellcheck="false"></label>
-        <button class="btn yumshoq" data-a="parol-yubor" style="min-height:44px">${ic("kalit", 16)} Yangi parol yuborish</button></div>
-      <span class="muted sm">Avval rahbarga telefon qilib tekshiring. Yuborilgan parol markaz qurilmasida avtomatik o‘rnatiladi va chatda bir marta ko‘rinadi.</span>
-    </section>
-
-    <section class="blok"><h3>Muddat</h3>
-      <dl class="malumot"><dt>Bepul sinov</dt><dd>${sanaMatn(m.sinovTugash)} gacha</dd><dt>Obuna</dt><dd>${m.tugash ? sanaMatn(m.tugash) + " gacha" : "yo‘q"}</dd>
-        <dt>Holat</dt><dd>${t.qoldi < 0 ? `${sanaMatn(t.tugash)} da tugagan` : `${t.qoldi} kun qoldi`}</dd></dl>
-      <div class="muted sm">Obunani uzaytirish (${sanaMatn(boshi)} dan):</div>
-      <div class="qator">${[[1, "1 oy"], [3, "3 oy"], [6, "6 oy"], [12, "1 yil"]].map(([n, s]) => `<button class="btn yumshoq kichik" data-a="uzaytir" data-sana="${oyQosh(boshi, n)}">+${s}</button>`).join("")}
-        <button class="btn kichik" data-a="sinov7" data-sana="${sanaQosh(m.sinovTugash && m.sinovTugash >= H.bugun ? m.sinovTugash : H.bugun, 7)}">+7 kun sinov</button></div>
-      <div class="qator"><label class="maydon" style="flex:1 1 180px">Yoki aniq sana<input id="p-sana" type="date" value="${esc(m.tugash || "")}"></label>
-        <button class="btn kichik" data-a="sana-saqla" style="align-self:flex-end;min-height:44px">Saqlash</button></div>
-    </section>
-
-    <section class="blok"><h3>Tarif va to‘lov</h3>
-      <dl class="malumot"><dt>Joriy tarif</dt><dd>${esc(tarifNom(m.tarif) || "belgilanmagan")}</dd><dt>Faol o‘quvchi</dt><dd>${son(m.oquvchilar)}${(H.tariflar.find(x => x.k === m.tarif) || {}).limit ? " / " + (H.tariflar.find(x => x.k === m.tarif) || {}).limit : ""}</dd></dl>
-      ${H.naqd ? `<div class="blok" style="box-shadow:none;background:var(--s2);padding:12px">
-          <div class="qator">${H.tariflar.map(x => `<button class="chip" data-a="naqd-tarif" data-k="${x.k}" aria-pressed="${H.naqd.tarif === x.k}">${esc(x.nom)} · ${son(x.narx)}</button>`).join("")}</div>
-          <div class="qator">${H.oylar.map(n => `<button class="chip" data-a="naqd-oy" data-n="${n}" aria-pressed="${H.naqd.oylar === n}">${n === 12 ? "1 yil" : n + " oy"}</button>`).join("")}</div>
-          <div class="qator"><label class="maydon" style="flex:1 1 140px">Summa, so‘m<input id="n-summa" inputmode="numeric" value="${(H.tariflar.find(x => x.k === H.naqd.tarif) || { narx: 0 }).narx * H.naqd.oylar}"></label>
-            <label class="maydon" style="flex:1 1 140px">Usul<input id="n-usul" value="naqd" list="usullar"></label></div>
-          <datalist id="usullar"><option value="naqd"><option value="karta"><option value="click"><option value="payme"></datalist>
-          <label class="maydon">Izoh<input id="n-izoh" placeholder="Masalan: kartaga o‘tkazdi, chek bor"></label>
-          <div class="qator"><button class="btn asosiy kichik" data-a="naqd-saqla">To‘lovni qabul qilish</button><button class="btn kichik" data-a="naqd-bekor">Bekor qilish</button></div>
-          <span class="muted sm">Muddat ${sanaMatn(oyQosh([H.bugun, m.tugash || "", m.sinovTugash || ""].sort().pop(), H.naqd.oylar))} gacha uzayadi va tushumga qo‘shiladi.</span></div>`
-        : `<div class="qator"><button class="btn yumshoq kichik" data-a="naqd">+ Naqd / qo‘lda to‘lov</button>
-            <select id="p-tarif" class="btn kichik" style="min-height:34px" aria-label="Tarifni o‘zgartirish"><option value="">Tarifni o‘zgartirish…</option>${H.tariflar.map(x => `<option value="${x.k}">${esc(x.nom)}</option>`).join("")}<option value="-">Tarifsiz (cheklovsiz)</option></select></div>`}
-      ${(() => { const tl = H.tolovlar.filter(t => t.markazId === m.id).sort((a, c) => (c.tolandi || c.yaratildi || "").localeCompare(a.tolandi || a.yaratildi || ""));
-        return tl.length ? `<div class="jadval-q" style="display:block"><table><tbody>${tl.map(t => tolovQator(t, false)).join("")}</tbody></table></div>` : `<span class="muted sm">To‘lovlar hali yo‘q.</span>`; })()}
-    </section>
-
-    <section class="blok"><h3>Kirish huquqi</h3>
-      ${m.holat === "bloklangan"
-        ? `<p class="muted sm" style="margin:0">Markaz bloklangan: dasturga kira olmaydi. Ma’lumotlari o‘z qurilmasida saqlanib turibdi.</p><div class="qator"><button class="btn ok-t" data-a="blokdan">${ic("ochiq")} Blokdan chiqarish</button></div>`
-        : tasdiq === "blok" ? `<div class="tasdiq"><b>Markazni bloklaysizmi?</b><span class="sm">Keyingi tekshiruvda (10 daqiqagacha) dastur yopiladi. Ma’lumotlari o‘chmaydi.</span>
-            <div class="qator"><button class="btn xavfli-t" data-a="blok-ha">Ha, bloklash</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
-        : `<p class="muted sm" style="margin:0">Bloklangan markaz dasturga kira olmaydi, lekin ma’lumotlari o‘chmaydi.</p><div class="qator"><button class="btn xavfli" data-a="blok">${ic("qulf")} Bloklash</button></div>`}
-    </section>
-
-
-    <section class="blok"><h3>Markazga xabar</h3>
-      <p class="muted sm" style="margin:0">Xabar markaz dasturining tepasida chiqadi. Bloklanganda yoki muddat tugaganda ham ko‘rinadi.</p>
-      <textarea id="p-xabar" maxlength="500" placeholder="Masalan: Obuna 1-dekabrda tugaydi, to‘lovni unutmang.">${esc(m.xabar)}</textarea>
-      <div class="qator"><button class="btn asosiy kichik" data-a="xabar">${ic("xabar")} Yuborish</button>${m.xabar ? `<button class="btn kichik" data-a="xabar-ochir">Xabarni olib tashlash</button>` : ""}</div>
-    </section>
-
-    <section class="blok"><h3>Ma’lumot</h3>
-      <dl class="malumot"><dt>Rahbar</dt><dd>${esc(m.rahbar)}</dd>
-        <dt>Telefon</dt><dd><span>${esc(m.tel)}</span> <button class="btn kichik" data-a="nusxa" data-v="${esc(m.tel)}" aria-label="Telefonni nusxalash" style="min-height:28px;padding:0 8px">${ic("nusxa", 14)}</button></dd>
-        <dt>Manzil</dt><dd>${esc(m.manzil || "—")}</dd><dt>Hajmi</dt><dd>${esc(m.hajm || "—")}</dd><dt>Rahbar logini</dt><dd>${esc(m.login || "—")}</dd>
-        <dt>Ro‘yxatdan o‘tgan</dt><dd>${sanaMatn(m.royxat)}</dd><dt>Oxirgi kirish</dt><dd>${esc(m.oxirgiKirish || "—")}</dd>
-        <dt>Faol o‘quvchi</dt><dd>${son(m.oquvchilar)}</dd><dt>Guruh</dt><dd>${son(m.guruhlar)}</dd><dt>Xodim</dt><dd>${son(m.xodimlar)}</dd><dt>Versiya</dt><dd>${esc(m.versiya || "—")}</dd></dl>
-    </section>
-
-    <section class="blok"><h3>Izoh (faqat sizga ko‘rinadi)</h3>
-      <textarea id="p-izoh" maxlength="500" placeholder="Masalan: Naqd to‘ladi, keyingi to‘lov 1-dekabr">${esc(m.izoh)}</textarea>
-      <div class="qator"><button class="btn kichik" data-a="izoh">Saqlash</button></div>
-    </section>
-
-    <section class="blok">${tasdiq === "ochir" ? `<div class="tasdiq"><b>«${esc(m.nomi)}» ro‘yxatdan o‘chirilsinmi?</b><span class="sm">Markaz dasturi «Markaz topilmadi» deb yopiladi. Odatda bloklash yetarli. Bu amalni qaytarib bo‘lmaydi.</span>
-        <div class="qator"><button class="btn xavfli-t" data-a="ochir-ha">Ha, o‘chirish</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
-      : `<div class="qator"><button class="btn xavfli kichik" data-a="ochir">${ic("tar", 16)} Ro‘yxatdan o‘chirish</button></div>`}</section>
-  </aside></div>`;
+/* ---------- Yo‘l (orqaga tugmasi ishlaydi) ---------- */
+function yolOqi() {
+  const p = (location.hash || "#bosh").slice(1).split("/");
+  if (p[0] === "m" && p[1]) {
+    if (H.tanlangan !== p[1]) { H.tasdiq = ""; H.naqd = null; H.yangiParol = null; H.lavTahrir = null; H.chekTahrir = null; H.sozForma = null; H.logoYangi = undefined; H.chat = null; }
+    H.tanlangan = p[1]; H.mtab = MTAB.some(t => t[0] === p[2]) ? p[2] : "umumiy";
+  } else { H.tanlangan = ""; H.chat = null; H.bolim = NAV.some(n => n[0] === p[0]) ? p[0] : "bosh"; }
 }
+// Har o‘tish tarixga yoziladi: brauzer/telefon «orqaga» tugmasi bir qadam qaytaradi
+const chuqur = () => (history.state && +history.state.d) || 0;
+function bor(hash) {
+  if (location.hash !== hash) { try { history.pushState({ d: chuqur() + 1 }, "", hash); } catch (e) { location.hash = hash; return; } }
+  yolOqi(); H.qongiroq = false; chiz(); window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", () => { yolOqi(); H.qongiroq = false; chiz(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { yolOqi(); chiz(); });
 
 /* ---------- Amallar ---------- */
 async function yukla(jim) {
@@ -432,27 +749,56 @@ async function yukla(jim) {
 }
 async function ozgar(maydonlar, xabar) {
   const id = H.tanlangan;
-  document.querySelectorAll(".panel button").forEach(b => { b.disabled = true; });
+  $$("main button").forEach(b => { b.disabled = true; });
   try {
     const j = await sorov("admin_ozgar", { id, maydonlar });
     if (!j.ok) throw new Error(j.xato);
-    const i = H.markazlar.findIndex(x => x.id === id); if (i >= 0) H.markazlar[i] = j.markaz;
+    const i = H.markazlar.findIndex(x => x.id === id); if (i >= 0) H.markazlar[i] = { ...H.markazlar[i], ...j.markaz };
     H.bugun = j.bugun || H.bugun; H.tasdiq = ""; chiz(); toast(xabar);
   } catch (e) { chiz(); toast("Saqlanmadi: " + e.message); }
 }
+// Markaz ichidagi o‘zgarish (sozlama, xodim): javobda yangilangan ma’lumot keladi
+async function ichOzgar(amal, d, xabar, el) {
+  const id = H.tanlangan; if (el) el.disabled = true;
+  try {
+    const j = await sorov(amal, { id, ...d });
+    if (!j.ok) throw new Error(j.xato);
+    H.mi[id] = { yuk: false, d: j };
+    if (j.markaz) { const i = H.markazlar.findIndex(x => x.id === id); if (i >= 0) H.markazlar[i] = { ...H.markazlar[i], ...j.markaz }; }
+    chiz(); toast(xabar); return true;
+  } catch (e) { if (el) el.disabled = false; toast("Saqlanmadi: " + e.message, true); return false; }
+}
 function chiqish(sabab) {
   if (H.sessiya && !sabab) { const s = H.sessiya; fetch(SERVER, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ amal: "admin_chiqish", sessiya: s }) }).catch(() => {}); }
-  H.parol = ""; H.sessiya = ""; H.markazlar = []; H.tanlangan = ""; H.xato = sabab || "";
+  H.parol = ""; H.sessiya = ""; H.markazlar = []; H.tanlangan = ""; H.mi = {}; H.xato = sabab || "";
   try { sessionStorage.removeItem("om-admin-s"); sessionStorage.removeItem("om-admin"); } catch (e) {}
   chiz();
 }
+function logoKichrayt(fayl) {
+  return new Promise((res, rej) => {
+    if (!/^image\//.test(fayl.type)) return rej(new Error("Rasm fayl tanlang (PNG yoki JPG)."));
+    const r = new FileReader(); r.onerror = () => rej(new Error("Rasm o‘qilmadi."));
+    r.onload = () => { const img = new Image(); img.onerror = () => rej(new Error("Rasm ochilmadi."));
+      img.onload = () => { const N = 256, k = Math.min(1, N / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+        const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        let u = c.toDataURL("image/png"); if (u.length > 90000) u = c.toDataURL("image/jpeg", 0.85); res(u); };
+      img.src = r.result; };
+    r.readAsDataURL(fayl);
+  });
+}
 const AMAL = {
-  yangila: () => yukla(),
+  nav: el => bor("#" + el.dataset.k),
+  orqaga: () => { if (chuqur() > 0) history.back(); else { try { history.replaceState({ d: 0 }, "", H.tanlangan ? "#markazlar" : "#bosh"); } catch (e) {} yolOqi(); chiz(); } },
+  filtrga: el => { H.filtr = el.dataset.f; bor("#markazlar"); },
+  mtab: el => { if (H.mtab === "sozlama") chekOqi(); bor(`#m/${H.tanlangan}/${el.dataset.k}`); },
+  mavzu: () => { const r = document.documentElement, q = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = q ? "light" : "dark"; try { localStorage.setItem("om-admin-mavzu", r.dataset.theme); } catch (e) {} },
+  yangila: () => { if (H.tanlangan) { delete H.mi[H.tanlangan]; H.lavTahrir = null; H.chekTahrir = null; } yukla(); bildYangila(); },
   chiqish: () => chiqish(),
-  yop: (el, e) => { if (e.target === el || el.classList.contains("yop")) { H.tanlangan = ""; H.tasdiq = ""; H.naqd = null; H.chat = null; chiz(); } },
+  "mi-yangila": () => { delete H.mi[H.tanlangan]; chiz(); },
   uzaytir: el => ozgar({ tugash: el.dataset.sana }, `Obuna ${sanaMatn(el.dataset.sana)} gacha uzaytirildi`),
   sinov7: el => ozgar({ sinovTugash: el.dataset.sana }, `Sinov ${sanaMatn(el.dataset.sana)} gacha uzaytirildi`),
   "sana-saqla": () => { const v = $("#p-sana").value; ozgar({ tugash: v }, v ? `Obuna ${sanaMatn(v)} gacha` : "Obuna olib tashlandi"); },
+  tarif: el => ozgar({ tarif: el.dataset.k }, el.dataset.k ? `Tarif: ${tarifNom(el.dataset.k)}` : "Tarif olib tashlandi"),
   blok: () => { H.tasdiq = "blok"; chiz(); },
   "blok-ha": () => ozgar({ holat: "bloklangan" }, "Markaz bloklandi"),
   blokdan: () => ozgar({ holat: "faol" }, "Markaz blokdan chiqarildi"),
@@ -461,12 +807,75 @@ const AMAL = {
   "xabar-ochir": () => ozgar({ xabar: "" }, "Xabar olib tashlandi"),
   izoh: () => ozgar({ izoh: $("#p-izoh").value.trim() }, "Izoh saqlandi"),
   ochir: () => { H.tasdiq = "ochir"; chiz(); },
-  korinish: el => { H.korinish = el.dataset.k; if (el.dataset.k === "sms") H.sms = null; chiz(); },
+  "ochir-ha": async () => {
+    try { const j = await sorov("admin_ochir", { id: H.tanlangan }); if (!j.ok) throw new Error(j.xato); H.markazlar = H.markazlar.filter(x => x.id !== H.tanlangan); H.tasdiq = ""; bor("#markazlar"); toast("Markaz o‘chirildi"); }
+    catch (e) { toast("O‘chirilmadi: " + e.message); }
+  },
+  // Direktor bo‘lib kirish: yangi tabda bir martalik havola
+  yordam: async el => {
+    const oyna = window.open("about:blank", "_blank");
+    el.disabled = true;
+    try {
+      const j = await sorov("admin_yordam", { id: H.tanlangan }); if (!j.ok) throw new Error(j.xato);
+      if (oyna) oyna.location.href = j.havola; else location.href = j.havola;
+      toast("Markaz tizimi yangi tabda ochildi");
+    } catch (e) { if (oyna) oyna.close(); toast("Ochilmadi: " + e.message, true); }
+    el.disabled = false;
+  },
+  // Sozlamalar
+  "logo-tanla": () => $("#logo-fayl").click(),
+  "logo-ochir": () => { H.logoYangi = ""; chekOqi(); chiz(); },
+  "soz-saqla": el => {
+    const F = H.sozForma, soz = { markazNomi: F.nomi.trim(), markazTel: F.tel.trim(), manzil: F.manzil.trim() };
+    if (!soz.markazNomi) return toast("Markaz nomini yozing");
+    if (H.logoYangi !== undefined) soz.logo = H.logoYangi;
+    chekOqi();
+    ichOzgar("admin_soz", { soz }, "Saqlandi: markaz qurilmalari 1–2 daqiqada oladi", el).then(ok => { if (ok) { H.logoYangi = undefined; H.sozForma = null; chiz(); } });
+  },
+  "chek-saqla": el => { chekOqi(); ichOzgar("admin_soz", { soz: { chek: H.chekTahrir } }, "Chek sozlamalari saqlandi", el); },
+  // Xodimlar
+  "x-parol": async el => {
+    const d = (H.mi[H.tanlangan] || {}).d, x = d && d.xodimlar.find(z => z.id === el.dataset.x); if (!x) return;
+    const p = x.rol === "direktor" ? parolYasa() : raqamParol();
+    if (!confirm(`${x.ism} uchun yangi parol o‘rnatilsinmi?\nEski parol ishlamay qoladi.`)) return;
+    const ok = await ichOzgar("admin_xodim", { xodimId: x.id, parol: p }, "Yangi parol o‘rnatildi", el);
+    if (ok) { H.yangiParol = { xodimId: x.id, ism: x.ism, parol: p }; chiz(); }
+  },
+  "x-login": el => {
+    const d = (H.mi[H.tanlangan] || {}).d, x = d && d.xodimlar.find(z => z.id === el.dataset.x); if (!x) return;
+    const l = prompt(`${x.ism} uchun yangi login (kichik lotin harf, raqam, nuqta):`, x.login || ""); if (!l || l === x.login) return;
+    ichOzgar("admin_xodim", { xodimId: x.id, login: l.trim().toLowerCase() }, "Login o‘zgartirildi", el);
+  },
+  "x-faol": el => ichOzgar("admin_xodim", { xodimId: el.dataset.x, faol: el.dataset.v === "1" }, el.dataset.v === "1" ? "Kirish yoqildi" : "Kirish o‘chirildi", el),
+  // Lavozimlar
+  "lav-saqla": el => {
+    lavOqi();
+    const xato = H.lavTahrir.find(l => l.vaqt.yoqilgan && (l.vaqt.dan >= l.vaqt.gacha || !l.vaqt.kunlar.length));
+    if (xato) return toast(`«${xato.nom}»: ish vaqti noto‘g‘ri yoki kun tanlanmagan`, true);
+    ichOzgar("admin_soz", { soz: { lavozimlar: H.lavTahrir } }, "Lavozimlar saqlandi", el).then(ok => { if (ok) H.lavTahrir = null; });
+  },
+  "lav-bekor": () => { H.lavTahrir = null; chiz(); },
+  // To‘lov
+  naqd: () => { const m = markaz(H.tanlangan); H.naqd = { tarif: (m && m.tarif) || (H.tariflar[0] || {}).k, oylar: 1 }; chiz(); },
+  "naqd-tarif": el => { H.naqd.tarif = el.dataset.k; chiz(); },
+  "naqd-oy": el => { H.naqd.oylar = +el.dataset.n; chiz(); },
+  "naqd-bekor": () => { H.naqd = null; chiz(); },
+  "naqd-saqla": async el => {
+    el.disabled = true;
+    try {
+      const j = await sorov("admin_tolov_qosh", { id: H.tanlangan, tarif: H.naqd.tarif, oylar: H.naqd.oylar, summa: +$("#n-summa").value.replace(/\D/g, ""), usul: $("#n-usul").value.trim() || "naqd", izoh: $("#n-izoh").value.trim() });
+      if (!j.ok) throw new Error(j.xato);
+      const i = H.markazlar.findIndex(x => x.id === H.tanlangan); if (i >= 0) H.markazlar[i] = { ...H.markazlar[i], ...j.markaz };
+      H.tolovlar.push(j.tolov); H.naqd = null; chiz(); toast(`To‘lov qabul qilindi: ${sanaMatn(j.markaz.tugash)} gacha`);
+    } catch (e) { el.disabled = false; toast("Saqlanmadi: " + e.message); }
+  },
+  // SMS
   "sms-yangila": () => { H.sms = null; chiz(); },
   "sms-saqla": () => smsYukla("admin_sms_set", { global: { off: $("#sms-off").checked, limit: +$("#sms-limit").value, gap: +$("#sms-gap").value,
-    tariflar: [...document.querySelectorAll('input[name="sms-tarif"]:checked')].map(x => x.value) } }),
+    tariflar: $$('input[name="sms-tarif"]:checked').map(x => x.value) } }),
+  // Chat
   qongiroq: () => { H.qongiroq = !H.qongiroq; chiz(); if (H.qongiroq) bildYangila(); },
-  suhbat: el => { H.qongiroq = false; H.tanlangan = el.dataset.m; H.tasdiq = ""; H.naqd = null; chatOch(el.dataset.m); },
+  suhbat: el => { H.qongiroq = false; bor(`#m/${el.dataset.k}/chat`); },
   "chat-yoz": async el => {
     const i = $("#c-matn"), m = i.value.trim(); if (!m) return;
     el.disabled = true;
@@ -478,46 +887,40 @@ const AMAL = {
     if (p.length < 8) return toast("Parol kamida 8 belgi bo‘lsin");
     el.disabled = true;
     try { const j = await sorov("admin_chat_yoz", { id: H.tanlangan, matn: p, turi: "parol" }); if (!j.ok) throw new Error(j.xato); H.chat.xabarlar = j.xabarlar; chatChiz(); const r = $("#chat-r"); r.scrollTop = r.scrollHeight;
-      if (j.serverda === false) { toast("Yuborildi, lekin bu markaz ma’lumoti hali serverda yo‘q: parol faqat markaz qurilmasida chat ochilganda ishlaydi. Rahbarga ayting: avval o‘sha qurilmada saytni ochsin."); clearTimeout(toast.t); toast.t = setTimeout(() => { $("#toast").hidden = true; }, 9000); }
+      if (j.serverda === false) toast("Yuborildi, lekin bu markaz ma’lumoti hali serverda yo‘q: parol faqat markaz qurilmasida chat ochilganda ishlaydi. Rahbarga ayting: avval o‘sha qurilmada saytni ochsin.", true);
       else toast("Yangi parol yuborildi — rahbar istalgan qurilmadan kira oladi"); }
     catch (e) { toast("Yuborilmadi: " + e.message); } el.disabled = false;
-  },
-  naqd: () => { const m = H.markazlar.find(x => x.id === H.tanlangan); H.naqd = { tarif: (m && m.tarif) || (H.tariflar[0] || {}).k, oylar: 1 }; chiz(); },
-  "naqd-tarif": el => { H.naqd.tarif = el.dataset.k; chiz(); },
-  "naqd-oy": el => { H.naqd.oylar = +el.dataset.n; chiz(); },
-  "naqd-bekor": () => { H.naqd = null; chiz(); },
-  "naqd-saqla": async el => {
-    el.disabled = true;
-    try {
-      const j = await sorov("admin_tolov_qosh", { id: H.tanlangan, tarif: H.naqd.tarif, oylar: H.naqd.oylar, summa: +$("#n-summa").value.replace(/\D/g, ""), usul: $("#n-usul").value.trim() || "naqd", izoh: $("#n-izoh").value.trim() });
-      if (!j.ok) throw new Error(j.xato);
-      const i = H.markazlar.findIndex(x => x.id === H.tanlangan); if (i >= 0) H.markazlar[i] = j.markaz;
-      H.tolovlar.push(j.tolov); H.naqd = null; chiz(); toast(`To‘lov qabul qilindi: ${sanaMatn(j.markaz.tugash)} gacha`);
-    } catch (e) { el.disabled = false; toast("Saqlanmadi: " + e.message); }
-  },
-  "ochir-ha": async () => {
-    try { const j = await sorov("admin_ochir", { id: H.tanlangan }); if (!j.ok) throw new Error(j.xato); H.markazlar = H.markazlar.filter(x => x.id !== H.tanlangan); H.tanlangan = ""; H.tasdiq = ""; chiz(); toast("Markaz o‘chirildi"); }
-    catch (e) { toast("O‘chirilmadi: " + e.message); }
   },
   nusxa: el => { const v = el.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast("Nusxalandi: " + v), () => toast(v)); } catch (e) { toast(v); } },
 };
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-filtr]"); if (f) { H.filtr = f.dataset.filtr; chiz(); return; }
   const a = e.target.closest("[data-a]");
-  if (a && AMAL[a.dataset.a]) { if (a.dataset.a !== "yop") e.stopPropagation(); AMAL[a.dataset.a](a, e); return; }
-  const r = e.target.closest("[data-id]"); if (r) { H.tanlangan = r.dataset.id; H.tasdiq = ""; H.naqd = null; H.qongiroq = false; chatOch(r.dataset.id); return; }
+  if (a && AMAL[a.dataset.a]) { e.stopPropagation(); if (a.dataset.a !== "qongiroq" && H.qongiroq && !a.closest(".bild-oyna")) H.qongiroq = false; AMAL[a.dataset.a](a, e); return; }
+  const r = e.target.closest("[data-m]"); if (r) { bor(`#m/${r.dataset.m}`); return; }
   if (H.qongiroq && !e.target.closest(".bild-oyna")) { H.qongiroq = false; chiz(); }
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && (H.tanlangan || H.qongiroq)) { H.tanlangan = ""; H.tasdiq = ""; H.chat = null; H.qongiroq = false; chiz(); }
-  if (e.key === "Enter" && e.target.matches("tr[data-id]")) { H.tanlangan = e.target.dataset.id; chatOch(e.target.dataset.id); }
+  if (e.key === "Escape" && H.qongiroq) { H.qongiroq = false; chiz(); }
+  if (e.key === "Enter" && e.target.matches("tr[data-m]")) { bor(`#m/${e.target.dataset.m}`); }
   if (e.key === "Enter" && e.target.id === "c-matn") AMAL["chat-yoz"]($('[data-a="chat-yoz"]'));
 });
-document.addEventListener("change", e => {
-  if (e.target.id === "p-tarif" && e.target.value) { const v = e.target.value === "-" ? "" : e.target.value; ozgar({ tarif: v }, v ? `Tarif: ${tarifNom(v)}` : "Tarif olib tashlandi"); }
+document.addEventListener("change", async e => {
+  if (e.target.id === "tartib") { H.tartib = e.target.value; chiz(); }
+  if (e.target.id === "logo-fayl") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { chekOqi(); H.logoYangi = await logoKichrayt(f); chiz(); } catch (er) { toast(er.message); } }
+  if (e.target.closest && e.target.closest("[data-cs],[data-csq]")) chekYangila();
 });
+// Chek namunasi joyida yangilanadi (forma qayta chizilmaydi — bosilgan tugma yo‘qolmaydi)
+function chekYangila() {
+  chekOqi(); const m = markaz(H.tanlangan), d = (H.mi[H.tanlangan] || {}).d, k = $(".chek-k"); if (!m || !d || !k) return;
+  const s = d.soz || {}, F = H.sozForma || {};
+  k.outerHTML = chekKorinish(m, { ...s, markazNomi: F.nomi || s.markazNomi, markazTel: F.tel || s.markazTel }, H.chekTahrir, H.logoYangi !== undefined ? H.logoYangi : s.logo);
+}
 document.addEventListener("input", e => {
-  if (e.target.id === "qidiruv") { H.qidiruv = e.target.value; const p = e.target.selectionStart; chiz(); const q = $("#qidiruv"); q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} }
+  if (e.target.id === "qidiruv") { H.qidiruv = e.target.value; chiz(); }
+  if (e.target.dataset && e.target.dataset.sf && H.sozForma) H.sozForma[e.target.dataset.sf] = e.target.value;
+  if (e.target.closest && e.target.closest("[data-cs]") && e.target.type !== "checkbox") chekYangila();
 });
 document.addEventListener("submit", async e => {
   if (e.target.id !== "kirish-forma") return;
@@ -536,14 +939,17 @@ document.addEventListener("submit", async e => {
     H.parol = ""; H.sessiya = ""; b.disabled = false; b.textContent = "Kirish"; x.textContent = er.message; x.hidden = false;
   }
 });
-// Panel ochiq bo‘lmaganda ro‘yxat har 2 daqiqada yangilanadi
-setInterval(() => { if (H.sessiya && !H.tanlangan && document.visibilityState === "visible") yukla(true); }, 120000);
-// Qo‘ng‘iroqcha har 20 soniyada, ochiq chat har 6 soniyada yangilanadi
+// Ro‘yxat har 2 daqiqada (markaz sahifasida emas), qo‘ng‘iroqcha har 20 soniyada, ochiq chat har 6 soniyada yangilanadi
+setInterval(() => { if (H.sessiya && !H.tanlangan && document.visibilityState === "visible" && !document.activeElement.matches("input,textarea,select")) yukla(true); }, 120000);
 setInterval(() => { if (H.sessiya && document.visibilityState === "visible") bildYangila(); }, 20000);
 setInterval(async () => {
-  if (!H.sessiya || !H.chat || !H.tanlangan || document.visibilityState !== "visible") return;
+  if (!H.sessiya || !H.chat || !H.tanlangan || H.mtab !== "chat" || document.visibilityState !== "visible") return;
   try { const id = H.chat.id, j = await sorov("admin_chat_ol", { id }); if (j.ok && H.chat && H.chat.id === id && JSON.stringify(j.xabarlar) !== JSON.stringify(H.chat.xabarlar)) { H.chat.xabarlar = j.xabarlar; chatChiz(); } } catch (e) {}
 }, 6000);
+try { const t = localStorage.getItem("om-admin-mavzu"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+IC.oy = "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z";
+try { if (!history.state) history.replaceState({ d: 0 }, "", location.hash || "#bosh"); } catch (e) {}
+yolOqi();
 chiz();
 if (H.sessiya) { yukla(); bildYangila(); }
 </script>

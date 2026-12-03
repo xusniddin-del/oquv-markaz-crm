@@ -164,6 +164,7 @@ async function demoDB() {
   Ilova.maLumotTayyor();
   Server.boshla();
   Sinx.boshla();
+  if (Yordam.kod) Yordam.boshla();
   // Sotuvchi taqdimoti uchun: fayl manzili oxiriga #demo qo‘shib ochilsa, namunaviy markaz yuklanadi
   if (location.hash === "#demo") { try { history.replaceState(null, "", "#bosh"); } catch (e) {} AMALLAR.demo(); }
 })();

@@ -55,6 +55,18 @@ Papka va fayllarni o‘chirmang, nomini o‘zgartirmang. Papkani hech kimga ulas
 
 «Botlar» varag‘ida markazlarning bot tokenlari turadi — jadvalni hech kimga ulashmang.
 
+## 9. Admin panel: markazni to‘liq boshqarish (1.16)
+Code.gs ni yangilab, **New version** bilan Deploy qiling (`sozlash` ni qayta Run qilish shart emas). Admin panelda har markaz sahifasida:
+- **Direktor bo‘lib kirish** — markaz tizimi yangi tabda direktor sifatida ochiladi (bir martalik havola, 10 daqiqa). Ma’lumot sizning brauzeringizda alohida turadi va «Yakunlash» bosilganda tozalanadi. Markaz direktoriga 🔔 «Sotuvchi tizimga kirdi» xabari boradi.
+- **Sozlamalar** — markaz nomi, telefoni, manzili, logo va chek sozlamalari.
+- **Xodimlar** — istalgan xodimga yangi parol, login o‘zgartirish, kirishni yoqish/o‘chirish.
+- **Lavozimlar** — bo‘limlar, amallar va ish vaqti.
+- **Umumiy** — o‘quvchilar, tushum/xarajat grafigi, qarz, davomat.
+O‘zgarishlar markaz qurilmalariga 1–2 daqiqada yetadi. Qarz ko‘rsatkichi markaz CRM 1.16+ da bir marta ochilgandan keyin chiqadi.
+
+## 10. Botda o‘quvchi qabul qilish (1.17)
+Code.gs ni yangilab, **New version** bilan Deploy qiling. Admin va direktor botda /qabul yozadi (avval /admin yoki /direktor bilan ulangan bo‘lishi kerak).
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.

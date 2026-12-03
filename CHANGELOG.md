@@ -1,5 +1,24 @@
 # Versiyalar tarixi
 
+## 1.17.0 — 2026-12-03
+- Telegram bot: /qabul (yoki «➕ O‘quvchi qabul qilish» tugmasi) — faqat botga ulangan admin va direktor. Ism → telefon → ota-ona telefoni → guruh → tasdiqlash. O‘quvchi CRM’ga tushadi, shu telefon bilan lid bo‘lsa «Yozildi» bo‘ladi, ota-onaga xush kelibsiz SMS, direktor/adminga botda xabar. Tarif limiti va guruh sig‘imi tekshiriladi, o‘xshash o‘quvchi bo‘lsa ogohlantiradi.
+- Bot buyruqlari menyusi eski ulangan botlarda ham avtomatik yangilanadi.
+
+## 1.16.0 — 2026-12-03
+- Admin panel qayta yozildi: yon menyu, bosh panel (tushum va yangi markazlar grafigi, muddati tugayotgan va uzoq kirmagan markazlar), markazlar ro‘yxatida shu oy tushumi va qarz.
+- Har markaz uchun alohida sahifa: Umumiy (ko‘rsatkichlar, grafiklar), Obuna va to‘lov, Sozlamalar (nom, logo, chek), Xodimlar (yangi parol, login, kirish), Lavozimlar, Chat, Boshqaruv.
+- «Direktor bo‘lib kirish» (yordam rejimi): bir martalik havola, alohida xotira, markaz direktoriga 🔔 xabar.
+- Admin panelda brauzer/telefon «orqaga» tugmasi ishlaydi.
+- CRM serverga qisqa ko‘rsatkichlar yuboradi (qarz, shu oy tushum/xarajat, davomat) — faqat raqamlar.
+- Server: admin_markaz, admin_soz, admin_xodim, admin_yordam, yordam_kirish; Markazlar varag‘iga «stat» ustuni.
+
+## 1.15.0 — 2026-12-03
+- Telefonda O‘quvchilar ro‘yxati: ismlar endi harfma-harf sinmaydi, telefon va qarz alohida qatorda, chek va to‘lov tugmalari ustun bo‘lib.
+- Tepada orqaga tugmasi bo‘lsa telefonda logo yashiriladi — sarlavha to‘liq ko‘rinadi.
+- Segment tugmalar ikki qatorga bo‘linmaydi; karta sarlavhalari joy yetmasa tartibli pastga tushadi.
+- Kompyuterda Menyu ixcham to‘r, yon menyu ixchamroq (hamma bo‘lim sig‘adi).
+- Xodimlar: eskirgan «Lavozimlar nimani ko‘radi» jadvali o‘rniga Lavozimlar sozlamasiga havola.
+
 ## 1.14.0 — 2026-12-03
 - Orqaga: telefon/brauzer «orqaga» tugmasi va tepadagi ← bir qadam orqaga qaytaradi (avval oyna yopiladi, keyin oldingi bo‘lim).
 - Markaz logosi (faqat direktor): menyu, kirish ekrani, sayt belgisi va chekda.

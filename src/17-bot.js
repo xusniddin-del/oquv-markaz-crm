@@ -34,6 +34,7 @@ function botKarta() {
   const qanday = `<section class="card forma"><div class="card-h" style="margin:0"><h2>Bot nima qiladi?</h2></div>
     <ul class="muted" style="margin:0;padding-left:18px;line-height:1.7">
       <li><b>Ro‘yxatdan o‘tish:</b> telefon → kurs → ism → qulay vaqt. Ariza «Lidlar»ga tushadi, direktor va adminga bot va SMS orqali xabar keladi, arizachiga SMS ketadi.</li>
+      <li><b>Qabul (/qabul):</b> admin va direktor botning o‘zida yangi o‘quvchi qo‘shadi — ism, telefon, ota-ona telefoni, guruh. O‘quvchi CRM’ga tushadi, ota-onaga xush kelibsiz SMS ketadi.</li>
       <li><b>Ulanish:</b> /direktor, /admin, /ustoz, /otaona — telefon raqami markaz bazasi bilan tekshiriladi. Topilmasa: «bazamizda yo‘qsiz, markazga murojaat qiling».</li>
       <li><b>Direktorga:</b> har kuni kechqurun hisobot (tushum, kim qabul qildi, ustozlar bo‘yicha, davomat olinmagan darslar, bekor qilinganlar, yangi va ketganlar, qarzdorlar) + to‘lovlar Excel’da; oyning 1-kuni — PDF va Excel.</li>
       <li><b>Ota-onaga:</b> farzandi keldi/kechikdi/kelmadi, to‘lov cheki, dars bekor qilinsa; oy oxirida rasmli karta (davomat kalendari, to‘lovlar, baho).</li>
