@@ -143,6 +143,9 @@ function renderBanner() {
     <button class="btn btn-sm btn-primary" data-act="zaxira">${icon("download", 18)} Zaxira olish</button></div>`;
   if (!Mahalliy.ishlaydi) h += `<div class="banner xavf" role="alert">${icon("alert")}<div class="b-mat"><b>Brauzer xotirasi ishlamayapti.</b> Ma’lumotlar sahifa yopilganda o‘chadi. Ishni tugatgach albatta zaxira oling.</div></div>`;
   // Bulutda saqlanayotgan markazda «zaxira oling» o‘rniga faqat yuborilmay qolgan o‘zgarishlar haqida ogohlantiriladi
+  if (typeof Server !== "undefined" && Server.aloqa === false && Server.holat === "ok" && !DB.meta.demo)
+    h += `<div class="banner" role="status">${icon("refresh")}<div class="b-mat"><b>Server bilan aloqa vaqtincha yo‘q.</b> Ishlashda davom eting — ma’lumotlar saqlanadi va aloqa tiklanganda o‘zi yuboriladi.</div>
+      <button class="btn btn-sm btn-ghost" data-act="server-qayta">Qayta urinish</button></div>`;
   const bulut = typeof Sinx !== "undefined" && Sinx.faol();
   if (bulut && Sinx.kutmoqda() && Sinx.holat === "xato" && Sinx.xatolar >= 3)
     h += `<div class="banner" role="status">${icon("alert")}<div class="b-mat"><b>${Sinx.kutmoqda()} ta o‘zgarish serverga yuborilmadi.</b> Internetni tekshiring — ulanganda o‘zi yuboriladi. Sahifani yopmang.</div>
@@ -244,7 +247,7 @@ async function kirishTekshir(login, parol) {
   const k = UI.kirish;
   if (k.blok > Date.now()) return render();
   const x = DB.xodimlar.find(z => (z.login || "").toLowerCase() === login.trim().toLowerCase());
-  if (x && x.faol !== false && (await pinXesh(parol)) === x.pinXesh) {
+  if (x && x.faol !== false && Server.holat !== "qaytaKirish" && (await pinXesh(parol)) === x.pinXesh) {
     Sessiya.qoy(x.id); k.xato = 0; UI.bolim = "bosh"; UI.dav = null; Ilova.holat = "ichida";
     try { history.replaceState(null, "", "#bosh"); } catch (e) {}
     render(); toast(`Xush kelibsiz, ${x.ism.split(" ")[0]}!`); return;
@@ -257,6 +260,7 @@ async function kirishTekshir(login, parol) {
   if (sx) {
     Sessiya.qoy(sx.id); k.xato = 0; UI.bolim = "bosh"; UI.dav = null; Ilova.holat = "ichida";
     try { history.replaceState(null, "", "#bosh"); } catch (e) {}
+    if (Server.holat === "qaytaKirish") Server.holat = "kutilmoqda";
     render(); Server.tekshir(); toast(`Xush kelibsiz, ${sx.ism.split(" ")[0]}!`); return;
   }
   k.xato++;

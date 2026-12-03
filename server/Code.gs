@@ -263,7 +263,12 @@ function doPost(e) {
   if (d && d.amal === "sinx") { try { const t = sinxTez(d); if (t) return javob(t); } catch (x) {} }
   if (d && d.amal === "smsPull") { try { const t = smsTez(d); if (t) return javob(t); } catch (x) {} }
   const lock = LockService.getScriptLock();
-  try { lock.waitLock(25000); } catch (x) { return javob({ ok: false, xato: "Server band. Birozdan keyin urinib ko‘ring." }); }
+  try { lock.waitLock(d && d.amal === "holat" ? 10000 : 25000); }
+  catch (x) {
+    // Server band (bot hisobotlari va h.k.): holat so‘roviga yozmasdan, faqat o‘qib javob beriladi — dastur «internet yo‘q» deb yopilmasin
+    if (d && d.amal === "holat") { try { const o = markazTop(varaq(), d); return javob(o ? holatJavob(o, 0) : { ok: false, kod: "topilmadi", xato: "Markaz tizimda topilmadi." }); } catch (e) {} }
+    return javob({ ok: false, xato: "Server band. Birozdan keyin urinib ko‘ring." });
+  }
   try { return javob(amal(d || {})); }
   catch (x) { return javob({ ok: false, xato: String((x && x.message) || x) }); }
   finally { lock.releaseLock(); }
@@ -1000,12 +1005,11 @@ function smsQosh(o, phone, text, pid) {
 }
 // Shu markazning bot orqali ulangan xodimlariga xabar
 // Bot menyusidagi buyruqlar (yangi buyruq qo‘shilsa, versiya raqamini oshiring — eski botlarda ham yangilanadi)
-const BOT_BUYRUQ_V = "2";
+const BOT_BUYRUQ_V = "3";
 function botBuyruqlar(token) {
   tg(token, "setMyCommands", { commands: [
-    { command: "start", description: "Boshlash" }, { command: "royxat", description: "Kursga ro‘yxatdan o‘tish" }, { command: "qabul", description: "Yangi o‘quvchi qabul qilish (admin, direktor)" },
-    { command: "otaona", description: "Ota-ona sifatida ulanish" }, { command: "ustoz", description: "Ustoz sifatida ulanish" }, { command: "admin", description: "Administrator sifatida ulanish" },
-    { command: "direktor", description: "Direktor sifatida ulanish" }, { command: "chiqish", description: "Botdan uzilish" }] });
+    { command: "start", description: "Menyu" }, { command: "royxat", description: "Kursga ro‘yxatdan o‘tish" }, { command: "otaona", description: "Ota-ona sifatida ulanish" },
+    { command: "ustoz", description: "Ustoz sifatida ulanish" }, { command: "admin", description: "Administrator sifatida ulanish" }, { command: "direktor", description: "Direktor sifatida ulanish" }] });
 }
 function botXodimlarga(b, rollar, matn, istisno) {
   botfHammasi(b.markazId).filter(u => rollar.indexOf(u.rol) >= 0 && u.chatId !== istisno).forEach(u => tgYoz(b.token, u.chatId, matn));
@@ -1079,10 +1083,43 @@ function botWebhook(e) {
   try { botIshla(b, u); } catch (x) { console.error(x); } finally { lock.releaseLock(); }
 }
 
-const BOT_MENYU = { keyboard: [[{ text: "📝 Ro‘yxatdan o‘tish" }], [{ text: "👨‍👩‍👧 Ota-ona" }, { text: "👩‍🏫 Ustoz" }]], resize_keyboard: true };
+// Har rolga o‘z tugmalari: mehmon, ota-ona, ustoz, administrator, direktor
+const BT = { royxat: "📝 Ro‘yxatdan o‘tish", ota: "👨‍👩‍👧 Ota-ona", xodim: "👔 Xodimlar uchun", ustozK: "👩‍🏫 Ustoz", adminK: "🧑‍💼 Administrator", direktorK: "👑 Direktor", orqaga: "⬅️ Orqaga",
+  davomat: "📊 Davomat", tolov: "💳 To‘lovlar", jadval: "📚 Dars jadvali", farzand: "👦 Farzandlarim", aloqa: "📞 Markaz bilan aloqa", chiq: "🚪 Chiqish",
+  bugun: "📅 Bugungi darslar", hafta: "🗓 Haftalik jadval", davsiz: "⚠️ Olinmagan davomat", guruhlar: "👥 Guruhlarim", qarz: "💸 Qarzdorlar",
+  qabul: "➕ O‘quvchi qabul qilish", arizalar: "🆕 Yangi arizalar", tushum: "💰 Bugungi tushum", kunlik: "📊 Kunlik hisobot", oylik: "📈 Oylik hisobot", xodimlar: "👥 Botdagi xodimlar" };
+const kbYasa = qatorlar => ({ keyboard: qatorlar.map(q => q.map(k => ({ text: BT[k] }))), resize_keyboard: true, is_persistent: true });
+const ROL_MENYU = {
+  "": [["royxat"], ["ota"], ["xodim"]],
+  otaona: [["davomat", "tolov"], ["jadval", "farzand"], ["aloqa", "chiq"]],
+  ustoz: [["bugun", "hafta"], ["davsiz", "guruhlar"], ["qarz", "chiq"]],
+  admin: [["qabul"], ["arizalar", "qarz"], ["bugun", "davsiz"], ["tushum", "chiq"]],
+  direktor: [["qabul"], ["kunlik", "oylik"], ["qarz", "arizalar"], ["bugun", "xodimlar"], ["chiq"]],
+};
+// Har rol bajara oladigan amallar (tugma yoki buyruq orqali)
+const ROL_AMAL = { otaona: ["davomat", "tolov", "jadval", "farzand", "aloqa"], ustoz: ["bugun", "hafta", "davsiz", "guruhlar", "qarz", "aloqa"],
+  admin: ["arizalar", "qarz", "bugun", "davsiz", "tushum", "aloqa"], direktor: ["kunlik", "oylik", "qarz", "arizalar", "bugun", "davsiz", "xodimlar", "tushum", "aloqa"] };
+// Buyruq → amal
+const BUYRUQ_AMAL = { "/davomat": "davomat", "/tolov": "tolov", "/jadval": "jadval", "/farzandlar": "farzand", "/aloqa": "aloqa", "/darslar": "bugun", "/hafta": "hafta",
+  "/davomatsiz": "davsiz", "/guruhlar": "guruhlar", "/qarzdorlar": "qarz", "/arizalar": "arizalar", "/tushum": "tushum", "/hisobot": "kunlik", "/oylik": "oylik", "/xodimlar": "xodimlar" };
+const ROL_BUYRUQ = {
+  otaona: [["start", "Menyu"], ["davomat", "Farzandim davomati"], ["tolov", "To‘lovlar va qarz"], ["jadval", "Dars jadvali"], ["aloqa", "Markaz bilan aloqa"], ["chiqish", "Botdan uzilish"]],
+  ustoz: [["start", "Menyu"], ["darslar", "Bugungi darslarim"], ["hafta", "Haftalik jadval"], ["davomatsiz", "Olinmagan davomat"], ["guruhlar", "Guruhlarim"], ["qarzdorlar", "Guruhlarimdagi qarzdorlar"], ["chiqish", "Botdan uzilish"]],
+  admin: [["start", "Menyu"], ["qabul", "Yangi o‘quvchi qabul qilish"], ["arizalar", "Yangi arizalar"], ["qarzdorlar", "Qarzdorlar"], ["darslar", "Bugungi darslar"], ["tushum", "Bugungi tushum"], ["chiqish", "Botdan uzilish"]],
+  direktor: [["start", "Menyu"], ["qabul", "Yangi o‘quvchi qabul qilish"], ["hisobot", "Kunlik hisobot"], ["oylik", "Oylik hisobot"], ["qarzdorlar", "Qarzdorlar"], ["arizalar", "Yangi arizalar"], ["darslar", "Bugungi darslar"], ["xodimlar", "Botdagi xodimlar"], ["chiqish", "Botdan uzilish"]],
+};
+// Telegram «Menu» ro‘yxati shu chat uchun rolga qarab
+function botRolBuyruq(b, chat, rol) {
+  const pp = PropertiesService.getScriptProperties(), k = "bc_" + b.markazId + "_" + chat, v = (rol || "") + BOT_BUYRUQ_V;
+  if (pp.getProperty(k) === v) return;
+  if (rol && ROL_BUYRUQ[rol]) tg(b.token, "setMyCommands", { scope: { type: "chat", chat_id: +chat || chat }, commands: ROL_BUYRUQ[rol].map(([c, d]) => ({ command: c, description: d })) });
+  else tg(b.token, "deleteMyCommands", { scope: { type: "chat", chat_id: +chat || chat } });
+  pp.setProperty(k, v);
+}
+const BOT_MENYU = kbYasa(ROL_MENYU[""]);
 const kontaktTugma = m => ({ keyboard: [[{ text: m || "📱 Telefon raqamni yuborish", request_contact: true }], [{ text: "⬅️ Bekor qilish" }]], resize_keyboard: true, one_time_keyboard: true });
-const QABUL_TUGMA = "➕ O‘quvchi qabul qilish";
-const botMenyu = u => (u && (u.rol === "direktor" || u.rol === "admin") ? { keyboard: [[{ text: QABUL_TUGMA }]].concat(BOT_MENYU.keyboard), resize_keyboard: true } : BOT_MENYU);
+const QABUL_TUGMA = BT.qabul;
+const botMenyu = u => kbYasa(ROL_MENYU[(u && u.rol) || ""] || ROL_MENYU[""]);
 const QABUL_OTISH = "➡️ O‘tkazib yuborish";
 const qabulTugma = qoshimcha => ({ keyboard: (qoshimcha || []).map(t => [{ text: t }]).concat([[{ text: "⬅️ Bekor qilish" }]]), resize_keyboard: true });
 const VAQTLAR = ["🌅 Ertalab (8:00–12:00)", "☀️ Tushdan keyin (13:00–17:00)", "🌙 Kechqurun (17:00–20:00)"];
@@ -1103,19 +1140,27 @@ function botIshla(b, upd) {
   // Yangi buyruqlar eski ulangan botlarda ham menyuda chiqsin (bir marta)
   try { const pp = PropertiesService.getScriptProperties(), kk = "botbuyruq_" + b.markazId; if (pp.getProperty(kk) !== BOT_BUYRUQ_V) { botBuyruqlar(b.token); pp.setProperty(kk, BOT_BUYRUQ_V); } } catch (x) {}
 
-  if (cmd === "/start" || text === "⬅️ Bekor qilish") {
+  if (u.rol) { try { botRolBuyruq(b, chat, u.rol); } catch (x) {} }
+  if (cmd === "/start" || text === "⬅️ Bekor qilish" || text === BT.orqaga) {
     tozala(); botfSaqla(u);
-    if (u.rol && cmd !== "/start") return y("Bekor qilindi.", botMenyu(u));
-    return y(`Assalomu alaykum, <b>${htmlE(m.from.first_name || "")}</b>! 👋\n«<b>${htmlE(nomi)}</b>» botiga xush kelibsiz.\n\n` +
-      (u.rol ? `Siz <b>${ROL_BOT[u.rol]}</b> sifatida ulangansiz.\n\n` : "") +
-      `📝 Kursga yozilish uchun — «Ro‘yxatdan o‘tish».\n👨‍👩‍👧 Farzandingiz haqida xabar olish uchun — «Ota-ona».\n\nXodimlar uchun: /ustoz, /admin, /direktor` +
-      (u.rol === "direktor" || u.rol === "admin" ? `\n\n➕ Yangi o‘quvchi qabul qilish: /qabul` : ""), botMenyu(u));
+    if (cmd !== "/start" && (u.rol || text === BT.orqaga)) return y(u.rol ? "Bekor qilindi." : "Asosiy menyu 👇", botMenyu(u));
+    if (u.rol) return y(`Assalomu alaykum, <b>${htmlE(u.ism || m.from.first_name || "")}</b>! 👋\n«<b>${htmlE(nomi)}</b>» — siz <b>${ROL_BOT[u.rol]}</b> sifatida ulangansiz.\n\n${ROL_IZOH[u.rol]}\n\nPastdagi tugmalardan foydalaning 👇`, botMenyu(u));
+    return y(`Assalomu alaykum, <b>${htmlE(m.from.first_name || "")}</b>! 👋\n«<b>${htmlE(nomi)}</b>» botiga xush kelibsiz.\n\n📝 Kursga yozilish — «Ro‘yxatdan o‘tish»\n👨‍👩‍👧 Farzandingiz davomati va to‘lovlari — «Ota-ona»\n👔 Ustoz, administrator va direktor — «Xodimlar uchun»`, botMenyu(u));
   }
-  if (cmd === "/chiqish") {
+  if (text === BT.xodim) return y("Kim sifatida ulanasiz? Telefon raqamingiz markaz bazasidan tekshiriladi.", kbYasa([["ustozK", "adminK"], ["direktorK"], ["orqaga"]]));
+  if (cmd === "/chiqish" || text === BT.chiq) {
+    if (!u.rol) return y("Siz hali hech kim sifatida ulanmagansiz.", botMenyu(u));
+    u.holat = "chiq"; botfSaqla(u);
+    return y(`Botdan uzilasizmi? Shundan keyin <b>${ROL_BOT[u.rol]}</b> xabarlari kelmaydi.`, { keyboard: [[{ text: "✅ Ha, uzilish" }], [{ text: "⬅️ Bekor qilish" }]], resize_keyboard: true });
+  }
+  if (u.holat === "chiq") {
+    if (text !== "✅ Ha, uzilish") { tozala(); botfSaqla(u); return y("Bekor qilindi.", botMenyu(u)); }
     if (u._qator) bsh.deleteRow(u._qator);
-    return y("Botdan uzildingiz. Qayta ulanish uchun /start bosing.", { remove_keyboard: true });
+    try { botRolBuyruq(b, chat, ""); } catch (x) {}
+    return y("Botdan uzildingiz. Qayta ulanish uchun pastdagi tugmalardan foydalaning.", BOT_MENYU);
   }
-  const rolCmd = { "/direktor": "direktor", "/admin": "admin", "/ustoz": "ustoz", "/otaona": "otaona", "/ota-ona": "otaona", "👨‍👩‍👧 ota-ona": "otaona", "👩‍🏫 ustoz": "ustoz" }[cmd === "👨‍👩‍👧" || cmd === "👩‍🏫" ? text.toLowerCase() : cmd];
+  const rolCmd = { "/direktor": "direktor", "/admin": "admin", "/ustoz": "ustoz", "/otaona": "otaona", "/ota-ona": "otaona" }[cmd] ||
+    { [BT.ota]: "otaona", [BT.ustozK]: "ustoz", [BT.adminK]: "admin", [BT.direktorK]: "direktor" }[text];
   if (rolCmd) {
     u.holat = "ulash"; u.data = JSON.stringify({ rol: rolCmd }); botfSaqla(u);
     return y(`<b>${ROL_BOT[rolCmd]}</b> sifatida ulanish.\nPastdagi tugma orqali telefon raqamingizni yuboring — u markaz bazasidan tekshiriladi.`, kontaktTugma());
@@ -1127,6 +1172,14 @@ function botIshla(b, upd) {
     return y("➕ <b>Yangi o‘quvchi qabul qilish</b>\n\n1/4. O‘quvchining ism-familiyasini yozing:\n(masalan: <i>Aliyev Vali</i>)", qabulTugma());
   }
   if (u.holat && u.holat.indexOf("q_") === 0) return botQabul(b, o, sh, u, data, text, y);
+  // Rol tugmalari va buyruqlari
+  const amalK = BUYRUQ_AMAL[cmd] || Object.keys(BT).find(k => BT[k] === text && ROL_AMAL[u.rol] && ROL_AMAL[u.rol].indexOf(k) >= 0) || "";
+  const amalNom = amalK === "jadval" && u.rol === "ustoz" ? "hafta" : amalK;
+  if (amalNom) {
+    if (!u.rol || (ROL_AMAL[u.rol] || []).indexOf(amalNom) < 0) return y(u.rol ? "Bu bo‘lim sizning menyuingizda yo‘q." : "Avval ulaning: pastdagi «👨‍👩‍👧 Ota-ona» yoki «👔 Xodimlar uchun».", botMenyu(u));
+    tozala(); botfSaqla(u);
+    return y(botRolAmal(b, o, sh, u, amalNom, chat), botMenyu(u));
+  }
 
   if (cmd === "/royxat" || text === "📝 Ro‘yxatdan o‘tish") {
     u.holat = "r_tel"; u.data = "{}"; botfSaqla(u);
@@ -1166,8 +1219,9 @@ function botIshla(b, upd) {
     tozala();
     if (!topildi) { botfSaqla(u); return y(`❌ Siz bazamizda <b>${ROL_BOT[rol]}</b> sifatida topilmadingiz (${telKor(t9)}).\nMarkazga murojaat qiling${o.tel ? ": <b>" + htmlE(telKor(o.tel)) + "</b>" : "."}`, botMenyu(u)); }
     u.rol = rol; u.tel = telKor(t9); u.ism = topildi.ism || ism0; u.kimId = topildi.kim; botfSaqla(u);
+    try { botRolBuyruq(b, chat, rol); } catch (x) {}
     if (rol !== "otaona") botXodimlarga(b, ["direktor"], `🔗 Botga ulandi: <b>${htmlE(u.ism)}</b> — ${ROL_BOT[rol]} (${u.tel})`, chat);
-    return y(matn, botMenyu(u));
+    return y(matn + `\n\n${ROL_IZOH[rol]}\n\nPastdagi tugmalardan foydalaning 👇`, botMenyu(u));
   }
 
   // Ro‘yxatdan o‘tish: telefon → kurs → ism → vaqt
@@ -1207,7 +1261,111 @@ function botIshla(b, upd) {
   }
 
   // Boshqa matn
-  return y(u.rol ? `Siz <b>${ROL_BOT[u.rol]}</b> sifatida ulangansiz. Xabarlar shu yerga keladi.\n\nMenyu: /start` : "Quyidagilardan birini tanlang 👇", botMenyu(u));
+  return y(u.rol ? "Pastdagi tugmalardan birini tanlang 👇" : "Quyidagilardan birini tanlang 👇", botMenyu(u));
+}
+
+const ROL_IZOH = {
+  otaona: "📊 Davomat, 💳 to‘lovlar va 📚 dars jadvalini shu yerdan ko‘rasiz. Darsga kelmasa yoki to‘lov qilinsa, xabar o‘zi keladi.",
+  ustoz: "📅 Bugungi darslar, 🗓 haftalik jadval, ⚠️ olinmagan davomat va guruhlaringizdagi 💸 qarzdorlar shu yerda.",
+  admin: "➕ Yangi o‘quvchi qabul qilish, 🆕 arizalar, 💸 qarzdorlar, 📅 bugungi darslar va 💰 tushum shu yerda.",
+  direktor: "➕ O‘quvchi qabul qilish, 📊 kunlik va 📈 oylik hisobot, 💸 qarzdorlar, 🆕 arizalar va 👥 botdagi xodimlar shu yerda. Kunlik hisobot har kuni o‘zi keladi.",
+};
+// Qarzdorlar ro‘yxati: CRM yuborgan oxirgi «surat»
+function botQarzOl(o) {
+  try {
+    const l = qatorlarOl(smsSnapVaraq(), SMS_SNAP_U, "acc"), r = l.find(x => x.acc === "B:" + o.id) || l.find(x => x.acc === o.id);
+    if (!r) return null; const j = JSON.parse(r.json || "[]"), q = Array.isArray(j) ? j : j.l || j.qarzdorlar || [];
+    return { l: q.map(z => ({ pid: z.pid || z.id || "", ism: z.ism || "", tel: z.tel || "", qarz: +z.qarz || +z.summa || 0, davr: z.davr || "" })).sort((a, c) => c.qarz - a.qarz), sana: r.sana || "" };
+  } catch (e) { return null; }
+}
+function botRolAmal(b, o, sh, u, amal, chat) {
+  const M = botMalumot(faylOl(sh, o).f), b0 = bugun(), nomi = o.nomi || b.nomi;
+  const kun = HAFTA_K[+Utilities.formatDate(new Date(), VAQT_ZONA, "u") - 1], daq = +Utilities.formatDate(new Date(), VAQT_ZONA, "H") * 60 + +Utilities.formatDate(new Date(), VAQT_ZONA, "m");
+  const ust = id => M.oqit.find(t => t.id === id), xona = id => M.xonalar.find(x => x.id === id), gr = id => M.guruhlar.find(g => g.id === id);
+  const faolA = a => !a.chiqqan || a.chiqqan > b0;
+  const bolalar = () => String(u.kimId || "").split(",").map(id => M.oquvchilar.find(x => x.id === id)).filter(Boolean);
+  const bolaGuruh = x => (x.azolik || []).filter(faolA).map(a => gr(a.guruhId)).filter(Boolean);
+  const meniki = g => u.rol !== "ustoz" || g.oqituvchiId === u.kimId;
+  const guruhQator = g => `📚 <b>${htmlE(g.nomi)}</b>${g.boshlanish ? ` — ${g.boshlanish}${g.tugash ? "–" + g.tugash : ""}` : ""}${(g.kunlar || []).length ? ` (${g.kunlar.join(", ")})` : ""}${xona(g.xonaId) ? " · " + htmlE(xona(g.xonaId).nomi) : ""}`;
+  const sonO = g => M.oquvchilar.filter(x => (x.azolik || []).some(a => a.guruhId === g.id && faolA(a))).length;
+  const DAV = { keldi: "✅ keldi", kechikdi: "⏰ kechikdi", kelmadi: "❌ kelmadi", sababli: "📝 sababli" };
+  if (amal === "aloqa") {
+    const s = M.soz || {}, tel = s.markazTel || o.tel;
+    return `📞 <b>${htmlE(nomi)}</b>${tel ? `\nTelefon: <b>${htmlE(telKor(tel))}</b>` : ""}${s.manzil || o.manzil ? `\n📍 ${htmlE(s.manzil || o.manzil)}` : ""}`;
+  }
+  if (amal === "farzand" || amal === "jadval") {
+    const l = bolalar(); if (!l.length) return "Farzandlaringiz topilmadi. Markazga murojaat qiling.";
+    return (amal === "jadval" ? "📚 <b>Dars jadvali</b>\n\n" : "👦 <b>Farzandlarim</b>\n\n") + l.map(x => { const gs = bolaGuruh(x);
+      return `👤 <b>${htmlE(x.ism)}</b>\n${gs.length ? gs.map(g => `${guruhQator(g)}${ust(g.oqituvchiId) ? "\n   👩‍🏫 " + htmlE(ust(g.oqituvchiId).ism) : ""}`).join("\n") : "   Hozir guruhda emas"}`; }).join("\n\n");
+  }
+  if (amal === "davomat") {
+    const l = bolalar(); if (!l.length) return "Farzandlaringiz topilmadi.";
+    const dan = sanaQosh(b0, -30);
+    return "📊 <b>Davomat (oxirgi 30 kun)</b>\n\n" + l.map(x => {
+      const yoz = Object.keys(M.davomat).filter(k => k.slice(-10) >= dan && M.davomat[k][x.id]).map(k => ({ s: k.slice(-10), g: gr(k.split("|")[0]), v: M.davomat[k][x.id] })).sort((a, c) => c.s.localeCompare(a.s));
+      const n = v => yoz.filter(z => z.v === v).length, jami = yoz.filter(z => z.v !== "sababli").length, foiz = jami ? Math.round((n("keldi") + n("kechikdi")) * 100 / jami) : null;
+      return `👤 <b>${htmlE(x.ism)}</b>${foiz === null ? "" : ` — <b>${foiz}%</b>`}\n✅ ${n("keldi")} · ⏰ ${n("kechikdi")} · ❌ ${n("kelmadi")} · 📝 ${n("sababli")}` +
+        (yoz.length ? "\n" + yoz.slice(0, 8).map(z => `   ${sanaN(z.s).slice(0, 5)} ${DAV[z.v] || z.v}${z.g ? " · " + htmlE(z.g.nomi) : ""}`).join("\n") : "\n   Hali yozuv yo‘q");
+    }).join("\n\n");
+  }
+  if (amal === "tolov") {
+    const l = bolalar(); if (!l.length) return "Farzandlaringiz topilmadi.";
+    const Q = botQarzOl(o);
+    return "💳 <b>To‘lovlar</b>\n\n" + l.map(x => {
+      const t = M.tolovlar.filter(z => z.oquvchiId === x.id).sort((a, c) => String(c.sana).localeCompare(String(a.sana)) || (+c.yaratildi || 0) - (+a.yaratildi || 0));
+      const q = Q && Q.l.find(z => z.pid === x.id);
+      return `👤 <b>${htmlE(x.ism)}</b>\n${Q ? (q ? `💸 Qarz: <b>${pulF(q.qarz)} so‘m</b>${q.davr ? " (" + htmlE(q.davr) + ")" : ""}` : "✅ Qarz yo‘q") : ""}` +
+        (t.length ? "\n" + t.slice(0, 5).map(z => `   ${sanaN(z.sana)} — ${z.qaytarish ? "−" : ""}${pulF(z.summa)} so‘m${z.usul ? " · " + htmlE(z.usul) : ""}`).join("\n") : "\n   Hali to‘lov yo‘q");
+    }).join("\n\n");
+  }
+  if (amal === "bugun") {
+    const gs = M.guruhlar.filter(g => guruhDarsKuni(g, kun) && meniki(g)).sort((a, c) => String(a.boshlanish).localeCompare(String(c.boshlanish)));
+    if (!gs.length) return `📅 Bugun (${sanaN(b0)}) ${u.rol === "ustoz" ? "sizda " : ""}dars yo‘q.`;
+    return `📅 <b>Bugungi darslar</b> (${sanaN(b0)})\n\n` + gs.map(g => {
+      const bek = M.bekorlar[g.id + "|" + b0] !== undefined, dav = M.davomat[g.id + "|" + b0];
+      return `${guruhQator(g)}${u.rol !== "ustoz" && ust(g.oqituvchiId) ? "\n   👩‍🏫 " + htmlE(ust(g.oqituvchiId).ism) : ""}\n   👥 ${sonO(g)} ta · ${bek ? "🚫 bekor qilingan" : dav ? "✅ davomat olingan" : "⏳ davomat olinmagan"}`;
+    }).join("\n");
+  }
+  if (amal === "hafta") {
+    const gs = M.guruhlar.filter(g => g.holat !== "yopilgan" && meniki(g));
+    const kunlar = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"], N = { Du: "Dushanba", Se: "Seshanba", Ch: "Chorshanba", Pa: "Payshanba", Ju: "Juma", Sh: "Shanba", Ya: "Yakshanba" };
+    const r = kunlar.map(k => ({ k, l: gs.filter(g => (g.kunlar || []).indexOf(k) >= 0).sort((a, c) => String(a.boshlanish).localeCompare(String(c.boshlanish))) })).filter(z => z.l.length);
+    return r.length ? "🗓 <b>Haftalik jadval</b>\n\n" + r.map(z => `<b>${N[z.k]}</b>${z.k === kun ? " (bugun)" : ""}\n` + z.l.map(g => `   ${g.boshlanish || "?"} — ${htmlE(g.nomi)}${xona(g.xonaId) ? " · " + htmlE(xona(g.xonaId).nomi) : ""}`).join("\n")).join("\n\n") : "Sizga hali guruh biriktirilmagan.";
+  }
+  if (amal === "davsiz") {
+    const gs = M.guruhlar.filter(g => guruhDarsKuni(g, kun) && meniki(g) && M.bekorlar[g.id + "|" + b0] === undefined && !M.davomat[g.id + "|" + b0]);
+    const otgan = gs.filter(g => { const [h, mm] = String(g.boshlanish || "00:00").split(":").map(Number); return h * 60 + (mm || 0) <= daq; });
+    return otgan.length ? `⚠️ <b>Davomat olinmagan</b> (${sanaN(b0)})\n\n` + otgan.map(g => `${guruhQator(g)}${u.rol !== "ustoz" && ust(g.oqituvchiId) ? "\n   👩‍🏫 " + htmlE(ust(g.oqituvchiId).ism) : ""}`).join("\n") + "\n\nCRM → Davomat bo‘limida belgilang."
+      : "✅ Bugun boshlangan barcha darslarda davomat olingan.";
+  }
+  if (amal === "guruhlar") {
+    const gs = M.guruhlar.filter(g => g.holat !== "yopilgan" && meniki(g));
+    return gs.length ? "👥 <b>Guruhlarim</b>\n\n" + gs.map(g => { const l = M.oquvchilar.filter(x => (x.azolik || []).some(a => a.guruhId === g.id && faolA(a)));
+      return `${guruhQator(g)}\n   👥 ${l.length} ta: ${l.slice(0, 25).map(x => htmlE(x.ism)).join(", ")}${l.length > 25 ? "…" : ""}`; }).join("\n\n") : "Sizga hali guruh biriktirilmagan.";
+  }
+  if (amal === "qarz") {
+    const Q = botQarzOl(o); if (!Q) return "💸 Qarzdorlar ro‘yxati CRM ochilganda yangilanadi. Direktor yoki kassir CRM’ni bir marta ochsin.";
+    let l = Q.l;
+    if (u.rol === "ustoz") { const mening = M.guruhlar.filter(g => g.oqituvchiId === u.kimId).map(g => g.id); l = l.filter(z => { const x = M.oquvchilar.find(y => y.id === z.pid); return x && (x.azolik || []).some(a => faolA(a) && mening.indexOf(a.guruhId) >= 0); }); }
+    if (!l.length) return "✅ Qarzdorlar yo‘q.";
+    const jami = l.reduce((s2, z) => s2 + z.qarz, 0);
+    return `💸 <b>Qarzdorlar</b>: ${l.length} ta, jami <b>${pulF(jami)} so‘m</b>${Q.sana ? ` (${sanaN(Q.sana)} holati)` : ""}\n\n` + l.slice(0, 30).map((z, i) => `${i + 1}. ${htmlE(z.ism)} — <b>${pulF(z.qarz)}</b>${u.rol !== "ustoz" && z.tel ? " · " + htmlE(z.tel) : ""}`).join("\n") + (l.length > 30 ? `\n… yana ${l.length - 30} ta (to‘liq ro‘yxat CRM’da)` : "");
+  }
+  if (amal === "arizalar") {
+    const l = M.lidlar.filter(z => ["yozildi", "rad", "bekor"].indexOf(z.holat) < 0).sort((a, c) => (+c.yaratildi || 0) - (+a.yaratildi || 0));
+    return l.length ? `🆕 <b>Ochiq arizalar</b>: ${l.length} ta\n\n` + l.slice(0, 15).map(z => `👤 <b>${htmlE(z.ism)}</b> · ${htmlE(z.tel || "")}${z.qiziqish ? "\n   📚 " + htmlE(z.qiziqish) : ""}\n   ${z.yaratildi ? Utilities.formatDate(new Date(+z.yaratildi), VAQT_ZONA, "dd.MM HH:mm") : ""}${z.manba ? " · " + htmlE(z.manba) : ""}`).join("\n") + (l.length > 15 ? `\n\n… yana ${l.length - 15} ta (CRM → Lidlar)` : "") : "✅ Ochiq ariza yo‘q.";
+  }
+  if (amal === "tushum") {
+    const h = kunHisobot(M, b0);
+    return `💰 <b>Bugungi tushum</b> (${sanaN(b0)})\n<b>${pulF(h.tushum)} so‘m</b> · ${h.t.length} ta to‘lov` + (h.usul.length ? "\n" + h.usul.map(z => `   • ${htmlE(z.k)}: ${pulF(z.s)}`).join("\n") : "") + `\n💸 Xarajat: ${pulF(h.chiqim)} so‘m`;
+  }
+  if (amal === "kunlik") { const Q = botQarzOl(o); botKunlik(b, o, M, b0, Q ? JSON.stringify(Q.l) : "", chat); return "☝️ Bugungi hisobot (hozirgacha)."; }
+  if (amal === "oylik") { const Q = botQarzOl(o); botOylikDirektor(b, o, M, b0.slice(0, 7), Q ? JSON.stringify(Q.l) : "", chat); return `☝️ ${oyNom(b0.slice(0, 7))} — oy boshidan bugungacha.`; }
+  if (amal === "xodimlar") {
+    const l = botfHammasi(b.markazId).filter(z => z.rol && z.rol !== "otaona"), ota = botfHammasi(b.markazId).filter(z => z.rol === "otaona").length;
+    return `👥 <b>Botga ulanganlar</b>\n\n` + ["direktor", "admin", "ustoz"].map(r => { const x = l.filter(z => z.rol === r); return `<b>${ROL_BOT[r]}</b> (${x.length}): ${x.length ? x.map(z => htmlE(z.ism || z.tel)).join(", ") : "—"}`; }).join("\n") + `\n<b>Ota-onalar</b>: ${ota} ta`;
+  }
+  return "Noma’lum bo‘lim.";
 }
 
 /* ---------- /qabul: ism → telefon → ota-ona telefoni → guruh → tasdiqlash ----------
@@ -1278,7 +1436,7 @@ function botQabul(b, o, sh, u, data, text, y) {
     if (smsTel) smsQosh(o, smsTel, `${nomi}: ${data.otaTel ? ism1 + " " : ""}${g.nomi} guruhiga qabul qilindi${g.boshlanish ? ", dars " + g.boshlanish + " da" : ""}. Xush kelibsiz!${o.tel ? " Tel: " + telKor(o.tel) : ""}`, id);
     botXodimlarga(b, ["direktor", "admin"], `🆕 <b>Yangi o‘quvchi qabul qilindi</b>\n👤 ${htmlE(data.ism)}\n📚 ${htmlE(g.nomi)}\n📞 ${htmlE(data.tel || data.otaTel || "—")}\n✍️ Qabul qildi: ${htmlE(u.ism || ROL_BOT[u.rol])}`, u.chatId);
     return y(`✅ <b>${htmlE(data.ism)}</b> «${htmlE(g.nomi)}» guruhiga qabul qilindi.\n\nCRM’da 1–2 daqiqada ko‘rinadi.${smsTel ? "\n📩 " + htmlE(smsTel) + " raqamiga xush kelibsiz SMS yuboriladi." : ""}`,
-      { keyboard: [[{ text: QABUL_TUGMA }]].concat(BOT_MENYU.keyboard), resize_keyboard: true });
+      botMenyu(u));
   }
   u.holat = ""; u.data = "{}"; botfSaqla(u); return y("Bekor qilindi.", botMenyu(u));
 }
@@ -1452,7 +1610,7 @@ function kunHisobot(M, sana) {
     ustoz: boyicha(t, z => { const g = gr(z.guruhId); return g ? (ust(g.oqituvchiId) || {}).ism : ""; }),
     keldi, kelmadi, davSiz, bekor, yangi, ketgan, lidlar, gr, oq, xd, ust };
 }
-function botKunlik(b, o, M, sana, snap) {
+function botKunlik(b, o, M, sana, snap, faqatChat) {
   const h = kunHisobot(M, sana), q = (l, f) => l.map(f).join("\n");
   const oy = sana.slice(0, 7), oldingiOy = Utilities.formatDate(new Date(new Date(oy + "-15T12:00:00+05:00").getTime() - 31 * 864e5), VAQT_ZONA, "yyyy-MM");
   const oylikBerilmagan = +sana.slice(8, 10) >= 5 ? M.oqit.filter(t => t.faol !== false && !M.xarajatlar.some(x => x.kategoriya === "Oylik" && x.oqituvchiId === t.id && x.oy === oldingiOy)) : [];
@@ -1472,7 +1630,7 @@ function botKunlik(b, o, M, sana, snap) {
     oylikBerilmagan.length ? `👛 <b>${oyNom(oldingiOy)} oyligi berilmagan</b>: ${oylikBerilmagan.map(t => htmlE(t.ism)).join(", ")}` : "",
     qarz ? `💳 Qarzdorlar: <b>${qarz.n}</b> ta, jami <b>${pulF(qarz.s)} so‘m</b>` : "",
   ].filter(Boolean).join("\n\n");
-  const direktorlar = botfHammasi(b.markazId).filter(u => u.rol === "direktor");
+  const direktorlar = faqatChat ? [{ chatId: faqatChat }] : botfHammasi(b.markazId).filter(u => u.rol === "direktor");
   direktorlar.forEach(u => tgYoz(b.token, u.chatId, matn));
   if (h.t.length || h.x.length) {
     const xl = xlsxServer(`Tolovlar ${sanaN(sana)}.xlsx`, [
@@ -1482,7 +1640,7 @@ function botKunlik(b, o, M, sana, snap) {
   }
   return direktorlar.length;
 }
-function botOylikDirektor(b, o, M, oy, snap) {
+function botOylikDirektor(b, o, M, oy, snap, faqatChat) {
   const ichida = s => (s || "").slice(0, 7) === oy;
   const t = M.tolovlar.filter(z => ichida(z.sana)), x = M.xarajatlar.filter(z => ichida(z.sana));
   const tushum = t.reduce((s, z) => s + (z.qaytarish ? -1 : 1) * (+z.summa || 0), 0), chiqim = x.reduce((s, z) => s + (+z.summa || 0), 0);
@@ -1510,7 +1668,7 @@ ${qarzdorlar.length ? `<table><tr><th>#</th><th>O‘quvchi</th><th>Telefon</th><
     { nom: "Xarajatlar", kenglik: [12, 16, 14, 12, 30], qatorlar: [["Sana", "Kategoriya", "Summa", "Usul", "Izoh"]].concat(x.map(z => [sanaN(z.sana), z.kategoriya || "", +z.summa || 0, z.usul || "", z.izoh || ""])) },
     { nom: "Guruhlar", kenglik: [26, 22, 12, 14], qatorlar: [["Guruh", "Ustoz", "To‘lovlar", "Summa"]].concat(guruhlar.map(z => [z.g.nomi, (ust(z.g.oqituvchiId) || {}).ism || "", z.n, z.s])) }]);
   const matn = `📈 <b>Oylik hisobot — ${oyNom(oy)}</b>\n💰 Tushum: <b>${pulF(tushum)} so‘m</b>\n💸 Xarajat: <b>${pulF(chiqim)} so‘m</b>\n📊 Foyda: <b>${pulF(tushum - chiqim)} so‘m</b>\n💳 Qarzdorlar: <b>${qarzdorlar.length}</b> ta, ${pulF(qarzdorlar.reduce((s, z) => s + z.qarz, 0))} so‘m\n🆕 Yangi: ${yangi.length} · 🚪 Ketgan: ${ketgan.length} · ✅ Davomat: ${dj ? Math.round(dk * 100 / dj) + "%" : "—"}`;
-  botfHammasi(b.markazId).filter(u => u.rol === "direktor").forEach(u => { tgYoz(b.token, u.chatId, matn); tgFayl(b.token, u.chatId, pdf, "📄 PDF"); tgFayl(b.token, u.chatId, xl, "📊 Excel"); });
+  (faqatChat ? [{ chatId: faqatChat }] : botfHammasi(b.markazId).filter(u => u.rol === "direktor")).forEach(u => { tgYoz(b.token, u.chatId, matn); tgFayl(b.token, u.chatId, pdf, "📄 PDF"); tgFayl(b.token, u.chatId, xl, "📊 Excel"); });
 }
 function botUstozDarslar(b, M, sana, ertaga) {
   const k = HAFTA_K[+Utilities.formatDate(new Date(sana + "T12:00:00+05:00"), VAQT_ZONA, "u") - 1];

@@ -11,9 +11,17 @@ const Server = {
   bugun: "",             // server sanasi (qurilma soatini o‘zgartirib aldab bo‘lmasin)
   xato: "",
   taymer: null,
-  async sorov(amal, d = {}) {
+  async sorov(amal, d = {}, urinish = 0) {
     if (!SOZLAMALAR.server) { const e = new Error("Server manzili sozlanmagan"); e.kod = "sozlanmagan"; throw e; }
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+    // Google serveri ba’zan sekin javob beradi: 45 soniya kutiladi, tarmoq uzilsa bir marta qayta urinadi
+    try { return await this._sorov(amal, d); }
+    catch (e) {
+      if (urinish < 1 && e.kod !== "sozlanmagan" && (e.name === "TypeError" || e.name === "AbortError")) { await new Promise(r => setTimeout(r, 1500)); return this.sorov(amal, d, urinish + 1); }
+      throw e;
+    }
+  },
+  async _sorov(amal, d) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45000);
     try {
       // text/plain — brauzer qo‘shimcha (preflight) so‘rov yubormaydi, Apps Script shuni kutadi
       const r = await fetch(SOZLAMALAR.server, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ amal, ...d }), signal: ac.signal, redirect: "follow" });
@@ -45,19 +53,30 @@ const Server = {
     return s;
   },
   async tekshir() {
+    if (this.holat === "qaytaKirish") return;   // «Login bilan kirish» oynasi ochiq
     const oldin = this.holat + "|" + JSON.stringify(DB.litsenziya);
     if (DB.meta.demo || !markazBor()) this.holat = "ok";
     else if (!DB.litsenziya.markazId) this.holat = "ulanmagan";
     else {
       try {
         const L = DB.litsenziya, j = await this.sorov("holat", { id: L.markazId, token: L.token, nomi: DB.sozlamalar.markazNomi, stat: this.stat() });
-        if (j.ok) { this.qabul(j); this.holat = "ok"; this.xato = ""; }
+        if (j.ok) { this.qabul(j); this.holat = "ok"; this.xato = ""; this.aloqa = true; this.xatoSoni = 0; }
         else if (j.kod === "topilmadi") this.holat = "topilmadi";
-        else { this.holat = "internet"; this.xato = j.xato || ""; }
-      } catch (e) { this.holat = e.kod === "sozlanmagan" ? "sozlanmagan" : "internet"; this.xato = e.name === "AbortError" ? "Server javob bermadi" : e.message || ""; }
+        else this.aloqaYoq(j.xato || "Server band");
+      } catch (e) { if (e.kod === "sozlanmagan") this.holat = "sozlanmagan"; else this.aloqaYoq(e.name === "AbortError" ? "Server javob bermadi" : !navigator.onLine ? "Internet yo‘q" : "Server bilan aloqa uzildi"); }
     }
     // Holat o‘zgarmagan bo‘lsa, yozilayotgan maydonni buzmaslik uchun ehtiyotkor qayta chizish
-    if (oldin !== this.holat + "|" + JSON.stringify(DB.litsenziya)) { if (this.holat === "ok") rejaRender(); else render(); }
+    if (oldin !== this.holat + "|" + JSON.stringify(DB.litsenziya) || this.aloqaOldin !== this.aloqa) { this.aloqaOldin = this.aloqa; if (this.holat === "ok") rejaRender(); else render(); }
+  },
+  aloqa: true, xatoSoni: 0, qaytaTaymer: null,
+  // Bir martalik uzilish dasturni yopmaydi: oxirgi 3 kun ichida tekshirilgan bo‘lsa ishlash davom etadi,
+  // tepada kichik eslatma chiqadi va o‘zi qayta urinadi (5 s, 15 s, 30 s, 1 daqiqa…)
+  aloqaYoq(sabab) {
+    this.xato = sabab; this.aloqa = false; this.xatoSoni = (this.xatoSoni || 0) + 1;
+    const oxirgi = DB.litsenziya.tekshirildi || 0, yangi = Date.now() - oxirgi < 3 * 864e5;
+    this.holat = yangi && oxirgi ? "ok" : "internet";
+    clearTimeout(this.qaytaTaymer);
+    this.qaytaTaymer = setTimeout(() => this.tekshir(), [5, 15, 30, 60, 120][Math.min(this.xatoSoni - 1, 4)] * 1000);
   },
   boshla() {
     // Brauzer joy tanqisligida ma’lumotni o‘zi o‘chirib yubormasligi uchun «doimiy xotira» so‘raladi
@@ -94,11 +113,12 @@ function serverEkran() {
   if (Server.holat === "kutilmoqda") return `<div class="kirish"><div class="kirish-bosh">${logoHTML("logo katta")}<h1>${esc(markazNomi())}</h1>
     <p class="yuklanmoqda"><span class="aylana" aria-hidden="true"></span> Tekshirilmoqda…</p></div></div>`;
   if (Server.holat === "sozlanmagan") return oyna("Server ulanmagan", `<p class="muted" style="margin:0">Dastur markazlar serveriga ulanmagan. Sotuvchiga murojaat qiling.</p>`);
-  if (Server.holat === "internet") return oyna("Internetga ulaning", `<p class="muted" style="margin:0">Dastur ishlashi uchun internet kerak. Internetni yoqing va «Qayta urinish»ni bosing. Ma’lumotlaringiz saqlangan.</p>
+  if (Server.holat === "internet") return oyna(navigator.onLine ? "Server bilan aloqa yo‘q" : "Internetga ulaning", `<p class="muted" style="margin:0">${navigator.onLine ? "Internet bor, lekin server hozir javob bermadi. Bir necha soniyada o‘zi qayta urinadi yoki «Qayta urinish»ni bosing." : "Dastur ishlashi uchun internet kerak. Internetni yoqing va «Qayta urinish»ni bosing."} Ma’lumotlaringiz saqlangan.</p>
       ${Server.xato ? `<p class="muted sm" style="margin:0">Sabab: ${esc(Server.xato)}</p>` : ""}`, qayta + zaxira + chiqish);
   if (Server.holat === "ulanmagan") return oyna("Markazni tizimga ulang", `<p class="muted" style="margin:0">Bu qurilmadagi markaz hali tizimda ro‘yxatdan o‘tmagan. Ulash uchun internet kerak, ma’lumotlaringiz o‘zgarmaydi.</p>
       <p class="xato" id="ul-xato" hidden></p>`, `<button type="button" class="btn btn-primary" data-act="markaz-ulash">Tizimga ulash</button>` + chiqish);
-  if (Server.holat === "topilmadi") return oyna("Markaz topilmadi", `<p class="muted" style="margin:0">Bu markaz tizimda topilmadi yoki o‘chirilgan. Sotuvchiga murojaat qiling. Ma’lumotlaringiz shu qurilmada saqlangan.</p>`, qayta + zaxira + chiqish, "xavf");
+  if (Server.holat === "topilmadi") return oyna("Markaz topilmadi", `<p class="muted" style="margin:0">Bu qurilmadagi markaz (${esc(L.markazId || "—")}) serverda topilmadi yoki o‘chirilgan. Markazingiz serverda bo‘lsa, login va parol bilan qayta kiring — ma’lumotlar serverdan yuklanadi.</p>`,
+    `<button type="button" class="btn btn-primary" data-act="qayta-kirish">${icon("user", 18)} Login bilan kirish</button>` + qayta + zaxira, "xavf");
   if (h.bloklangan) return oyna("Markaz bloklangan", `<p class="muted" style="margin:0">Dasturdan foydalanish to‘xtatilgan. Ma’lumotlaringiz saqlangan: sotuvchi blokdan chiqargach, hammasi joyida bo‘ladi.</p>
       ${L.xabar ? `<div class="info-quti"><span class="muted sm">Sotuvchidan xabar:</span><span class="matn">${esc(L.xabar)}</span></div>` : ""}`, qayta + zaxira + chiqish, "xavf");
   if (h.tugagan) return oyna(h.tur === "faol" ? "Obuna muddati tugadi" : "Bepul sinov muddati tugadi", `<p class="muted" style="margin:0">${sanaMatn(h.tugash)} da tugagan. Davom ettirish uchun tarif tanlab to‘lang: to‘lovdan keyin dastur shu yerning o‘zida ochiladi. Ma’lumotlaringiz saqlangan.</p>
@@ -108,6 +128,7 @@ function serverEkran() {
 }
 
 Object.assign(AMALLAR, {
+  "qayta-kirish": () => { Server.holat = "qaytaKirish"; Sessiya.tugat(); Ilova.holat = "kirish"; render(); },
   "server-qayta": async el => { el.disabled = true; el.textContent = "Tekshirilmoqda…"; await Server.tekshir(); render(); },
   // Avval serversiz ro‘yxatdan o‘tgan (yoki zaxiradan tiklangan) markazni tizimga ulash
   "markaz-ulash": async el => {

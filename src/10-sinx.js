@@ -99,7 +99,7 @@ const Sinx = {
   boshla() {
     this.yukla();
     this.rejala(1500);
-    setInterval(() => { if (document.visibilityState === "visible") this.yubor(); }, 60000);
+    setInterval(() => { if (document.visibilityState === "visible" && !this.ish) this.yubor(); }, 20000);
     window.addEventListener("online", () => this.rejala(500));
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") this.rejala(500); });
   },
@@ -111,7 +111,10 @@ const Sinx = {
     try { j = await Server.sorov("kirish", { login: login.trim().toLowerCase(), xesh: await pinXesh(parol) }); } catch (e) { return false; }
     if (!j.ok) { if (j.kod === "blok" || j.kod === "yuklanmagan" || /o‘chirilgan|bir nechta/.test(j.xato || "")) { xatoKorsat("#k-xato", j.xato); return "xato"; } return false; }
     const shuMarkaz = DB.litsenziya.markazId === j.id;
-    if (markazBor() && !shuMarkaz && !DB.meta.demo) {
+    if (markazBor() && !shuMarkaz && !DB.meta.demo && Server.holat === "qaytaKirish") {
+      // Qurilmadagi markaz serverda yo‘q: o‘rniga serverdagisi ochiladi (avval zaxira taklif qilinadi)
+      if (!(await tasdiq(`Bu qurilmadagi eski ma’lumot o‘rniga serverdagi «${esc(j.nomi)}» ochiladi. Eski ma’lumot kerak bo‘lsa, «Bekor qilish»ni bosib avval zaxira oling.`, { tugma: "Davom etish", sarlavha: "Serverdagi markaz" }))) return "xato";
+    } else if (markazBor() && !shuMarkaz && !DB.meta.demo) {
       // Qurilmada boshqa markaz bor: u serverga to‘liq yuklangan bo‘lsagina almashtiriladi
       if (this.faol()) await this.yubor();
       if (!this.faol() || this.kutmoqda()) { xatoKorsat("#k-xato", "Bu qurilmada boshqa markaz ma’lumotlari bor va ular hali serverga yuklanmagan. Avval o‘sha markazga kirib, internetga ulang yoki zaxira oling."); return "xato"; }
