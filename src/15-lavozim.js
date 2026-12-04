@@ -27,7 +27,7 @@ const AMAL_RUXSAT = {
   tolovOchir: ["t-ochir", "t-tahrir", "t-tahrir-forma", "xarajat-ochir"],   // faqat direktor
   xarajat: ["xarajat-yangi", "xarajat-forma"],
   oylikTolash: ["oylik-tola", "oylik-forma"],
-  davomat: ["dav-belgi", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
+  davomat: ["dav-belgi", "dav-baho", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
   oquvchiQosh: ["oq-yangi", "oq-tahrir", "oquvchi-forma", "azolik-yangi", "azolik-tahrir", "azolik-ketdi", "azolik-forma", "lid-oquvchi"],
   oquvchiOchir: ["oq-ochir", "om-ochir"],
   importExcel: ["import", "import-kurs", "import-guruh", "import-tasdiq", "om-kochir", "om-kochir-ok", "om-chiqar", "om-oxirgi"],

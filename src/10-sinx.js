@@ -31,14 +31,14 @@ const Sinx = {
   },
   // Joriy qiymat (yo‘q bo‘lsa null — o‘chirilgan)
   qiymat(n, k) {
-    if (n === "davomat" || n === "bekorlar") return k in DB[n] ? DB[n][k] : null;
+    if (n === "davomat" || n === "bekorlar" || n === "baholar") return k in DB[n] ? DB[n][k] : null;
     if (n === "_obj") return k === "sozlamalar" || k === "shablonlar" ? DB[k] : null;
     return (DB[n] || []).find(x => x.id === k) || null;
   },
   hammasi(t) {
     const r = [];
     KOLLEKSIYALAR.forEach(n => DB[n].forEach(x => { if (x.id) r.push({ n, k: x.id, v: x, t }); }));
-    ["davomat", "bekorlar"].forEach(n => Object.keys(DB[n]).forEach(k => r.push({ n, k, v: DB[n][k], t })));
+    ["davomat", "bekorlar", "baholar"].forEach(n => Object.keys(DB[n]).forEach(k => r.push({ n, k, v: DB[n][k], t })));
     r.push({ n: "_obj", k: "sozlamalar", v: DB.sozlamalar, t }, { n: "_obj", k: "shablonlar", v: DB.shablonlar, t });
     return r;
   },
@@ -48,7 +48,7 @@ const Sinx = {
     for (const it of ozg || []) {
       const mahalliy = this.h.navbat[it.n + "|" + it.k];
       if (db === DB && mahalliy && mahalliy > it.t) continue;
-      if (it.n === "davomat" || it.n === "bekorlar") { if (it.v === null) delete db[it.n][it.k]; else db[it.n][it.k] = it.v; }
+      if (it.n === "davomat" || it.n === "bekorlar" || it.n === "baholar") { if (!db[it.n]) db[it.n] = {}; if (it.v === null) delete db[it.n][it.k]; else db[it.n][it.k] = it.v; }
       else if (it.n === "_obj") { if (it.v && (it.k === "sozlamalar" || it.k === "shablonlar")) db[it.k] = { ...db[it.k], ...it.v }; }
       else if (Array.isArray(db[it.n])) {
         const i = db[it.n].findIndex(x => x.id === it.k);
@@ -158,7 +158,7 @@ const Sinx = {
   const yoz = Ombor.yoz, ochir = Ombor.ochir, dav = Ombor.davomatYoz, bekor = Ombor.bekorYoz, soz = Ombor.sozYoz, alm = Ombor.almashtir;
   Ombor.yoz = function (kol, obj) { const r = yoz.call(this, kol, obj); Sinx.belgila(kol, r.id); return r; };
   Ombor.ochir = function (kol, id) { ochir.call(this, kol, id); Sinx.belgila(kol, id); };
-  Ombor.davomatYoz = function (kalit, b) { dav.call(this, kalit, b); Sinx.belgila("davomat", kalit); };
+  Ombor.davomatYoz = function (kalit, b, bh) { dav.call(this, kalit, b, bh); Sinx.belgila("davomat", kalit); if (bh !== undefined) Sinx.belgila("baholar", kalit); };
   Ombor.bekorYoz = function (kalit, sabab) { bekor.call(this, kalit, sabab); Sinx.belgila("bekorlar", kalit); };
   Ombor.sozYoz = function () { soz.call(this); Sinx.objTekshir(); };
   // Zaxiradan tiklash / yangi ro‘yxat: serverdagi nusxa shu baza bilan to‘liq almashtiriladi

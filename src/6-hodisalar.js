@@ -62,13 +62,25 @@ const AMALLAR = {
     if (b[oid] === v) delete b[oid]; else b[oid] = v;
     UI.dav.ozgardi = true;
     $$(`.mark[data-oid="${oid}"]`).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === b[oid])));
+    // Kelmagan o‘quvchiga baho qo‘yilmaydi
+    const kel = b[oid] === "keldi" || b[oid] === "kechikdi", q = document.querySelector(`[data-baho-oid="${oid}"]`);
+    if (!kel) delete UI.dav.baholar[oid];
+    if (q) { q.hidden = !kel; if (!kel) q.querySelectorAll(".baho").forEach(x => x.setAttribute("aria-pressed", "false")); }
+    davYangila();
+  },
+  "dav-baho": el => {
+    const { oid } = el.dataset, v = +el.dataset.v, bh = UI.dav.baholar;
+    if (bh[oid] === v) delete bh[oid]; else bh[oid] = v;
+    UI.dav.ozgardi = true;
+    $$(`.baho[data-oid="${oid}"]`).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === bh[oid])));
     davYangila();
   },
   "dav-hammasi": () => { const g = guruh(UI.davGuruh); if (!g) return; guruhOquvchilari(g.id, UI.davSana).forEach(o => { UI.dav.belgilar[o.id] = "keldi"; }); UI.dav.ozgardi = true; render(); },
   "dav-saqla": () => {
-    const k = UI.dav.kalit, b = { ...UI.dav.belgilar };
+    const k = UI.dav.kalit, b = { ...UI.dav.belgilar }, bh = {};
     if (!Object.keys(b).length && !DB.davomat[k]) { toast("Hali hech kim belgilanmagan", "warn"); return; }
-    Ombor.davomatYoz(k, b); UI.dav.ozgardi = false; render(); toast(Object.keys(b).length ? "Davomat saqlandi" : "Davomat o‘chirildi");
+    Object.entries(UI.dav.baholar || {}).forEach(([oid, v]) => { if (b[oid] === "keldi" || b[oid] === "kechikdi") bh[oid] = v; });
+    Ombor.davomatYoz(k, b, bh); UI.dav.ozgardi = false; render(); toast(Object.keys(b).length ? "Davomat saqlandi" : "Davomat o‘chirildi");
   },
 
   // Lidlar
@@ -104,7 +116,7 @@ const AMALLAR = {
     const o = oquvchi(el.dataset.id); if (!o) return;
     if (!(await tasdiq(`${esc(o.ism)} o‘chirilsinmi? Uning to‘lovlari ham o‘chadi. Ketgan bo‘lsa, ${T.guruh} a’zoligida «Bugun ketdi»ni bosish yaxshiroq.`, { tugma: "O‘chirish", xavfli: true, sarlavha: `${katta(T.oquvchi)}ni o‘chirish` }))) return;
     DB.tolovlar.filter(t => t.oquvchiId === o.id).forEach(t => Ombor.ochir("tolovlar", t.id));
-    Object.entries(DB.davomat).forEach(([k, v]) => { if (v[o.id]) { const n = { ...v }; delete n[o.id]; Ombor.davomatYoz(k, n); } });
+    Object.entries(DB.davomat).forEach(([k, v]) => { if (v[o.id]) { const n = { ...v }; delete n[o.id]; const bh = DB.baholar[k] ? { ...DB.baholar[k] } : undefined; if (bh) delete bh[o.id]; Ombor.davomatYoz(k, n, bh); } });
     Ombor.ochir("oquvchilar", o.id); if (UI.tf.oid === o.id) UI.tf.oid = "";
     render(); toast(`${katta(T.oquvchi)} o‘chirildi`);
   },

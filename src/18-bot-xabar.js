@@ -29,15 +29,16 @@ const balansMatn = o => { const h = hisobHolati(o); return h.qarz ? `qarz ${pul(
 // Hodisa ilgaklari (faqat shu qurilmada bajarilgan amal — sinxrondan kelgani emas)
 (() => {
   const dav = Ombor.davomatYoz, bekor = Ombor.bekorYoz, yoz = Ombor.yoz;
-  Ombor.davomatYoz = function (kalit, b) {
-    const eski = { ...(DB.davomat[kalit] || {}) };
-    dav.call(this, kalit, b);
+  Ombor.davomatYoz = function (kalit, b, bh) {
+    const eski = { ...(DB.davomat[kalit] || {}) }, eskiB = { ...(DB.baholar[kalit] || {}) };
+    dav.call(this, kalit, b, bh);
+    const yB = DB.baholar[kalit] || {};
     if (Sinx.jim || !botBor()) return;
     const [gid, sana] = [kalit.split("|")[0], kalit.slice(-10)], g = guruh(gid);
     if (!g || sana < sanaQosh(bugun(), -1)) return;   // faqat bugungi va kechagi davomat
-    Object.keys(b || {}).filter(oid => b[oid] && b[oid] !== eski[oid]).forEach(oid => {
+    Object.keys(b || {}).filter(oid => b[oid] && (b[oid] !== eski[oid] || (yB[oid] && yB[oid] !== eskiB[oid]))).forEach(oid => {
       const o = oquvchi(oid); if (!o) return;
-      BotQ.qosh({ tur: "davomat", oid, ism: o.ism, otaTel: o.otaTel || o.tel || "", guruh: g.nomi, vaqt: g.boshlanish || "", holat: b[oid], sana });
+      BotQ.qosh({ tur: "davomat", oid, ism: o.ism, otaTel: o.otaTel || o.tel || "", guruh: g.nomi, vaqt: g.boshlanish || "", holat: b[oid], sana, ...(yB[oid] ? { baho: yB[oid] } : {}) });
     });
   };
   Ombor.bekorYoz = function (kalit, sabab) {

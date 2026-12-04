@@ -70,6 +70,9 @@ Code.gs ni yangilab, **New version** bilan Deploy qiling. Admin va direktor botd
 ## 11. Rollar menyusi va barqaror aloqa (1.18)
 Code.gs ni yangilab, **New version** bilan Deploy qiling. Bot menyusi har foydalanuvchida keyingi xabarida o‘zi yangilanadi.
 
+## 12. Davomatda baho (1.19)
+Code.gs ni yangilab, **New version** bilan Deploy qiling — aks holda baholar faqat shu qurilmada qoladi.
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.

@@ -1,5 +1,10 @@
 # Versiyalar tarixi
 
+## 1.19.0 — 2026-12-04
+- Davomatda baho: «Keldi» yoki «Kechikdi» belgilangan o‘quvchiga 1–5 baho qo‘yiladi (qayta bosilsa olib tashlanadi). «Kelmadi»/«Sababli» bo‘lsa baho qo‘yilmaydi. Davomat bilan birga saqlanadi va boshqa qurilmalarga sinxronlanadi (DB.baholar).
+- O‘quvchi profilida «Baholar»: 30 kunlik o‘rtacha va oxirgi baholar.
+- Ota-onaga bot: davomat xabarida darsdagi baho, «📊 Davomat» bo‘limida o‘rtacha baho va har dars yonida baho.
+
 ## 1.18.1 — 2026-12-03
 - Bot «Read timeout expired» xatosi: bot xabarlari endi CRM sinxroni navbatini kutmaydi (alohida qulf). Markaz fayliga yozadigan joylar (ariza, /qabul) umumiy qulfni faqat qisqa vaqtga oladi.
 - CRM: bot xatosi faqat yangi bo‘lsa ko‘rsatiladi (10 daqiqa, navbat bo‘lsa 1 soat); kechikish xatosi uchun tushunarli matn.

@@ -7,7 +7,7 @@
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.18.1",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.19.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -195,6 +195,7 @@ function boshDB() {
     sorovlar: [],      // {id, ism, tel, oquvchiId, turi, matn, holat, javob, yaratildi, xodimId}
     davomat: {},       // {"guruhId|YYYY-MM-DD": {oquvchiId: "keldi"|"kechikdi"|"kelmadi"|"sababli"}}
     bekorlar: {},      // {"guruhId|YYYY-MM-DD": "sabab"} — bekor qilingan darslar
+    baholar: {},       // {"guruhId|YYYY-MM-DD": {oquvchiId: 1..5}} — darsdagi baho
     shablonlar: { ...SOZLAMALAR.shablonlar },
     meta: { oxirgiZaxira: null, demo: false },
   };
@@ -210,6 +211,7 @@ function tartibla(x) {
     sozlamalar: { ...b.sozlamalar, ...(x.sozlamalar || {}) },
     davomat: x.davomat && typeof x.davomat === "object" ? x.davomat : {},
     bekorlar: x.bekorlar && typeof x.bekorlar === "object" ? x.bekorlar : {},
+    baholar: x.baholar && typeof x.baholar === "object" ? x.baholar : {},
     litsenziya: { ...b.litsenziya, ...(x.litsenziya || {}) },
     shablonlar: { ...b.shablonlar, ...(x.shablonlar || {}) },
     meta: { ...b.meta, ...(x.meta || {}) },
@@ -283,8 +285,10 @@ const Ombor = {
     return obj;
   },
   ochir(kol, id) { DB[kol] = DB[kol].filter(x => x.id !== id); ozgardi(); this.saqla(); },
-  davomatYoz(kalit, belgilar) {
+  // baholar berilsa (undefined emas) — shu dars baholari ham yoziladi
+  davomatYoz(kalit, belgilar, baholar) {
     if (belgilar && Object.keys(belgilar).length) DB.davomat[kalit] = belgilar; else delete DB.davomat[kalit];
+    if (baholar !== undefined) { if (baholar && Object.keys(baholar).length) DB.baholar[kalit] = baholar; else delete DB.baholar[kalit]; }
     ozgardi(); this.saqla();
   },
   sozYoz() { ozgardi(); this.saqla(); },
