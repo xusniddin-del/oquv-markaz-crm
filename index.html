@@ -900,6 +900,26 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
   .filial-sel { max-width: 86px; font-size: 12.5px; padding: 6px 6px; }
   .sarlavha { font-size: 17px; }
 }
+
+/* ---------- Davomatda baho ---------- */
+.dav-baho[hidden] { display: none; }
+.dav-baho { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; padding-left: 50px; }
+.dav-baho > span { margin-right: 4px; }
+.baho { width: 38px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 15px; cursor: pointer; display: inline-grid; place-items: center; color: var(--text); padding: 0; }
+.baho[aria-pressed="true"].b5 { background: #059669; border-color: #059669; color: #fff; }
+.baho[aria-pressed="true"].b4 { background: #2563eb; border-color: #2563eb; color: #fff; }
+.baho[aria-pressed="true"].b3 { background: #d97706; border-color: #d97706; color: #fff; }
+.baho[aria-pressed="true"].b2, .baho[aria-pressed="true"].b1 { background: #dc2626; border-color: #dc2626; color: #fff; }
+@media (max-width: 600px) { .dav-baho { padding-left: 0; } .baho { flex: 1; width: auto; } }
+.baho-xulosa { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.baho-xulosa > div:first-child b { font-size: 28px; display: block; line-height: 1.1; }
+.baho-xulosa > div:first-child span { color: var(--muted); font-size: 13px; }
+.baho-lenta { display: flex; gap: 4px; flex-wrap: wrap; }
+.baho-lenta .baho { width: 28px; height: 28px; font-size: 13px; cursor: default; border-radius: 8px; }
+.baho-lenta .baho.b5 { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+.baho-lenta .baho.b4 { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.baho-lenta .baho.b3 { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.baho-lenta .baho.b2, .baho-lenta .baho.b1 { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
 </style>
 </head>
 <body>
@@ -924,7 +944,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.18.1",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.19.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -1112,6 +1132,7 @@ function boshDB() {
     sorovlar: [],      // {id, ism, tel, oquvchiId, turi, matn, holat, javob, yaratildi, xodimId}
     davomat: {},       // {"guruhId|YYYY-MM-DD": {oquvchiId: "keldi"|"kechikdi"|"kelmadi"|"sababli"}}
     bekorlar: {},      // {"guruhId|YYYY-MM-DD": "sabab"} — bekor qilingan darslar
+    baholar: {},       // {"guruhId|YYYY-MM-DD": {oquvchiId: 1..5}} — darsdagi baho
     shablonlar: { ...SOZLAMALAR.shablonlar },
     meta: { oxirgiZaxira: null, demo: false },
   };
@@ -1127,6 +1148,7 @@ function tartibla(x) {
     sozlamalar: { ...b.sozlamalar, ...(x.sozlamalar || {}) },
     davomat: x.davomat && typeof x.davomat === "object" ? x.davomat : {},
     bekorlar: x.bekorlar && typeof x.bekorlar === "object" ? x.bekorlar : {},
+    baholar: x.baholar && typeof x.baholar === "object" ? x.baholar : {},
     litsenziya: { ...b.litsenziya, ...(x.litsenziya || {}) },
     shablonlar: { ...b.shablonlar, ...(x.shablonlar || {}) },
     meta: { ...b.meta, ...(x.meta || {}) },
@@ -1200,8 +1222,10 @@ const Ombor = {
     return obj;
   },
   ochir(kol, id) { DB[kol] = DB[kol].filter(x => x.id !== id); ozgardi(); this.saqla(); },
-  davomatYoz(kalit, belgilar) {
+  // baholar berilsa (undefined emas) — shu dars baholari ham yoziladi
+  davomatYoz(kalit, belgilar, baholar) {
     if (belgilar && Object.keys(belgilar).length) DB.davomat[kalit] = belgilar; else delete DB.davomat[kalit];
+    if (baholar !== undefined) { if (baholar && Object.keys(baholar).length) DB.baholar[kalit] = baholar; else delete DB.baholar[kalit]; }
     ozgardi(); this.saqla();
   },
   sozYoz() { ozgardi(); this.saqla(); },
@@ -2039,6 +2063,19 @@ function lidForma(l) {
 
 /* ---------- 8.3 O‘quvchilar ---------- */
 // O‘quvchilar ro‘yxati (Qabulxona) — 12-bo‘limda
+// O‘quvchi baholari: o‘rtacha (30 kun) va oxirgi baholar
+function oquvchiBaholari(oid, kun = 30) {
+  const dan = sanaQosh(bugun(), -kun);
+  return Object.entries(DB.baholar || {}).filter(([k, v]) => v[oid] && k.slice(-10) >= dan)
+    .map(([k, v]) => ({ sana: k.slice(-10), g: guruh(k.split("|")[0]), v: +v[oid] })).sort((a, b) => b.sana.localeCompare(a.sana));
+}
+function oquvchiBahoBlok(oid) {
+  const l = oquvchiBaholari(oid); if (!l.length) return "";
+  const ort = sum(l, x => x.v) / l.length;
+  return `<div class="bo-sar">Baholar (so‘nggi 30 kun)</div>
+    <div class="baho-xulosa"><div><b class="${ort >= 4.5 ? "yashil" : ort < 3 ? "qizil" : ""}">${ort.toFixed(1)}</b><span>O‘rtacha · ${l.length} ta baho</span></div>
+      <div class="baho-lenta">${l.slice(0, 12).map(x => `<span class="baho b${x.v}" title="${esc(sanaMatn(x.sana))}${x.g ? " · " + esc(x.g.nomi) : ""}">${x.v}</span>`).join("")}</div></div>`;
+}
 function oquvchiProfil(id) {
   const o = oquvchi(id); if (!o) return Modal.yop();
   const oq = oqituvchiMi(), h = oq ? null : hisobHolati(o);
@@ -2069,6 +2106,7 @@ function oquvchiProfil(id) {
     }).join("")}</tbody></table>` : `<p class="bosh-matn">Hech qaysi ${T.guruh}ga biriktirilmagan.</p>`}
     <div class="bo-sar">Davomat (so‘nggi 30 kun)</div>
     <div class="xulosa" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="k"><b>${k}</b><span>Qatnashdi</span></div><div class="m"><b>${km}</b><span>Kelmadi</span></div><div class="s"><b>${ks}</b><span>Sababli</span></div></div>
+    ${oquvchiBahoBlok(o.id)}
     ${h ? `<div class="bo-sar">Hisob-kitob</div>
       ${h.hisoblar.length ? `<table class="mini-jadval"><thead><tr><th>Davr</th><th class="o">Summa</th><th class="o">Holat</th></tr></thead><tbody>${h.hisoblar.slice(-8).reverse().map(x => `<tr><td>${esc(x.tavsif)}<div class="muted sm">${esc((guruh(x.guruhId) || {}).nomi || "")}</div></td><td class="o">${pulS(x.summa)}</td>
         <td class="o">${x.qarz === 0 ? `<span class="pill ok">To‘langan</span>` : x.tolangan ? `<span class="pill warn">${pul(x.qarz)} qoldi</span>` : `<span class="pill bad">To‘lanmagan</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="bosh-matn">Hali hisoblangan to‘lov yo‘q.</p>`}
@@ -2217,7 +2255,7 @@ function renderDavomat() {
     UI.davGuruh = (gs.find(g => (g.kunlar || []).includes(k)) || gs[0]).id;
   }
   const g = guruh(UI.davGuruh), s = UI.davSana, kalit = `${g.id}|${s}`;
-  if (!UI.dav || UI.dav.kalit !== kalit) UI.dav = { kalit, belgilar: { ...(DB.davomat[kalit] || {}) }, ozgardi: false };
+  if (!UI.dav || UI.dav.kalit !== kalit) UI.dav = { kalit, belgilar: { ...(DB.davomat[kalit] || {}) }, baholar: { ...(DB.baholar[kalit] || {}) }, ozgardi: false };
   const l = guruhOquvchilari(g.id, s);
   const kun = KUNLAR[hafta(s)], darsKuni = (g.kunlar || []).includes(kun.k), saqlangan = !!DB.davomat[kalit], bekor = DB.bekorlar[kalit];
   const tanlovHtml = `<div class="chiplar" role="group" aria-label="${katta(T.guruh)}">${gs.map(x => `<button class="chip" data-act="dav-guruh" data-id="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.nomi)}</button>`).join("")}</div>
@@ -2241,12 +2279,20 @@ function renderDavomat() {
       <div class="royxat" style="margin-top:6px">${l.map(o => `<div class="dav-qator">
         <div class="dq-ism"><span class="avatar">${esc(boshHarf(o.ism))}</span><span>${esc(o.ism)}</span></div>
         <div class="dav-tugmalar" role="group" aria-label="${esc(o.ism)} davomati">${Object.keys(HOLAT_NOMI).map(v => `<button class="mark" data-act="dav-belgi" data-oid="${o.id}" data-v="${v}" aria-pressed="${UI.dav.belgilar[o.id] === v}">${HOLAT_NOMI[v]}</button>`).join("")}</div>
+        ${davBahoHTML(o.id)}
       </div>`).join("")}</div>
     </section>
     <div class="saqla-bar ${UI.dav.ozgardi ? "ozgardi" : ""}" id="saqla-bar">
       <span class="holat" id="saqla-holat">${davHolatMatni(l)}</span>
       <button class="btn btn-primary" data-act="dav-saqla">${icon("check2", 20)} Saqlash</button>
     </div>`;
+}
+// Baho: faqat darsga kelgan (keldi/kechikdi) o‘quvchiga qo‘yiladi
+const BAHOLAR = [1, 2, 3, 4, 5];
+function davBahoHTML(oid) {
+  const h = UI.dav.belgilar[oid], mumkin = h === "keldi" || h === "kechikdi", v = UI.dav.baholar[oid];
+  return `<div class="dav-baho" data-baho-oid="${oid}" ${mumkin ? "" : "hidden"} role="group" aria-label="Baho"><span class="muted sm">Baho</span>${BAHOLAR.map(n =>
+    `<button class="baho b${n}" data-act="dav-baho" data-oid="${oid}" data-v="${n}" aria-pressed="${v === n}">${n}</button>`).join("")}</div>`;
 }
 function davXulosa(l) {
   const b = UI.dav.belgilar, c = { keldi: 0, kechikdi: 0, kelmadi: 0, sababli: 0 };
@@ -2809,13 +2855,25 @@ const AMALLAR = {
     if (b[oid] === v) delete b[oid]; else b[oid] = v;
     UI.dav.ozgardi = true;
     $$(`.mark[data-oid="${oid}"]`).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === b[oid])));
+    // Kelmagan o‘quvchiga baho qo‘yilmaydi
+    const kel = b[oid] === "keldi" || b[oid] === "kechikdi", q = document.querySelector(`[data-baho-oid="${oid}"]`);
+    if (!kel) delete UI.dav.baholar[oid];
+    if (q) { q.hidden = !kel; if (!kel) q.querySelectorAll(".baho").forEach(x => x.setAttribute("aria-pressed", "false")); }
+    davYangila();
+  },
+  "dav-baho": el => {
+    const { oid } = el.dataset, v = +el.dataset.v, bh = UI.dav.baholar;
+    if (bh[oid] === v) delete bh[oid]; else bh[oid] = v;
+    UI.dav.ozgardi = true;
+    $$(`.baho[data-oid="${oid}"]`).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === bh[oid])));
     davYangila();
   },
   "dav-hammasi": () => { const g = guruh(UI.davGuruh); if (!g) return; guruhOquvchilari(g.id, UI.davSana).forEach(o => { UI.dav.belgilar[o.id] = "keldi"; }); UI.dav.ozgardi = true; render(); },
   "dav-saqla": () => {
-    const k = UI.dav.kalit, b = { ...UI.dav.belgilar };
+    const k = UI.dav.kalit, b = { ...UI.dav.belgilar }, bh = {};
     if (!Object.keys(b).length && !DB.davomat[k]) { toast("Hali hech kim belgilanmagan", "warn"); return; }
-    Ombor.davomatYoz(k, b); UI.dav.ozgardi = false; render(); toast(Object.keys(b).length ? "Davomat saqlandi" : "Davomat o‘chirildi");
+    Object.entries(UI.dav.baholar || {}).forEach(([oid, v]) => { if (b[oid] === "keldi" || b[oid] === "kechikdi") bh[oid] = v; });
+    Ombor.davomatYoz(k, b, bh); UI.dav.ozgardi = false; render(); toast(Object.keys(b).length ? "Davomat saqlandi" : "Davomat o‘chirildi");
   },
 
   // Lidlar
@@ -2851,7 +2909,7 @@ const AMALLAR = {
     const o = oquvchi(el.dataset.id); if (!o) return;
     if (!(await tasdiq(`${esc(o.ism)} o‘chirilsinmi? Uning to‘lovlari ham o‘chadi. Ketgan bo‘lsa, ${T.guruh} a’zoligida «Bugun ketdi»ni bosish yaxshiroq.`, { tugma: "O‘chirish", xavfli: true, sarlavha: `${katta(T.oquvchi)}ni o‘chirish` }))) return;
     DB.tolovlar.filter(t => t.oquvchiId === o.id).forEach(t => Ombor.ochir("tolovlar", t.id));
-    Object.entries(DB.davomat).forEach(([k, v]) => { if (v[o.id]) { const n = { ...v }; delete n[o.id]; Ombor.davomatYoz(k, n); } });
+    Object.entries(DB.davomat).forEach(([k, v]) => { if (v[o.id]) { const n = { ...v }; delete n[o.id]; const bh = DB.baholar[k] ? { ...DB.baholar[k] } : undefined; if (bh) delete bh[o.id]; Ombor.davomatYoz(k, n, bh); } });
     Ombor.ochir("oquvchilar", o.id); if (UI.tf.oid === o.id) UI.tf.oid = "";
     render(); toast(`${katta(T.oquvchi)} o‘chirildi`);
   },
@@ -4355,14 +4413,14 @@ const Sinx = {
   },
   // Joriy qiymat (yo‘q bo‘lsa null — o‘chirilgan)
   qiymat(n, k) {
-    if (n === "davomat" || n === "bekorlar") return k in DB[n] ? DB[n][k] : null;
+    if (n === "davomat" || n === "bekorlar" || n === "baholar") return k in DB[n] ? DB[n][k] : null;
     if (n === "_obj") return k === "sozlamalar" || k === "shablonlar" ? DB[k] : null;
     return (DB[n] || []).find(x => x.id === k) || null;
   },
   hammasi(t) {
     const r = [];
     KOLLEKSIYALAR.forEach(n => DB[n].forEach(x => { if (x.id) r.push({ n, k: x.id, v: x, t }); }));
-    ["davomat", "bekorlar"].forEach(n => Object.keys(DB[n]).forEach(k => r.push({ n, k, v: DB[n][k], t })));
+    ["davomat", "bekorlar", "baholar"].forEach(n => Object.keys(DB[n]).forEach(k => r.push({ n, k, v: DB[n][k], t })));
     r.push({ n: "_obj", k: "sozlamalar", v: DB.sozlamalar, t }, { n: "_obj", k: "shablonlar", v: DB.shablonlar, t });
     return r;
   },
@@ -4372,7 +4430,7 @@ const Sinx = {
     for (const it of ozg || []) {
       const mahalliy = this.h.navbat[it.n + "|" + it.k];
       if (db === DB && mahalliy && mahalliy > it.t) continue;
-      if (it.n === "davomat" || it.n === "bekorlar") { if (it.v === null) delete db[it.n][it.k]; else db[it.n][it.k] = it.v; }
+      if (it.n === "davomat" || it.n === "bekorlar" || it.n === "baholar") { if (!db[it.n]) db[it.n] = {}; if (it.v === null) delete db[it.n][it.k]; else db[it.n][it.k] = it.v; }
       else if (it.n === "_obj") { if (it.v && (it.k === "sozlamalar" || it.k === "shablonlar")) db[it.k] = { ...db[it.k], ...it.v }; }
       else if (Array.isArray(db[it.n])) {
         const i = db[it.n].findIndex(x => x.id === it.k);
@@ -4482,7 +4540,7 @@ const Sinx = {
   const yoz = Ombor.yoz, ochir = Ombor.ochir, dav = Ombor.davomatYoz, bekor = Ombor.bekorYoz, soz = Ombor.sozYoz, alm = Ombor.almashtir;
   Ombor.yoz = function (kol, obj) { const r = yoz.call(this, kol, obj); Sinx.belgila(kol, r.id); return r; };
   Ombor.ochir = function (kol, id) { ochir.call(this, kol, id); Sinx.belgila(kol, id); };
-  Ombor.davomatYoz = function (kalit, b) { dav.call(this, kalit, b); Sinx.belgila("davomat", kalit); };
+  Ombor.davomatYoz = function (kalit, b, bh) { dav.call(this, kalit, b, bh); Sinx.belgila("davomat", kalit); if (bh !== undefined) Sinx.belgila("baholar", kalit); };
   Ombor.bekorYoz = function (kalit, sabab) { bekor.call(this, kalit, sabab); Sinx.belgila("bekorlar", kalit); };
   Ombor.sozYoz = function () { soz.call(this); Sinx.objTekshir(); };
   // Zaxiradan tiklash / yangi ro‘yxat: serverdagi nusxa shu baza bilan to‘liq almashtiriladi
@@ -5157,7 +5215,7 @@ Object.assign(AMALLAR, {
     const tolovli = l.filter(o => DB.tolovlar.some(t => t.oquvchiId === o.id)).length;
     if (!(await tasdiq(`${l.length} ta ${T.oquvchi} butunlay o‘chiriladi.${tolovli ? ` <b>${tolovli} tasining to‘lovlari ham o‘chadi.</b>` : ""} Bu amalni qaytarib bo‘lmaydi.`, { tugma: `${l.length} tasini o‘chirish`, xavfli: true, sarlavha: `${katta(T.oquvchi)}larni o‘chirish` }))) return;
     DB.tolovlar.filter(t => ids.has(t.oquvchiId)).forEach(t => Ombor.ochir("tolovlar", t.id));
-    Object.entries(DB.davomat).forEach(([k, v]) => { if (Object.keys(v).some(id => ids.has(id))) { const n = { ...v }; ids.forEach(id => delete n[id]); Ombor.davomatYoz(k, n); } });
+    Object.entries(DB.davomat).forEach(([k, v]) => { if (Object.keys(v).some(id => ids.has(id))) { const n = { ...v }; ids.forEach(id => delete n[id]); const bh = DB.baholar[k] ? { ...DB.baholar[k] } : undefined; if (bh) ids.forEach(id => delete bh[id]); Ombor.davomatYoz(k, n, bh); } });
     l.forEach(o => Ombor.ochir("oquvchilar", o.id));
     if (ids.has(UI.tf.oid)) UI.tf.oid = "";
     UI.qb.tan = {}; render(); toast(`${l.length} ta ${T.oquvchi} o‘chirildi`);
@@ -5294,7 +5352,7 @@ const AMAL_RUXSAT = {
   tolovOchir: ["t-ochir", "t-tahrir", "t-tahrir-forma", "xarajat-ochir"],   // faqat direktor
   xarajat: ["xarajat-yangi", "xarajat-forma"],
   oylikTolash: ["oylik-tola", "oylik-forma"],
-  davomat: ["dav-belgi", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
+  davomat: ["dav-belgi", "dav-baho", "dav-hammasi", "dav-saqla", "dav-bekor", "dav-bekor-qaytar", "bekor-forma"],
   oquvchiQosh: ["oq-yangi", "oq-tahrir", "oquvchi-forma", "azolik-yangi", "azolik-tahrir", "azolik-ketdi", "azolik-forma", "lid-oquvchi"],
   oquvchiOchir: ["oq-ochir", "om-ochir"],
   importExcel: ["import", "import-kurs", "import-guruh", "import-tasdiq", "om-kochir", "om-kochir-ok", "om-chiqar", "om-oxirgi"],
@@ -5813,15 +5871,16 @@ const balansMatn = o => { const h = hisobHolati(o); return h.qarz ? `qarz ${pul(
 // Hodisa ilgaklari (faqat shu qurilmada bajarilgan amal — sinxrondan kelgani emas)
 (() => {
   const dav = Ombor.davomatYoz, bekor = Ombor.bekorYoz, yoz = Ombor.yoz;
-  Ombor.davomatYoz = function (kalit, b) {
-    const eski = { ...(DB.davomat[kalit] || {}) };
-    dav.call(this, kalit, b);
+  Ombor.davomatYoz = function (kalit, b, bh) {
+    const eski = { ...(DB.davomat[kalit] || {}) }, eskiB = { ...(DB.baholar[kalit] || {}) };
+    dav.call(this, kalit, b, bh);
+    const yB = DB.baholar[kalit] || {};
     if (Sinx.jim || !botBor()) return;
     const [gid, sana] = [kalit.split("|")[0], kalit.slice(-10)], g = guruh(gid);
     if (!g || sana < sanaQosh(bugun(), -1)) return;   // faqat bugungi va kechagi davomat
-    Object.keys(b || {}).filter(oid => b[oid] && b[oid] !== eski[oid]).forEach(oid => {
+    Object.keys(b || {}).filter(oid => b[oid] && (b[oid] !== eski[oid] || (yB[oid] && yB[oid] !== eskiB[oid]))).forEach(oid => {
       const o = oquvchi(oid); if (!o) return;
-      BotQ.qosh({ tur: "davomat", oid, ism: o.ism, otaTel: o.otaTel || o.tel || "", guruh: g.nomi, vaqt: g.boshlanish || "", holat: b[oid], sana });
+      BotQ.qosh({ tur: "davomat", oid, ism: o.ism, otaTel: o.otaTel || o.tel || "", guruh: g.nomi, vaqt: g.boshlanish || "", holat: b[oid], sana, ...(yB[oid] ? { baho: yB[oid] } : {}) });
     });
   };
   Ombor.bekorYoz = function (kalit, sabab) {

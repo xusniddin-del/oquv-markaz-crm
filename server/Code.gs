@@ -24,7 +24,7 @@ const LOGIN_VARAQ = "Loginlar";
 const LOGIN_USTUNLAR = ["markazId", "login", "xesh", "faol", "xodimId", "ism", "rol"];
 // Sinxronlanadigan bo‘limlar (CRM dagi KOLLEKSIYALAR + davomat, bekor darslar, sozlamalar)
 const NOMLAR = ["xodimlar", "oqituvchilar", "xonalar", "guruhlar", "oquvchilar", "tolovlar", "lidlar", "xarajatlar",
-  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar", "cheklar", "davomat", "bekorlar", "_obj"];
+  "filiallar", "kurslar", "mavsumlar", "chegirmalar", "vazifalar", "sorovlar", "cheklar", "davomat", "bekorlar", "baholar", "_obj"];
 const SINOV_KUN = 14;
 const VAQT_ZONA = "Asia/Tashkent";
 
@@ -1310,10 +1310,11 @@ function botRolAmal(b, o, sh, u, amal, chat) {
     const l = bolalar(); if (!l.length) return "Farzandlaringiz topilmadi.";
     const dan = sanaQosh(b0, -30);
     return "📊 <b>Davomat (oxirgi 30 kun)</b>\n\n" + l.map(x => {
-      const yoz = Object.keys(M.davomat).filter(k => k.slice(-10) >= dan && M.davomat[k][x.id]).map(k => ({ s: k.slice(-10), g: gr(k.split("|")[0]), v: M.davomat[k][x.id] })).sort((a, c) => c.s.localeCompare(a.s));
+      const yoz = Object.keys(M.davomat).filter(k => k.slice(-10) >= dan && M.davomat[k][x.id]).map(k => ({ s: k.slice(-10), g: gr(k.split("|")[0]), v: M.davomat[k][x.id], b: (M.baholar[k] || {})[x.id] })).sort((a, c) => c.s.localeCompare(a.s));
+      const bl = yoz.filter(z => z.b), ortB = bl.length ? (bl.reduce((s2, z) => s2 + +z.b, 0) / bl.length).toFixed(1) : "";
       const n = v => yoz.filter(z => z.v === v).length, jami = yoz.filter(z => z.v !== "sababli").length, foiz = jami ? Math.round((n("keldi") + n("kechikdi")) * 100 / jami) : null;
-      return `👤 <b>${htmlE(x.ism)}</b>${foiz === null ? "" : ` — <b>${foiz}%</b>`}\n✅ ${n("keldi")} · ⏰ ${n("kechikdi")} · ❌ ${n("kelmadi")} · 📝 ${n("sababli")}` +
-        (yoz.length ? "\n" + yoz.slice(0, 8).map(z => `   ${sanaN(z.s).slice(0, 5)} ${DAV[z.v] || z.v}${z.g ? " · " + htmlE(z.g.nomi) : ""}`).join("\n") : "\n   Hali yozuv yo‘q");
+      return `👤 <b>${htmlE(x.ism)}</b>${foiz === null ? "" : ` — <b>${foiz}%</b>`}\n✅ ${n("keldi")} · ⏰ ${n("kechikdi")} · ❌ ${n("kelmadi")} · 📝 ${n("sababli")}` + (ortB ? `\n⭐ O‘rtacha baho: <b>${ortB}</b> (${bl.length} ta)` : "") +
+        (yoz.length ? "\n" + yoz.slice(0, 8).map(z => `   ${sanaN(z.s).slice(0, 5)} ${DAV[z.v] || z.v}${z.b ? ` · ⭐${z.b}` : ""}${z.g ? " · " + htmlE(z.g.nomi) : ""}`).join("\n") : "\n   Hali yozuv yo‘q");
     }).join("\n\n");
   }
   if (amal === "tolov") {
@@ -1483,7 +1484,7 @@ function botVoqeaAmal(d, o) {
   l.forEach(v => {
     if (v.tur === "davomat" && s.otaDavomat) {
       const h = HOLAT_BOT[v.holat]; if (!h) return;
-      const matn = `${h[0]} <b>${htmlE(v.ism)}</b> bugun ${h[1]}.\n📚 ${htmlE(v.guruh)}${v.vaqt ? " · " + htmlE(v.vaqt) : ""}\n📅 ${sanaN(v.sana)}`;
+      const matn = `${h[0]} <b>${htmlE(v.ism)}</b> bugun ${h[1]}.${v.baho ? `\n⭐ Darsdagi baho: <b>${+v.baho}</b>` : ""}\n📚 ${htmlE(v.guruh)}${v.vaqt ? " · " + htmlE(v.vaqt) : ""}\n📅 ${sanaN(v.sana)}`;
       otaChatlar(b, v.oid).forEach(u => { tgYoz(b.token, u.chatId, matn); n++; });
       if (v.holat === "kelmadi" && s.smsKelmadi && v.otaTel) smsQosh(o, v.otaTel, `${nomi}: ${v.ism} bugun (${sanaN(v.sana)}) "${v.guruh}" darsiga kelmadi.`, v.oid);
     }
@@ -1596,11 +1597,12 @@ function adminMarkaz(f) {
 }
 function botMalumot(f) {
   const ol = n => nsQator(f, n), obj = k => (((f.ns || {})._obj || {})[k] || {}).v || {};
-  const davomat = {}, bekorlar = {};
+  const davomat = {}, bekorlar = {}, baholar = {};
+  Object.keys((f.ns || {}).baholar || {}).forEach(k => { const v = f.ns.baholar[k].v; if (v) baholar[k] = v; });
   Object.keys((f.ns || {}).davomat || {}).forEach(k => { const v = f.ns.davomat[k].v; if (v) davomat[k] = v; });
   Object.keys((f.ns || {}).bekorlar || {}).forEach(k => { const v = f.ns.bekorlar[k].v; if (v !== null && v !== undefined) bekorlar[k] = v; });
   return { tolovlar: ol("tolovlar"), xarajatlar: ol("xarajatlar"), guruhlar: ol("guruhlar"), oquvchilar: ol("oquvchilar"), oqit: ol("oqituvchilar"), xodimlar: ol("xodimlar"),
-    filiallar: ol("filiallar"), lidlar: ol("lidlar"), xonalar: ol("xonalar"), davomat, bekorlar, soz: obj("sozlamalar") };
+    filiallar: ol("filiallar"), lidlar: ol("lidlar"), xonalar: ol("xonalar"), davomat, bekorlar, baholar, soz: obj("sozlamalar") };
 }
 const guruhDarsKuni = (g, k) => (g.kunlar || []).indexOf(k) >= 0 && g.holat !== "yopilgan";
 function kunHisobot(M, sana) {

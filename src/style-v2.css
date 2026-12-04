@@ -419,3 +419,23 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
   .filial-sel { max-width: 86px; font-size: 12.5px; padding: 6px 6px; }
   .sarlavha { font-size: 17px; }
 }
+
+/* ---------- Davomatda baho ---------- */
+.dav-baho[hidden] { display: none; }
+.dav-baho { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; padding-left: 50px; }
+.dav-baho > span { margin-right: 4px; }
+.baho { width: 38px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 15px; cursor: pointer; display: inline-grid; place-items: center; color: var(--text); padding: 0; }
+.baho[aria-pressed="true"].b5 { background: #059669; border-color: #059669; color: #fff; }
+.baho[aria-pressed="true"].b4 { background: #2563eb; border-color: #2563eb; color: #fff; }
+.baho[aria-pressed="true"].b3 { background: #d97706; border-color: #d97706; color: #fff; }
+.baho[aria-pressed="true"].b2, .baho[aria-pressed="true"].b1 { background: #dc2626; border-color: #dc2626; color: #fff; }
+@media (max-width: 600px) { .dav-baho { padding-left: 0; } .baho { flex: 1; width: auto; } }
+.baho-xulosa { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.baho-xulosa > div:first-child b { font-size: 28px; display: block; line-height: 1.1; }
+.baho-xulosa > div:first-child span { color: var(--muted); font-size: 13px; }
+.baho-lenta { display: flex; gap: 4px; flex-wrap: wrap; }
+.baho-lenta .baho { width: 28px; height: 28px; font-size: 13px; cursor: default; border-radius: 8px; }
+.baho-lenta .baho.b5 { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+.baho-lenta .baho.b4 { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.baho-lenta .baho.b3 { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.baho-lenta .baho.b2, .baho-lenta .baho.b1 { background: #fef2f2; color: #dc2626; border-color: #fecaca; }

@@ -87,7 +87,7 @@ Object.assign(AMALLAR, {
     const tolovli = l.filter(o => DB.tolovlar.some(t => t.oquvchiId === o.id)).length;
     if (!(await tasdiq(`${l.length} ta ${T.oquvchi} butunlay o‘chiriladi.${tolovli ? ` <b>${tolovli} tasining to‘lovlari ham o‘chadi.</b>` : ""} Bu amalni qaytarib bo‘lmaydi.`, { tugma: `${l.length} tasini o‘chirish`, xavfli: true, sarlavha: `${katta(T.oquvchi)}larni o‘chirish` }))) return;
     DB.tolovlar.filter(t => ids.has(t.oquvchiId)).forEach(t => Ombor.ochir("tolovlar", t.id));
-    Object.entries(DB.davomat).forEach(([k, v]) => { if (Object.keys(v).some(id => ids.has(id))) { const n = { ...v }; ids.forEach(id => delete n[id]); Ombor.davomatYoz(k, n); } });
+    Object.entries(DB.davomat).forEach(([k, v]) => { if (Object.keys(v).some(id => ids.has(id))) { const n = { ...v }; ids.forEach(id => delete n[id]); const bh = DB.baholar[k] ? { ...DB.baholar[k] } : undefined; if (bh) ids.forEach(id => delete bh[id]); Ombor.davomatYoz(k, n, bh); } });
     l.forEach(o => Ombor.ochir("oquvchilar", o.id));
     if (ids.has(UI.tf.oid)) UI.tf.oid = "";
     UI.qb.tan = {}; render(); toast(`${l.length} ta ${T.oquvchi} o‘chirildi`);

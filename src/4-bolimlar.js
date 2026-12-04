@@ -165,6 +165,19 @@ function lidForma(l) {
 
 /* ---------- 8.3 O‘quvchilar ---------- */
 // O‘quvchilar ro‘yxati (Qabulxona) — 12-bo‘limda
+// O‘quvchi baholari: o‘rtacha (30 kun) va oxirgi baholar
+function oquvchiBaholari(oid, kun = 30) {
+  const dan = sanaQosh(bugun(), -kun);
+  return Object.entries(DB.baholar || {}).filter(([k, v]) => v[oid] && k.slice(-10) >= dan)
+    .map(([k, v]) => ({ sana: k.slice(-10), g: guruh(k.split("|")[0]), v: +v[oid] })).sort((a, b) => b.sana.localeCompare(a.sana));
+}
+function oquvchiBahoBlok(oid) {
+  const l = oquvchiBaholari(oid); if (!l.length) return "";
+  const ort = sum(l, x => x.v) / l.length;
+  return `<div class="bo-sar">Baholar (so‘nggi 30 kun)</div>
+    <div class="baho-xulosa"><div><b class="${ort >= 4.5 ? "yashil" : ort < 3 ? "qizil" : ""}">${ort.toFixed(1)}</b><span>O‘rtacha · ${l.length} ta baho</span></div>
+      <div class="baho-lenta">${l.slice(0, 12).map(x => `<span class="baho b${x.v}" title="${esc(sanaMatn(x.sana))}${x.g ? " · " + esc(x.g.nomi) : ""}">${x.v}</span>`).join("")}</div></div>`;
+}
 function oquvchiProfil(id) {
   const o = oquvchi(id); if (!o) return Modal.yop();
   const oq = oqituvchiMi(), h = oq ? null : hisobHolati(o);
@@ -195,6 +208,7 @@ function oquvchiProfil(id) {
     }).join("")}</tbody></table>` : `<p class="bosh-matn">Hech qaysi ${T.guruh}ga biriktirilmagan.</p>`}
     <div class="bo-sar">Davomat (so‘nggi 30 kun)</div>
     <div class="xulosa" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="k"><b>${k}</b><span>Qatnashdi</span></div><div class="m"><b>${km}</b><span>Kelmadi</span></div><div class="s"><b>${ks}</b><span>Sababli</span></div></div>
+    ${oquvchiBahoBlok(o.id)}
     ${h ? `<div class="bo-sar">Hisob-kitob</div>
       ${h.hisoblar.length ? `<table class="mini-jadval"><thead><tr><th>Davr</th><th class="o">Summa</th><th class="o">Holat</th></tr></thead><tbody>${h.hisoblar.slice(-8).reverse().map(x => `<tr><td>${esc(x.tavsif)}<div class="muted sm">${esc((guruh(x.guruhId) || {}).nomi || "")}</div></td><td class="o">${pulS(x.summa)}</td>
         <td class="o">${x.qarz === 0 ? `<span class="pill ok">To‘langan</span>` : x.tolangan ? `<span class="pill warn">${pul(x.qarz)} qoldi</span>` : `<span class="pill bad">To‘lanmagan</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="bosh-matn">Hali hisoblangan to‘lov yo‘q.</p>`}
@@ -343,7 +357,7 @@ function renderDavomat() {
     UI.davGuruh = (gs.find(g => (g.kunlar || []).includes(k)) || gs[0]).id;
   }
   const g = guruh(UI.davGuruh), s = UI.davSana, kalit = `${g.id}|${s}`;
-  if (!UI.dav || UI.dav.kalit !== kalit) UI.dav = { kalit, belgilar: { ...(DB.davomat[kalit] || {}) }, ozgardi: false };
+  if (!UI.dav || UI.dav.kalit !== kalit) UI.dav = { kalit, belgilar: { ...(DB.davomat[kalit] || {}) }, baholar: { ...(DB.baholar[kalit] || {}) }, ozgardi: false };
   const l = guruhOquvchilari(g.id, s);
   const kun = KUNLAR[hafta(s)], darsKuni = (g.kunlar || []).includes(kun.k), saqlangan = !!DB.davomat[kalit], bekor = DB.bekorlar[kalit];
   const tanlovHtml = `<div class="chiplar" role="group" aria-label="${katta(T.guruh)}">${gs.map(x => `<button class="chip" data-act="dav-guruh" data-id="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.nomi)}</button>`).join("")}</div>
@@ -367,12 +381,20 @@ function renderDavomat() {
       <div class="royxat" style="margin-top:6px">${l.map(o => `<div class="dav-qator">
         <div class="dq-ism"><span class="avatar">${esc(boshHarf(o.ism))}</span><span>${esc(o.ism)}</span></div>
         <div class="dav-tugmalar" role="group" aria-label="${esc(o.ism)} davomati">${Object.keys(HOLAT_NOMI).map(v => `<button class="mark" data-act="dav-belgi" data-oid="${o.id}" data-v="${v}" aria-pressed="${UI.dav.belgilar[o.id] === v}">${HOLAT_NOMI[v]}</button>`).join("")}</div>
+        ${davBahoHTML(o.id)}
       </div>`).join("")}</div>
     </section>
     <div class="saqla-bar ${UI.dav.ozgardi ? "ozgardi" : ""}" id="saqla-bar">
       <span class="holat" id="saqla-holat">${davHolatMatni(l)}</span>
       <button class="btn btn-primary" data-act="dav-saqla">${icon("check2", 20)} Saqlash</button>
     </div>`;
+}
+// Baho: faqat darsga kelgan (keldi/kechikdi) o‘quvchiga qo‘yiladi
+const BAHOLAR = [1, 2, 3, 4, 5];
+function davBahoHTML(oid) {
+  const h = UI.dav.belgilar[oid], mumkin = h === "keldi" || h === "kechikdi", v = UI.dav.baholar[oid];
+  return `<div class="dav-baho" data-baho-oid="${oid}" ${mumkin ? "" : "hidden"} role="group" aria-label="Baho"><span class="muted sm">Baho</span>${BAHOLAR.map(n =>
+    `<button class="baho b${n}" data-act="dav-baho" data-oid="${oid}" data-v="${n}" aria-pressed="${v === n}">${n}</button>`).join("")}</div>`;
 }
 function davXulosa(l) {
   const b = UI.dav.belgilar, c = { keldi: 0, kechikdi: 0, kelmadi: 0, sababli: 0 };
