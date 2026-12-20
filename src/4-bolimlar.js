@@ -82,7 +82,7 @@ function renderBosh() {
   if (!ruxsat("moliyaKorish")) {   // pul ko‘rsatkichlari yashiriladi
     const t2 = `<div class="tilelar">${tile(`Faol ${T.oquvchilar}`, faol, `${GR().filter(g => g.holat !== "yopilgan").length} ta faol ${T.guruh}`, "users", "", mumkin("oquvchilar") ? "oquvchilar" : "")}
       ${tile("Yangi lidlar (shu oy)", yangiLid, qongiroq.length ? `Bugun ${qongiroq.length} ta qo‘ng‘iroq` : "Bugun qo‘ng‘iroq yo‘q", "funnel", "warn", mumkin("lidlar") ? "lidlar" : "")}</div>`;
-    return `${t2}<div class="ikki-ustun">${dqKarta}${darslarKarta}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
+    return `${t2}<div class="ikki-ustun">${dqKarta}${mumkin("jadval") ? darslarKarta : ""}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
   }
   return `<div class="bosh-yuqori">${hero}${tiles}</div><div class="ikki-ustun">${dqKarta}${darslarKarta}${top5}${lidKarta}${tugKarta}</div>`;
 }

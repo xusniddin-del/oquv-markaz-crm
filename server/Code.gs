@@ -515,6 +515,10 @@ function amal(d) {
       if (m.logo !== undefined) { const l = String(m.logo || ""); if (l && (!/^data:image\/(png|jpeg|webp);base64,/.test(l) || l.length > 150000)) return { ok: false, xato: "Logo rasm noto‘g‘ri yoki juda katta." }; yangi.logo = l; }
       if (m.chek !== undefined) { if (typeof m.chek !== "object" || JSON.stringify(m.chek).length > 4000) return { ok: false, xato: "Chek sozlamasi noto‘g‘ri." }; yangi.chek = m.chek; }
       if (m.lavozimlar !== undefined) { if (!Array.isArray(m.lavozimlar) || JSON.stringify(m.lavozimlar).length > 30000) return { ok: false, xato: "Lavozimlar noto‘g‘ri." }; yangi.lavozimlar = m.lavozimlar; }
+      if (m.yashirin !== undefined) {
+        if (!Array.isArray(m.yashirin) || m.yashirin.length > 40 || m.yashirin.some(z => !/^[a-z]{3,20}$/.test(z) || ["bosh", "menyu", "sozlamalar"].indexOf(z) >= 0)) return { ok: false, xato: "Bo‘limlar ro‘yxati noto‘g‘ri." };
+        yangi.yashirin = m.yashirin;
+      }
       faylgaYoz(fl, "_obj", "sozlamalar", yangi, o);
       if (m.markazNomi) { o.nomi = String(m.markazNomi).trim().slice(0, 120); yoz(sh, o); }
       return Object.assign({ ok: true, markaz: ochiq(o) }, adminMarkaz(fl.f));
@@ -539,6 +543,25 @@ function amal(d) {
       }
       faylgaYoz(fl, "xodimlar", k, x, o); loginIndeks(o.id, fl.f);
       return Object.assign({ ok: true }, adminMarkaz(fl.f));
+    }
+    // Hisobni nolga tushirish: to‘lovlar, xarajatlar (va cheklar) o‘chadi, qarz esa tanlangan sanadan boshlab hisoblanadi
+    if (d.amal === "admin_nol") {
+      if (!o.fayl) return { ok: false, xato: "Markaz ma’lumoti hali serverga yuklanmagan." };
+      if (String(d.tasdiq || "").trim().toUpperCase() !== "NOL") return { ok: false, xato: "Tasdiqlash uchun NOL so‘zini yozing." };
+      const sana = String(d.sana || ""), nima = d.nima || {};
+      if (nima.qarz && !/^\d{4}-\d{2}-\d{2}$/.test(sana)) return { ok: false, xato: "Hisob boshlanish sanasi noto‘g‘ri." };
+      if (!nima.tolov && !nima.xarajat && !nima.qarz) return { ok: false, xato: "Hech narsa tanlanmagan." };
+      const fl = faylOl(sh, o), f = fl.f, yangiV = f.v + 1, t = Date.now(), son = { tolov: 0, xarajat: 0 };
+      const tozala = n => { const ns = f.ns[n] || {}; let c = 0; Object.keys(ns).forEach(k => { if (ns[k].v !== null) { ns[k] = { v: null, t, s: yangiV }; c++; } }); return c; };
+      if (nima.tolov) { son.tolov = tozala("tolovlar"); tozala("cheklar"); }
+      if (nima.xarajat) son.xarajat = tozala("xarajatlar");
+      if (nima.qarz) {
+        const obj = (f.ns._obj = f.ns._obj || {}), cur = (obj.sozlamalar || {}).v || {};
+        obj.sozlamalar = { v: Object.assign({}, cur, { hisobBoshi: sana }), t, s: yangiV };
+      }
+      f.v = yangiV; faylYoz(fl.file, f);
+      CacheService.getScriptCache().put("sv_" + o.id, String(f.v), 21600);
+      return Object.assign({ ok: true, ochirildi: son }, adminMarkaz(f));
     }
     // «Direktor bo‘lib kirish»: bir martalik havola (10 daqiqa)
     if (d.amal === "admin_yordam") {
@@ -1585,7 +1608,8 @@ function adminMarkaz(f) {
   let keldi = 0, jami = 0; const dan = sanaQosh(b, -30);
   Object.keys(M.davomat).forEach(k => { const s = k.slice(-10); if (s < dan) return; const v = M.davomat[k]; Object.keys(v).forEach(id => { if (v[id] === "sababli") return; jami++; if (v[id] === "keldi" || v[id] === "kechikdi") keldi++; }); });
   return {
-    soz: { markazNomi: soz.markazNomi || "", markazTel: soz.markazTel || "", manzil: soz.manzil || "", logo: soz.logo || "", chek: soz.chek || null, lavozimlar: soz.lavozimlar || null },
+    soz: { markazNomi: soz.markazNomi || "", markazTel: soz.markazTel || "", manzil: soz.manzil || "", logo: soz.logo || "", chek: soz.chek || null, lavozimlar: soz.lavozimlar || null,
+      yashirin: Array.isArray(soz.yashirin) ? soz.yashirin : [], hisobBoshi: soz.hisobBoshi || "" },
     xodimlar: M.xodimlar.map(x => ({ id: x.id, ism: x.ism || "", login: x.login || "", rol: x.rol || "", faol: x.faol !== false, tel: x.tel || "" })),
     oqituvchilar: M.oqit.map(t => ({ id: t.id, ism: t.ism || "" })),
     korsatkich: { oquvchi: M.oquvchilar.filter(faol).length, oquvchiJami: M.oquvchilar.length, guruh: M.guruhlar.filter(g => g.holat !== "yopilgan").length, oqituvchi: M.oqit.length,

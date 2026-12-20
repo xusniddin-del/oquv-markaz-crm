@@ -1,5 +1,11 @@
 # Versiyalar tarixi
 
+## 1.20.0 — 2026-12-20
+- Admin panel → markaz → «Boshqaruv»: «Pul va qarzlarni 0 ga tushirish». To‘lovlar va cheklar, xarajatlar o‘chadi, qarz esa tanlangan sanadan (odatda keyingi oyning 1-kuni) boshlab hisoblanadi (`sozlamalar.hisobBoshi`). O‘quvchi, guruh va xodimlar saqlanadi. Tasdiqlash uchun «NOL» yoziladi.
+- Admin panel → markaz → yangi «Bo‘limlar» sahifasi: keraksiz bo‘limlar markaz menyusidan (direktor uchun ham) yashiriladi (`sozlamalar.yashirin`). «Faqat qabul va moliya» tayyor to‘plami: davomat, jadval, uy vazifalari, so‘rovlar, mavsumlar, filiallar yashirinadi. Davomat yashirilsa, «Diqqat»da davomat eslatmalari ham chiqmaydi.
+- Qabulxona: «Ma’lumoti to‘liq emas» filtri (ism bitta so‘zdan iborat yoki telefon yo‘q) va har qatorda ism/telefonni tezkor tuzatish tugmasi (ruxsat: «O‘quvchi qo‘shish va tahrirlash»). Telefon majburiy emas.
+- Server: `admin_nol` amali; `admin_soz` endi `yashirin` ro‘yxatini qabul qiladi (Code.gs yangilanib, qayta Deploy qilinishi kerak).
+
 ## 1.19.0 — 2026-12-04
 - Davomatda baho: «Keldi» yoki «Kechikdi» belgilangan o‘quvchiga 1–5 baho qo‘yiladi (qayta bosilsa olib tashlanadi). «Kelmadi»/«Sababli» bo‘lsa baho qo‘yilmaydi. Davomat bilan birga saqlanadi va boshqa qurilmalarga sinxronlanadi (DB.baholar).
 - O‘quvchi profilida «Baholar»: 30 kunlik o‘rtacha va oxirgi baholar.

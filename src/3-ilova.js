@@ -13,7 +13,10 @@ const rol = () => (men() || {}).rol || "";
 const direktorMi = () => rol() === "direktor";
 // «Ustoz» turidagi lavozim faqat o‘z guruhlarini ko‘radi (15-lavozim.js)
 const oqituvchiMi = () => { if (rol() === "direktor" || !men()) return false; const l = lavozim(rol()); return l ? l.turi === "oqituvchi" : rol() === "oqituvchi"; };
+// Sotuvchi admin paneldan markazga keraksiz bo‘limlarni o‘chirib qo‘yadi (DB.sozlamalar.yashirin)
+const bolimYashirin = b => b !== "bosh" && b !== "menyu" && b !== "sozlamalar" && ((DB.sozlamalar || {}).yashirin || []).includes(b);
 function mumkin(b) {
+  if (bolimYashirin(b)) return false;
   if (direktorMi()) return true;
   if (b === "menyu" || b === "bosh") return true;
   const l = lavozim(rol());

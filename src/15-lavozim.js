@@ -74,7 +74,7 @@ function ishVaqti(x = men()) {
 const qsa = s => Array.from(document.querySelectorAll(s));
 // Pastki menyu (telefon): ruxsat berilgan eng kerakli 4 bo‘lim + Menyu
 function pastkiMenyu() {
-  if (direktorMi()) return SOZLAMALAR.pastkiMenyu.direktor;
+  if (direktorMi()) return SOZLAMALAR.pastkiMenyu.direktor.filter(x => x === "menyu" || mumkin(x));
   const l = menLavozim(), tartib = l && l.turi === "oqituvchi" ? ["bosh", "jadval", "davomat", "vazifalar", "oquvchilar"] : ["bosh", "oquvchilar", "davomat", "tolov", "lidlar", "qarzdorlar", "kassa", "jadval"];
   return [...tartib.filter(mumkin).slice(0, 4), "menyu"];
 }

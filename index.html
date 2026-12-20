@@ -944,7 +944,7 @@ tr.om-tanlangan td, .qator.om-tanlangan { background: var(--p-soft, rgba(37,99,2
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.19.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.20.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -1283,14 +1283,14 @@ const davomatIndeks = () => Kesh.ol("davIdx", () => {
 
 // O‘quvchiga hisoblangan to‘lovlar ro‘yxati (sanasi bo‘yicha)
 function hisoblar(o) {
-  const r = [], b = bugun(), hozir = joriyOy();
+  const r = [], b = bugun(), hozir = joriyOy(), hb = (DB.sozlamalar || {}).hisobBoshi || "";   // hb: shu sanadan oldingi hisoblar yozilmaydi (hisobni nolga tushirish)
   for (const a of o.azolik || []) {
     const g = guruh(a.guruhId);
     if (!g || !a.qoshilgan) continue;
     const narx = narxChegirma(a, +g.narx || 0);   // chegirma qo‘llangan narx
     if (g.narxTuri === "dars") {
       for (const d of davomatIndeks().get(g.id) || []) {
-        if (d.sana < a.qoshilgan || (a.chiqqan && d.sana >= a.chiqqan) || d.sana > b) continue;
+        if (d.sana < a.qoshilgan || (a.chiqqan && d.sana >= a.chiqqan) || d.sana > b || d.sana < hb) continue;
         const h = d.belgilar[o.id];
         if (QATNASHDI(h) || (h === "kelmadi" && SOZLAMALAR.kelmaganDarsYechilsin))
           r.push({ guruhId: g.id, davr: d.sana, davrSana: d.sana, oy: d.sana.slice(0, 7), muddat: d.sana, summa: yaxlit(narx), chegirma: yaxlit((+g.narx || 0) - narx), tavsif: `${sanaMatn(d.sana)} darsi` });
@@ -1299,6 +1299,7 @@ function hisoblar(o) {
       const ox = a.chiqqan ? sanaQosh(a.chiqqan, -1) : null;
       const oxOy = ox ? (ox.slice(0, 7) < hozir ? ox.slice(0, 7) : hozir) : hozir;
       for (const ym of oylarOraligi(a.qoshilgan.slice(0, 7), oxOy)) {
+        if (hb && ym < hb.slice(0, 7)) continue;
         let ulush = 1;
         if (SOZLAMALAR.proporsional && (g.kunlar || []).length) {
           const kunlar = darsKunlari(g, ym);
@@ -1640,7 +1641,10 @@ const rol = () => (men() || {}).rol || "";
 const direktorMi = () => rol() === "direktor";
 // «Ustoz» turidagi lavozim faqat o‘z guruhlarini ko‘radi (15-lavozim.js)
 const oqituvchiMi = () => { if (rol() === "direktor" || !men()) return false; const l = lavozim(rol()); return l ? l.turi === "oqituvchi" : rol() === "oqituvchi"; };
+// Sotuvchi admin paneldan markazga keraksiz bo‘limlarni o‘chirib qo‘yadi (DB.sozlamalar.yashirin)
+const bolimYashirin = b => b !== "bosh" && b !== "menyu" && b !== "sozlamalar" && ((DB.sozlamalar || {}).yashirin || []).includes(b);
 function mumkin(b) {
+  if (bolimYashirin(b)) return false;
   if (direktorMi()) return true;
   if (b === "menyu" || b === "bosh") return true;
   const l = lavozim(rol());
@@ -1980,7 +1984,7 @@ function renderBosh() {
   if (!ruxsat("moliyaKorish")) {   // pul ko‘rsatkichlari yashiriladi
     const t2 = `<div class="tilelar">${tile(`Faol ${T.oquvchilar}`, faol, `${GR().filter(g => g.holat !== "yopilgan").length} ta faol ${T.guruh}`, "users", "", mumkin("oquvchilar") ? "oquvchilar" : "")}
       ${tile("Yangi lidlar (shu oy)", yangiLid, qongiroq.length ? `Bugun ${qongiroq.length} ta qo‘ng‘iroq` : "Bugun qo‘ng‘iroq yo‘q", "funnel", "warn", mumkin("lidlar") ? "lidlar" : "")}</div>`;
-    return `${t2}<div class="ikki-ustun">${dqKarta}${darslarKarta}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
+    return `${t2}<div class="ikki-ustun">${dqKarta}${mumkin("jadval") ? darslarKarta : ""}${mumkin("lidlar") ? lidKarta : ""}${tugKarta}</div>`;
   }
   return `<div class="bosh-yuqori">${hero}${tiles}</div><div class="ikki-ustun">${dqKarta}${darslarKarta}${top5}${lidKarta}${tugKarta}</div>`;
 }
@@ -3350,11 +3354,11 @@ function diqqatlar() {
         const s = sanaQosh(b, -i), k = `${g.id}|${s}`;
         if ((g.kunlar || []).includes(KUNLAR[hafta(s)].k) && (!g.ochilgan || s >= g.ochilgan) && !DB.davomat[k] && DB.bekorlar[k] === undefined && guruhOquvchilari(g.id, s).length) qolgan.push(s);
       }
-      if (qolgan.length) r.push({ id: "dv" + g.id, tur: "davomat", daraja: qolgan.length > 1 ? "muhim" : "ogohlantirish", sarlavha: `«${g.nomi}»: ${qolgan.length} ta dars belgilanmagan`, matn: qolgan.map(sanaMatn).join(", "), act: "dav-ochish-sana", aid: g.id, s: qolgan[0], tugma: "Belgilash" });
+      if (qolgan.length && !bolimYashirin("davomat")) r.push({ id: "dv" + g.id, tur: "davomat", daraja: qolgan.length > 1 ? "muhim" : "ogohlantirish", sarlavha: `«${g.nomi}»: ${qolgan.length} ta dars belgilanmagan`, matn: qolgan.map(sanaMatn).join(", "), act: "dav-ochish-sana", aid: g.id, s: qolgan[0], tugma: "Belgilash" });
     }
     // O‘quvchilar: ketma-ket kelmaslik va past davomat
     const gIds = new Set(gs.map(g => g.id));
-    for (const o of OQ()) {
+    for (const o of bolimYashirin("davomat") ? [] : OQ()) {
       if (!oquvchiFaol(o)) continue;
       for (const a of faolAzoliklar(o)) {
         if (!gIds.has(a.guruhId)) continue;
@@ -3654,6 +3658,8 @@ function xavf(o) {
   });
 }
 const tolovHolati = h => h.qarz ? (h.kechikish > 0 ? `<span class="pill ${h.kechikish > 14 ? "bad" : "warn"}">Muddati o‘tgan · ${h.kechikish} kun</span>` : `<span class="pill">To‘lashi kerak</span>`) : h.ortiqcha ? `<span class="pill ok">Oldindan to‘langan</span>` : `<span class="pill ok">To‘langan</span>`;
+// Ism-familiya bitta so‘zdan iborat yoki telefon umuman yo‘q — xodim to‘g‘rilashi kerak
+const malumotToliqEmas = o => (o.ism || "").trim().split(/\s+/).filter(Boolean).length < 2 || ![o.tel, o.otaTel].some(t => String(t || "").replace(/\D/g, "").length >= 9);
 function qabulRoyxati() {
   const q = UI.qb, oq = oqituvchiMi(), gIds = new Set(menGuruhlarim().map(g => g.id));
   const s = q.qidiruv.trim().toLowerCase(), sr = s.replace(/\D/g, "");
@@ -3665,12 +3671,13 @@ function qabulRoyxati() {
     if (q.guruh && !(o.azolik || []).some(a => a.guruhId === q.guruh)) return false;
     if (q.oqit && !(o.azolik || []).some(a => (guruh(a.guruhId) || {}).oqituvchiId === q.oqit)) return false;
     if (s && !((o.ism || "").toLowerCase().includes(s) || (sr.length >= 2 && `${o.tel}${o.otaTel}`.replace(/\D/g, "").includes(sr)))) return false;
-    if (!oq && q.tab !== "hammasi") {
+    if (!oq && q.tab !== "hammasi" && q.tab !== "toliqemas") {
       const h = hisobHolati(o);
       if (q.tab === "tolashi" && !(h.qarz && h.kechikish <= 0)) return false;
       if (q.tab === "otgan" && !(h.qarz && h.kechikish > 0)) return false;
       if (q.tab === "xavf" && !xavf(o).length) return false;
     }
+    if (q.tab === "toliqemas" && !malumotToliqEmas(o)) return false;
     return true;
   }).sort(ismBoyicha);
 }
@@ -3679,7 +3686,7 @@ function renderQabulxona() {
   if (!OQ().length && !oq) return boshHolat({ ic: "users", sarlavha: `Hali ${T.oquvchi} yo‘q`, matn: `Yangi ${T.oquvchi} qo‘shing yoki eski ro‘yxatni Excel fayldan yuklang.`,
     tugma: `<div class="amal-qator" style="justify-content:center"><button class="btn btn-primary" data-act="oq-yangi">${icon("plus", 18)} Yangi ${T.oquvchi}</button><button class="btn btn-ghost" data-act="import">${icon("upload", 18)} Excel’dan qo‘shish</button></div>` });
   const sanoq = k => { const eski = q.tab; q.tab = k; const n = qabulRoyxati().length; q.tab = eski; return n; };
-  const tablar = oq ? [] : [["hammasi", "Barchasi"], ["tolashi", "To‘lov qilishi kerak"], ["otgan", "Muddati o‘tgan to‘lovlar"], ["xavf", "Yo‘qotish ehtimoli"]];
+  const tablar = oq ? [] : [["hammasi", "Barchasi"], ["tolashi", "To‘lov qilishi kerak"], ["otgan", "Muddati o‘tgan to‘lovlar"], ["xavf", "Yo‘qotish ehtimoli"], ["toliqemas", "Ma’lumoti to‘liq emas"]];
   return `<div class="qator-orasi">
       <div class="chiplar tab-chiplar">${tablar.map(([k, n]) => `<button class="chip" data-act="qb-tab" data-v="${k}" aria-pressed="${q.tab === k}">${n} <span class="son">${sanoq(k)}</span></button>`).join("")}</div>
       ${oq ? "" : `<div class="amal-qator">${mumkin("diqqat") ? `<a class="btn btn-ghost btn-sm" href="#diqqat">${icon("alert", 18)} Diqqat${nishon("diqqat")}</a>` : ""}
@@ -3710,12 +3717,12 @@ function qabulJadval() {
       <td>${esc(o.tel || "—")}${o.otaTel ? `<div class="q-sub muted">${katta(T.otaOna)}: ${esc(o.otaTel)}</div>` : ""}</td>
       <td>${oquvchiFaol(o) ? `<span class="pill ok">Faol</span>` : `<span class="pill">Ketgan</span>`} ${x.length ? `<span class="pill bad" title="${esc(x.join(", "))}">Xavf</span>` : ""}</td>
       ${oq ? "" : `<td>${tolovHolati(h)}</td><td class="o"><b class="${h.qarz ? "qizil" : h.ortiqcha ? "yashil" : ""}">${h.qarz ? "−" + pul(h.qarz) : pul(h.ortiqcha)}</b></td>
-      <td class="o"><div class="qb-amal">${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 18)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov" title="To‘lov">${icon("wallet", 18)}</button></div></td>`}</tr>`; }).join("")}</tbody></table></div>`;
+      <td class="o"><div class="qb-amal">${ruxsat("oquvchiQosh") ? `<button class="icon-btn tekis" data-act="oq-tahrir" data-id="${o.id}" aria-label="${esc(o.ism)}ni tahrirlash" title="Ism va telefonni tuzatish">${icon("edit", 18)}</button>` : ""}${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 18)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov" title="To‘lov">${icon("wallet", 18)}</button></div></td>`}</tr>`; }).join("")}</tbody></table></div>`;
   const kartalar = `<div class="faqat-tor royxat">${ommaviyMumkin() ? `<div class="qator om-hammasi">${qbChkHammasi(l)}<span class="muted sm">Ro‘yxatdagi hammasini belgilash (${l.length})</span></div>` : ""}${kor.map(o => { const h = oq ? null : hisobHolati(o), x = oq ? [] : xavf(o); return `<div class="qator${qbTan()[o.id] ? " om-tanlangan" : ""}">${qbChk(o)}
       <button class="qator-btn" data-act="profil" data-id="${o.id}"><span class="avatar">${esc(boshHarf(o.ism))}</span>
         <span class="q-mat"><span class="q-nom">${esc(o.ism)}${oquvchiFaol(o) ? "" : ` <span class="pill">Ketgan</span>`}${x.length ? ` <span class="pill bad">Xavf</span>` : ""}</span>
         <span class="q-sub">${guruhlar(o)}</span>${o.tel ? `<span class="q-sub">${esc(o.tel)}</span>` : ""}${h && (h.qarz || h.ortiqcha) ? `<span class="q-pill">${balansPill(h)}</span>` : ""}</span></button>
-      ${oq ? "" : `<div class="qator-amal">${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button></div>`}</div>`; }).join("")}</div>`;
+      ${oq ? "" : `<div class="qator-amal">${ruxsat("oquvchiQosh") ? `<button class="icon-btn tekis" data-act="oq-tahrir" data-id="${o.id}" aria-label="${esc(o.ism)}ni tahrirlash">${icon("edit", 20)}</button>` : ""}${TL().some(t => t.oquvchiId === o.id) ? `<button class="icon-btn tekis" data-act="oq-cheklar" data-id="${o.id}" aria-label="${esc(o.ism)} cheklari" title="Cheklar">${icon("receipt", 20)}</button>` : ""}<button class="icon-btn tekis" data-act="tolovga" data-id="${o.id}" aria-label="${esc(o.ism)} uchun to‘lov">${icon("wallet", 20)}</button></div>`}</div>`; }).join("")}</div>`;
   return jadval + kartalar + `<div class="sahifalash"><span class="muted sm">${bosh + 1}–${bosh + kor.length} / ${l.length} ta</span>
     <div class="amal-qator" style="align-items:center"><label class="muted sm">Qatorlar <select id="qb-hajm">${[15, 30, 50, 100].map(n => `<option ${n === q.hajm ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <button class="icon-btn tekis" data-act="qb-sahifa" data-n="-1" ${q.sahifa <= 1 ? "disabled" : ""} aria-label="Oldingi sahifa">${icon("chevL", 18)}</button>
@@ -5399,7 +5406,7 @@ function ishVaqti(x = men()) {
 const qsa = s => Array.from(document.querySelectorAll(s));
 // Pastki menyu (telefon): ruxsat berilgan eng kerakli 4 bo‘lim + Menyu
 function pastkiMenyu() {
-  if (direktorMi()) return SOZLAMALAR.pastkiMenyu.direktor;
+  if (direktorMi()) return SOZLAMALAR.pastkiMenyu.direktor.filter(x => x === "menyu" || mumkin(x));
   const l = menLavozim(), tartib = l && l.turi === "oqituvchi" ? ["bosh", "jadval", "davomat", "vazifalar", "oquvchilar"] : ["bosh", "oquvchilar", "davomat", "tolov", "lidlar", "qarzdorlar", "kassa", "jadval"];
   return [...tartib.filter(mumkin).slice(0, 4), "menyu"];
 }

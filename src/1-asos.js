@@ -7,7 +7,7 @@
    ===================================================================== */
 const SOZLAMALAR = {
   dasturNomi: "O‘quv Markaz CRM",
-  versiya: "1.19.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
+  versiya: "1.20.0",              // har yangi versiyada oshiriladi (CHANGELOG.md)
   markazNomi: "Bilim o‘quv markazi",     // dastur ichida «Sozlamalar»dan ham o‘zgartiriladi
   markazTel: "+998 90 000 00 00",
   logoMatni: "OM",
@@ -346,14 +346,14 @@ const davomatIndeks = () => Kesh.ol("davIdx", () => {
 
 // O‘quvchiga hisoblangan to‘lovlar ro‘yxati (sanasi bo‘yicha)
 function hisoblar(o) {
-  const r = [], b = bugun(), hozir = joriyOy();
+  const r = [], b = bugun(), hozir = joriyOy(), hb = (DB.sozlamalar || {}).hisobBoshi || "";   // hb: shu sanadan oldingi hisoblar yozilmaydi (hisobni nolga tushirish)
   for (const a of o.azolik || []) {
     const g = guruh(a.guruhId);
     if (!g || !a.qoshilgan) continue;
     const narx = narxChegirma(a, +g.narx || 0);   // chegirma qo‘llangan narx
     if (g.narxTuri === "dars") {
       for (const d of davomatIndeks().get(g.id) || []) {
-        if (d.sana < a.qoshilgan || (a.chiqqan && d.sana >= a.chiqqan) || d.sana > b) continue;
+        if (d.sana < a.qoshilgan || (a.chiqqan && d.sana >= a.chiqqan) || d.sana > b || d.sana < hb) continue;
         const h = d.belgilar[o.id];
         if (QATNASHDI(h) || (h === "kelmadi" && SOZLAMALAR.kelmaganDarsYechilsin))
           r.push({ guruhId: g.id, davr: d.sana, davrSana: d.sana, oy: d.sana.slice(0, 7), muddat: d.sana, summa: yaxlit(narx), chegirma: yaxlit((+g.narx || 0) - narx), tavsif: `${sanaMatn(d.sana)} darsi` });
@@ -362,6 +362,7 @@ function hisoblar(o) {
       const ox = a.chiqqan ? sanaQosh(a.chiqqan, -1) : null;
       const oxOy = ox ? (ox.slice(0, 7) < hozir ? ox.slice(0, 7) : hozir) : hozir;
       for (const ym of oylarOraligi(a.qoshilgan.slice(0, 7), oxOy)) {
+        if (hb && ym < hb.slice(0, 7)) continue;
         let ulush = 1;
         if (SOZLAMALAR.proporsional && (g.kunlar || []).length) {
           const kunlar = darsKunlari(g, ym);
