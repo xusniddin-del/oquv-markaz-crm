@@ -73,6 +73,9 @@ Code.gs ni yangilab, **New version** bilan Deploy qiling. Bot menyusi har foydal
 ## 12. Davomatda baho (1.19)
 Code.gs ni yangilab, **New version** bilan Deploy qiling — aks holda baholar faqat shu qurilmada qoladi.
 
+## 13. Bo‘limlarni yashirish va hisobni nolga tushirish (1.20)
+Code.gs yangilanadi va **Deploy → Manage deployments → New version** qilinadi. Admin panelda markaz sahifasida «Bo‘limlar» sahifasi va «Boshqaruv»da «Pul va qarzlarni 0 ga tushirish» paydo bo‘ladi. Nolga tushirish qaytmaydi: avval markaz zaxira nusxa olgani yaxshi.
+
 ## Keyinchalik
 - Jadvalda barcha markazlar ko‘rinadi. Qatorlarni qo‘lda o‘zgartirmang: admin sayt orqali boshqaring.
 - `token` ustuni markazning maxfiy kaliti. Uni hech kimga bermang.

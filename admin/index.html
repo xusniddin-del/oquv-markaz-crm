@@ -224,7 +224,7 @@ const qisqaSon = n => { n = +n || 0; const a = Math.abs(n); return a >= 1e9 ? (n
 const boshHarf = s => String(s || "?").replace(/o‘quv|markazi?|o'quv/gi, " ").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
 const IC = {
   qidir: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5", yangila: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7", chiq: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
-  x: "M6 6l12 12M18 6L6 18", nusxa: "M9 9h11v11H9zM5 15H4V4h11v1", qulf: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", ochiq: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2",
+  tarmoq: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", x: "M6 6l12 12M18 6L6 18", nusxa: "M9 9h11v11H9zM5 15H4V4h11v1", qulf: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", ochiq: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2",
   xabar: "M4 5h16v11H8l-4 4z", qongiroq: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0", kalit: "M14.5 9.5a4 4 0 1 0-3.9 4.9L9 16v2H7v2H4v-3l6.1-6.1A4 4 0 0 0 14.5 9.5z",
   tel: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2", tar: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14", kun: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
   uy: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", bino: "M4 21V5l8-3 8 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4", hamyon: "M4 7h16v12H4zM4 7l12-3v3M16 13h2",
@@ -237,7 +237,11 @@ const ic = (n, s = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" heig
 // CRM dagi lavozim tahrirlash uchun bo‘lim va amal nomlari (CRM 15-lavozim.js bilan bir xil)
 const BOLIM_NOMI = { statistika: "Statistika", oquvchilar: "Qabulxona", davomat: "Davomat", diqqat: "Diqqat", xabarlar: "Xabarlar", avtosms: "Avto-SMS", sorovlar: "So‘rovlar", lidlar: "Lidlar",
   kurslar: "Kurslar", guruhlar: "Guruhlar", jadval: "Dars jadvali", vazifalar: "Uy vazifalari", tolov: "To‘lovlar", qarzdorlar: "Qarzdorlar", cheklar: "Cheklar", kassa: "Kassa",
-  chegirmalar: "Chegirmalar", mavsumlar: "Mavsumlar", oqituvchilar: "O‘qituvchilar" };
+  chegirmalar: "Chegirmalar", mavsumlar: "Mavsumlar", oqituvchilar: "O‘qituvchilar", filiallar: "Filiallar" };
+// Bo‘limlar guruhlari (markazga ko‘rinadigan menyu bilan bir xil) va «faqat qabul va moliya» tayyor to‘plami
+const BOLIM_GURUH = [["Kundalik ishlar", ["statistika", "oquvchilar", "davomat", "diqqat", "xabarlar", "avtosms", "sorovlar"]], ["Sotuv", ["lidlar"]],
+  ["O‘quv jarayoni", ["kurslar", "guruhlar", "jadval", "vazifalar"]], ["Moliya", ["tolov", "qarzdorlar", "cheklar", "kassa", "chegirmalar", "mavsumlar"]], ["Boshqaruv", ["oqituvchilar", "filiallar"]]];
+const BOLIM_ODDIY = ["davomat", "jadval", "vazifalar", "sorovlar", "mavsumlar", "filiallar"];
 const AMAL_NOMI = { tolovQabul: "To‘lov qabul qilish", moliyaKorish: "Tushum, qarzlar va hisobotlarni ko‘rish", xarajat: "Xarajat kiritish", oylikTolash: "O‘qituvchilarga oylik berish",
   oylikKorish: "O‘z oyligini ko‘rish", davomat: "Davomat olish va darsni bekor qilish", oquvchiQosh: "O‘quvchi qo‘shish va tahrirlash", oquvchiOchir: "O‘quvchini o‘chirish",
   importExcel: "Excel’dan yuklash va ommaviy amallar", kursGuruh: "Kurs va guruh ochish, tahrirlash", eksport: "Ma’lumotni Excel’ga yuklab olish" };
@@ -477,7 +481,7 @@ async function smsYukla(amal = "admin_sms", d = {}) {
 
 /* ---------- Markaz sahifasi ---------- */
 const MTAB = [["umumiy", "Umumiy", "grafik"], ["obuna", "Obuna va to‘lov", "hamyon"], ["sozlama", "Sozlamalar", "sozla"], ["xodimlar", "Xodimlar", "foydalanuvchi"],
-  ["lavozimlar", "Lavozimlar", "kalit"], ["chat", "Chat", "xabar"], ["boshqaruv", "Boshqaruv", "qulf"]];
+  ["lavozimlar", "Lavozimlar", "kalit"], ["bolimlar", "Bo‘limlar", "tarmoq"], ["chat", "Chat", "xabar"], ["boshqaruv", "Boshqaruv", "qulf"]];
 function markazSahifa(m) {
   const t = tur(m), mi = H.mi[m.id] || {};
   const chatSoni = (H.bildirish.suhbatlar.find(g => g.markazId === m.id) || {}).oqilmagan || 0;
@@ -499,6 +503,7 @@ function markazSahifa(m) {
       if (H.mtab === "sozlama") return sozlamaTab(m, mi.d);
       if (H.mtab === "xodimlar") return xodimlarTab(m, mi.d);
       if (H.mtab === "lavozimlar") return lavozimTab(m, mi.d);
+      if (H.mtab === "bolimlar") return bolimTab(m, mi.d);
       return umumiyTab(m, mi.d);
     })()}`;
 }
@@ -644,6 +649,30 @@ function lavOqi() {
   });
 }
 
+function bolimTab(m, d) {
+  const Y = H.yashTahrir || (H.yashTahrir = (d.soz.yashirin || []).slice());
+  return `<section class="blok"><div class="blok-h"><h3>Markazga ko‘rinadigan bo‘limlar</h3><span class="muted sm">${Y.length ? Y.length + " ta yashirilgan" : "Hammasi ko‘rinadi"}</span></div>
+    <p class="muted sm" style="margin:0">Belgisi olingan bo‘lim markaz menyusidan butunlay yo‘qoladi (direktor uchun ham). Ma’lumotlar o‘chmaydi — belgini qaytarsangiz, bo‘lim yana paydo bo‘ladi.</p>
+    <div class="qator"><button class="btn yumshoq kichik" data-a="bol-oddiy">${ic("tarmoq", 14)} Faqat qabul va moliya</button><button class="btn kichik" data-a="bol-hammasi">Hammasini ko‘rsatish</button></div>
+    ${BOLIM_GURUH.map(([g, l]) => `<div class="muted sm" style="margin-top:6px">${g}</div><div class="lav-chk">${l.map(k => `<label class="belgi"><input type="checkbox" data-bk="${k}" ${Y.includes(k) ? "" : "checked"}> ${BOLIM_NOMI[k]}</label>`).join("")}</div>`).join("")}
+    <div class="qator"><button class="btn asosiy" data-a="bol-saqla">Saqlash</button><button class="btn" data-a="bol-bekor">Bekor qilish</button></div>
+    <span class="muted sm">«Bosh sahifa», «Menyu» va «Sozlamalar» doim ko‘rinadi. Saqlangach markaz qurilmalari 1–2 daqiqada oladi.</span></section>`;
+}
+function bolimOqi() { H.yashTahrir = $$("[data-bk]").filter(c => !c.checked).map(c => c.dataset.bk); return H.yashTahrir; }
+
+function nolForma(m) {
+  const b = new Date((H.bugun || new Date().toISOString().slice(0, 10)) + "T12:00:00"), sana = new Date(b.getFullYear(), b.getMonth() + 1, 1), p = n => String(n).padStart(2, "0");
+  const f = `${sana.getFullYear()}-${p(sana.getMonth() + 1)}-01`;
+  return `<div class="tasdiq"><b>«${esc(m.nomi)}»: pul va qarzlar nolga tushirilsinmi?</b>
+    <span class="sm">Bu amalni qaytarib bo‘lmaydi. Avval markaz «Sozlamalar → Zaxira»dan nusxa olgan bo‘lsa yaxshi.</span>
+    <label class="belgi"><input type="checkbox" id="nol-tolov" checked> Hamma to‘lovlar va cheklar o‘chirilsin</label>
+    <label class="belgi"><input type="checkbox" id="nol-xarajat" checked> Hamma xarajatlar o‘chirilsin</label>
+    <label class="belgi"><input type="checkbox" id="nol-qarz" checked> Qarzlar nolga tushsin: hisob shu sanadan boshlansin</label>
+    <label class="maydon">Hisob boshlanish sanasi<input type="date" id="nol-sana" value="${f}"></label>
+    <label class="maydon">Tasdiqlash uchun <b>NOL</b> deb yozing<input id="nol-tasdiq" autocomplete="off" autocapitalize="characters" placeholder="NOL" maxlength="10"></label>
+    <div class="qator"><button class="btn xavfli-t" data-a="nol-ha">Ha, nolga tushirish</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`;
+}
+
 function chatTab(m) {
   if (!H.chat || H.chat.id !== m.id) { chatOch(m.id); }
   return `<section class="blok" style="max-width:820px"><div class="blok-h"><h3>Chat</h3><span class="muted sm">Rahbar: <b>${esc(m.rahbar)}</b> · login: <b>${esc(((H.chat && H.chat.xabarlar) || []).filter(x => x.login).map(x => x.login).pop() || m.login || "—")}</b></span></div>
@@ -670,6 +699,8 @@ function boshqaruvTab(m) {
         : tasdiq === "blok" ? `<div class="tasdiq"><b>Markazni bloklaysizmi?</b><span class="sm">Keyingi tekshiruvda (10 daqiqagacha) dastur yopiladi. Ma’lumotlari o‘chmaydi.</span>
             <div class="qator"><button class="btn xavfli-t" data-a="blok-ha">Ha, bloklash</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
         : `<p class="muted sm" style="margin:0">Bloklangan markaz dasturga kira olmaydi, lekin ma’lumotlari o‘chmaydi.</p><div class="qator"><button class="btn xavfli" data-a="blok">${ic("qulf")} Bloklash</button></div>`}</section>
+    <section class="blok"><h3>Hisobni nolga tushirish</h3>${tasdiq === "nol" ? nolForma(m) : `<p class="muted sm" style="margin:0">Markazni yangi hisobdan boshlash: barcha to‘lovlar, xarajatlar va qarzlar nolga tushadi. O‘quvchilar, guruhlar va xodimlar o‘chmaydi.</p>
+      <div class="qator"><button class="btn xavfli kichik" data-a="nol">${ic("tar", 16)} Pul va qarzlarni 0 ga tushirish</button></div>`}</section>
     <section class="blok"><h3>Ro‘yxatdan o‘chirish</h3>${tasdiq === "ochir" ? `<div class="tasdiq"><b>«${esc(m.nomi)}» ro‘yxatdan o‘chirilsinmi?</b><span class="sm">Markaz dasturi «Markaz topilmadi» deb yopiladi. Odatda bloklash yetarli. Bu amalni qaytarib bo‘lmaydi.</span>
         <div class="qator"><button class="btn xavfli-t" data-a="ochir-ha">Ha, o‘chirish</button><button class="btn" data-a="bekor">Bekor qilish</button></div></div>`
       : `<div class="qator"><button class="btn xavfli kichik" data-a="ochir">${ic("tar", 16)} Ro‘yxatdan o‘chirish</button></div>`}</section></div>`;
@@ -726,7 +757,7 @@ function kirishOyna() {
 function yolOqi() {
   const p = (location.hash || "#bosh").slice(1).split("/");
   if (p[0] === "m" && p[1]) {
-    if (H.tanlangan !== p[1]) { H.tasdiq = ""; H.naqd = null; H.yangiParol = null; H.lavTahrir = null; H.chekTahrir = null; H.sozForma = null; H.logoYangi = undefined; H.chat = null; }
+    if (H.tanlangan !== p[1]) { H.tasdiq = ""; H.naqd = null; H.yangiParol = null; H.lavTahrir = null; H.yashTahrir = null; H.chekTahrir = null; H.sozForma = null; H.logoYangi = undefined; H.chat = null; }
     H.tanlangan = p[1]; H.mtab = MTAB.some(t => t[0] === p[2]) ? p[2] : "umumiy";
   } else { H.tanlangan = ""; H.chat = null; H.bolim = NAV.some(n => n[0] === p[0]) ? p[0] : "bosh"; }
 }
@@ -792,7 +823,7 @@ const AMAL = {
   filtrga: el => { H.filtr = el.dataset.f; bor("#markazlar"); },
   mtab: el => { if (H.mtab === "sozlama") chekOqi(); bor(`#m/${H.tanlangan}/${el.dataset.k}`); },
   mavzu: () => { const r = document.documentElement, q = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = q ? "light" : "dark"; try { localStorage.setItem("om-admin-mavzu", r.dataset.theme); } catch (e) {} },
-  yangila: () => { if (H.tanlangan) { delete H.mi[H.tanlangan]; H.lavTahrir = null; H.chekTahrir = null; } yukla(); bildYangila(); },
+  yangila: () => { if (H.tanlangan) { delete H.mi[H.tanlangan]; H.lavTahrir = null; H.yashTahrir = null; H.chekTahrir = null; } yukla(); bildYangila(); },
   chiqish: () => chiqish(),
   "mi-yangila": () => { delete H.mi[H.tanlangan]; chiz(); },
   uzaytir: el => ozgar({ tugash: el.dataset.sana }, `Obuna ${sanaMatn(el.dataset.sana)} gacha uzaytirildi`),
@@ -847,6 +878,20 @@ const AMAL = {
     ichOzgar("admin_xodim", { xodimId: x.id, login: l.trim().toLowerCase() }, "Login o‘zgartirildi", el);
   },
   "x-faol": el => ichOzgar("admin_xodim", { xodimId: el.dataset.x, faol: el.dataset.v === "1" }, el.dataset.v === "1" ? "Kirish yoqildi" : "Kirish o‘chirildi", el),
+  // Bo‘limlar
+  "bol-saqla": el => { bolimOqi(); ichOzgar("admin_soz", { soz: { yashirin: H.yashTahrir } }, "Bo‘limlar saqlandi: markaz qurilmalari 1–2 daqiqada oladi", el).then(ok => { if (ok) H.yashTahrir = null; }); },
+  "bol-oddiy": () => { H.yashTahrir = BOLIM_ODDIY.slice(); chiz(); },
+  "bol-hammasi": () => { H.yashTahrir = []; chiz(); },
+  "bol-bekor": () => { H.yashTahrir = null; chiz(); },
+  // Hisobni nolga tushirish
+  nol: () => { H.tasdiq = "nol"; chiz(); },
+  "nol-ha": async el => {
+    const nima = { tolov: $("#nol-tolov").checked, xarajat: $("#nol-xarajat").checked, qarz: $("#nol-qarz").checked };
+    if (!nima.tolov && !nima.xarajat && !nima.qarz) return toast("Hech narsa tanlanmadi", true);
+    if ($("#nol-tasdiq").value.trim().toUpperCase() !== "NOL") return toast("Tasdiqlash uchun NOL deb yozing", true);
+    const ok = await ichOzgar("admin_nol", { nima, sana: $("#nol-sana").value, tasdiq: "NOL" }, "Tayyor: markaz qurilmalari 1–2 daqiqada yangilanadi", el);
+    if (ok) H.tasdiq = "";
+  },
   // Lavozimlar
   "lav-saqla": el => {
     lavOqi();
